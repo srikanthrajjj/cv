@@ -114,12 +114,141 @@
 
 <section class="section how" aria-labelledby="hw"><div class="wrap">
   <h2 class="section-title" id="hw">How I work</h2>
-  <p class="how__lead">AI speeds up every step. I make the calls.</p>
-  <p class="how__intro">I use AI for the slow parts of design: reading, first drafts and code. The time it saves goes into what AI can’t do: talking to people, making decisions, and keeping the quality high.</p>
-  <ol class="steps-ai"><li class="step"><h3>Understand</h3><p class="step__row"><span class="tag tag--ai">AI</span>Reads the rules, research and old systems for me, so I start informed, not from zero.</p><p class="step__row"><span class="tag tag--me">Me</span>Talk to the people who really do the job. That’s where the big insights come from.</p><a class="step__ex" href="/work/travel">UN travel: AI mapped the agency rules. One conversation showed travelers don’t book their own tickets.</a></li><li class="step"><h3>Map</h3><p class="step__row"><span class="tag tag--ai">AI</span>Drafts user journeys, roles and edge cases in minutes.</p><p class="step__row"><span class="tag tag--me">Me</span>Challenge that draft with real users and stakeholders until it’s right.</p><a class="step__ex" href="/work/mitra">Mitra: seven roles and five gated phases, checked against how real ServiceNow projects run.</a></li><li class="step"><h3>Design</h3><p class="step__row"><span class="tag tag--ai">AI</span>Gives quick first drafts and variations, with Figma AI and chat tools.</p><p class="step__row"><span class="tag tag--me">Me</span>Build the system in Figma: component libraries, tokens, variables, auto layout. And make the calls on hierarchy and taste.</p><a class="step__ex" href="/work/mitra">Mitra: one set of tokens, three themes, 120+ components.</a></li><li class="step"><h3>Prototype</h3><p class="step__row"><span class="tag tag--ai">AI</span>Turns my designs into clickable prototypes in code, with real data, using Claude Code and Cursor.</p><p class="step__row"><span class="tag tag--me">Me</span>Choose which directions are worth building, then test them with people, not slides.</p><a class="step__ex" href="/work/experts-roster">Experts Roster: four home page directions, all built and clickable for UNICEF.</a></li><li class="step"><h3>Build and ship</h3><p class="step__row"><span class="tag tag--ai">AI</span>Coding agents write the code.</p><p class="step__row"><span class="tag tag--me">Me</span>Write the rules they must follow, like only design-token colours and set type and motion styles, and review everything before it ships.</p><a class="step__ex" href="/work/wardio">Wardio is live on Google Play, rated 4.9. Mitra is live in production.</a></li><li class="step"><h3>Check the AI</h3><p class="step__row"><span class="tag tag--ai">AI</span>Writes answers, questions and documents inside the product.</p><p class="step__row"><span class="tag tag--me">Me</span>Stress-test it, log how it fails, and design the prompts and guardrails that keep it honest.</p><a class="step__ex" href="/work/wardio">Wardio: AI tested on tough clinical topics. Mitra: I wrote the system prompt.</a></li></ol>
-  <p class="how__tools"><b>My AI toolkit:</b> Claude, Claude Code, Cursor and Figma AI, alongside Figma for all design work.</p>
+  <div class="how2">
+    <div class="how2__side">
+      <p class="how__lead">AI does the first draft. I make the calls.</p>
+      <p class="how__intro">I use AI to move faster through research, prototypes and code. The time it saves goes into users, decisions and quality.</p>
+      <p class="how__tools">Figma for design. Claude, Claude Code, Cursor and Figma AI for speed.</p>
+    </div>
+    <div class="how2__list">
+      <div class="how2__row">
+        <h3>I let AI read the rulebook, then I go and talk to people.</h3>
+        <p>On the UN travel project, AI mapped the agency rules for me. Then one conversation showed that travelers don’t book their own tickets, and the whole form changed.</p>
+        <a href="/work/travel">Read the travel story</a>
+      </div>
+      <div class="how2__row">
+        <h3>I prototype in real code, not slides.</h3>
+        <p>Claude Code and Cursor turn my Figma designs into clickable prototypes with real data. For UNICEF’s Experts Roster, I built four home page directions, and the team could click through every one.</p>
+        <a href="/work/experts-roster">See the four directions</a>
+      </div>
+      <div class="how2__row">
+        <h3>I give the AI rules, like a design system.</h3>
+        <p>Before an agent writes any of Mitra’s code, it reads my rules file: design tokens only, no hard-coded colours, set type styles. That’s how 120+ components stay consistent.</p>
+        <figure class="codecard">
+          <figcaption>AGENTS.md, from Mitra</figcaption>
+<pre><code>Only use these Tailwind classes for colors.
+NEVER use hardcoded hex values, slate-*, zinc-*,
+emerald-*, or any other raw color classes.
+
+<span class="tk">bg-background</span>    Page/viewport background
+<span class="tk">bg-card</span>          Card, panel, modal background
+<span class="tk">bg-brand-green</span>   Primary action button fill
+<span class="tk">text-foreground</span>  Primary text (headings, body, labels)</code></pre>
+        </figure>
+        <a href="/work/mitra">See Mitra</a>
+      </div>
+      <div class="how2__row">
+        <h3>I test the AI the way a user would.</h3>
+        <p>For Wardio, I put the AI through tough clinical cases and logged how it fails: invented citations, made-up mechanisms, steps in the wrong order. For Mitra, I wrote the system prompt that shapes every answer.</p>
+        <a href="/work/wardio">See Wardio</a>
+      </div>
+    </div>
+  </div>
 </div></section>
 
+<section class="section motion" aria-labelledby="mo"><div class="wrap">
+  <h2 class="section-title" id="mo">Motion and micro-interactions</h2>
+  <p class="how__lead">Motion that explains, not decorates.</p>
+  <p class="how__intro">Five working pieces from my products. Each one is built around a single decision a user makes. I designed the timing, the physics and the feel, then coded them with AI. Try them.</p>
+  <div class="mo-grid">
+
+    <figure class="mo mo--full" data-demo="monitor">
+      <div class="mo__stage mo__stage--dark">
+        <div class="vm">
+          <div class="vm__top"><p class="vm__pt"><b>Bed 3</b> Breathless, oxygen falling</p><span class="vm__alarm" aria-live="polite"></span></div>
+          <div class="vm__body">
+            <div class="vm__traces"><canvas class="vm__cv" aria-hidden="true"></canvas><span class="vm__lbl vm__lbl--ecg">ECG II</span><span class="vm__lbl vm__lbl--pl">Pleth</span></div>
+            <div class="vm__nums">
+              <div class="vm__n vm__n--hr"><small>HR <svg class="vm__heart" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14s-5.6-3.4-5.6-7.3A3 3 0 0 1 8 4.9a3 3 0 0 1 5.6 1.8C13.6 10.6 8 14 8 14z"/></svg></small><b data-k="hr">128</b></div>
+              <div class="vm__n vm__n--sp"><small>SpO₂ %</small><b data-k="sp">86</b></div>
+              <div class="vm__n vm__n--bp"><small>NIBP</small><b><span data-k="sys">104</span>/<span data-k="dia">66</span></b></div>
+            </div>
+          </div>
+          <div class="vm__foot">
+            <div class="vm__choices" role="group" aria-label="Choose a treatment">
+              <button type="button" data-c="o2" aria-pressed="false">Give oxygen</button>
+              <button type="button" data-c="fluids" aria-pressed="false">Start IV fluids</button>
+              <button type="button" data-c="wait" aria-pressed="false">Wait and watch</button>
+            </div>
+            <p class="vm__fb" aria-live="polite">Pick a treatment and watch the monitor.</p>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>Every decision changes the patient, Wardio</b><span>The monitor answers before the app does. Students feel a wrong call in the numbers, instead of just seeing a red cross.</span><button type="button" class="mo__replay">Reset patient</button></figcaption>
+    </figure>
+
+    <figure class="mo" data-demo="build">
+      <div class="mo__stage">
+        <div class="bd">
+          <div class="bd__prompt"><p class="bd__text" aria-hidden="true"></p><span class="bd__send" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M10 15V5M5.5 9.5L10 5l4.5 4.5"/></svg></span></div>
+          <div class="bd__app" aria-hidden="true">
+            <div class="bd__bar"><span class="bd__slot bd__slot--what" data-slot="what"><span class="v"></span></span><span class="bd__slot bd__slot--sla" data-slot="sla"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2"/><path class="hand" d="M8 8V4.4"/></svg><span class="v"></span></span></div>
+            <div class="bd__fields"><div class="bd__field"><span></span><i></i></div><div class="bd__field"><span></span><i></i></div><div class="bd__field"><span></span><i></i></div></div>
+            <div class="bd__flow"><span class="bd__node">Submit</span><span class="bd__line"></span><span class="bd__slot bd__slot--who" data-slot="who"><span class="v"></span></span><span class="bd__line"></span><span class="bd__node bd__node--end">Done</span></div>
+          </div>
+          <p class="bd__status">Built from one sentence</p>
+        </div>
+      </div>
+      <figcaption><b>One sentence becomes an app, Mitra</b><span>Each phrase flies into the part it creates, so people can see exactly what the AI understood.</span><button type="button" class="mo__replay">Replay</button></figcaption>
+    </figure>
+
+    <figure class="mo" data-demo="roster">
+      <div class="mo__stage">
+        <div class="rs">
+          <div class="rs__chips" role="group" aria-label="Filter experts">
+            <button type="button" class="rs__chip" data-k="fr" aria-pressed="false">Speaks French</button>
+            <button type="button" class="rs__chip" data-k="f0" aria-pressed="false">Health</button>
+            <button type="button" class="rs__chip" data-k="em" aria-pressed="false">Emergency work</button>
+            <button type="button" class="rs__chip" data-k="tr" aria-pressed="false">Can travel now</button>
+          </div>
+          <p class="rs__count" aria-live="polite"><b>72</b> <span>experts</span></p>
+          <div class="rs__area"><canvas class="rs__cv" aria-hidden="true"></canvas></div>
+        </div>
+      </div>
+      <figcaption><b>Filters you can feel, Experts Roster</b><span>Experts who don’t match drop away. Narrow it down far enough and the dots turn into people.</span><button type="button" class="mo__replay">Replay</button></figcaption>
+    </figure>
+
+    <figure class="mo" data-demo="home">
+      <div class="mo__stage mo__stage--night">
+        <canvas class="hm__cv" aria-hidden="true"></canvas>
+        <p class="hm__hint">Move over the plan, or tap a room</p>
+        <p class="hm__status" aria-live="polite"><span class="hm__dot"></span><span class="hm__txt">Living room light on</span></p>
+      </div>
+      <figcaption><b>A house that follows you, HomeSense</b><span>Lights come on fast and fade slowly, so the home reacts without ever feeling jumpy.</span><button type="button" class="mo__replay">Replay</button></figcaption>
+    </figure>
+
+    <figure class="mo" data-demo="globe">
+      <div class="mo__stage">
+        <div class="gl">
+          <canvas class="gl__cv" aria-hidden="true"></canvas>
+          <div class="gl__panel" aria-live="polite">
+            <p class="gl__route"><span class="gl__a">Geneva</span> to <span class="gl__b">Nairobi</span></p>
+            <p class="gl__dist"><b>0</b> km</p>
+            <ul class="gl__checks">
+              <li><i aria-hidden="true"></i><span>Security training</span><em></em></li>
+              <li><i aria-hidden="true"></i><span>Passport</span><em></em></li>
+              <li><i aria-hidden="true"></i><span>Ticket class</span><em></em></li>
+            </ul>
+            <p class="gl__status"></p>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>Checks that travel with you, UN travel</b><span>As the route draws, the trip gets checked. People see problems before they submit, not after.</span><button type="button" class="mo__replay">Next trip</button></figcaption>
+    </figure>
+
+  </div>
+  <script src="/assets/motion.js" defer></script>
+</div></section>
 <section class="section" aria-labelledby="mw"><div class="wrap">
   <h2 class="section-title" id="mw">Smaller stories</h2>
   <div class="minis"><div class="mini"><h3>Who actually books the ticket?</h3><p>Travel requests for UN agencies on ServiceNow. The form was asking the wrong person first.</p><a class="mini__link" href="/work/travel">Read the story<span class="sr"> about Who actually books the ticket?</span></a></div><div class="mini"><h3>What does a site manager need in the first five seconds?</h3><p>An IT operations portal for field offices. A map, an action queue, and the right reading order.</p><a class="mini__link" href="/work/field-it">Read the story<span class="sr"> about What does a site manager need in the first five seconds?</span></a></div></div>
