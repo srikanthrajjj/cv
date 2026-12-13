@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who actually books the ticket? | Srikanth Gowda</title>
+<meta name="description" content="Rethinking travel requests for UN agencies on ServiceNow">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Who actually books the ticket? | Srikanth Gowda">
+<meta property="og:description" content="Rethinking travel requests for UN agencies on ServiceNow">
+<meta name="theme-color" content="#FBFBFA">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2316181D'/%3E%3Ccircle cx='22' cy='10' r='4' fill='%232F48F5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><div class="wrap">
+  <a class="brand" href="/">Srikanth Gowda</a>
+  <nav class="nav" aria-label="Main">
+    <a href="/#work">Work</a>
+    <a class="nav__hide" href="/#about">About</a>
+    <a href="/#contact">Contact</a>
+  </nav>
+</div></header>
+<main id="main">
+
+<article><div class="wrap">
+ <div class="case-top">
+  <a class="back" href="/#work">All work</a>
+  <h1>Who actually books the ticket?</h1>
+  <p class="dek">Rethinking travel requests for UN agencies on ServiceNow</p>
+  <dl class="facts"><div><dt>Role</dt><dd>Senior UX designer</dd></div><div><dt>Company</dt><dd>Advance Solutions</dd></div><div><dt>Platform</dt><dd>ServiceNow</dd></div><div><dt>Year</dt><dd>2026</dd></div></dl>
+ </div>
+ <figure class="case-fig">
+<div class="stage stage--travel" aria-hidden="true"><div class="stage__inner">
+ <div class="win">
+  <div class="win__bar"><span>New travel request</span><small>Draft</small></div>
+  <ol class="steps"><li class="on">Booking and ticket</li><li>Mission details</li><li>Entitlements</li><li>Review and submit</li></ol>
+  <div class="tr-body">
+   <div>
+    <p class="mk-q">Who is this booking for?</p>
+    <div class="roles">
+     <div class="role"><i></i><div><b>Myself</b><span>I’m the one travelling</span></div></div>
+     <div class="role picked"><i></i><div><b>Someone I arrange travel for</b><span>Travel arranger</span></div></div>
+     <div class="role"><i></i><div><b>A staff member, as the travel unit</b><span>Travel unit</span></div></div>
+    </div>
+   </div>
+   <div class="tr-side">
+    <p class="side-title">Already checked</p>
+    <ul class="checks">
+     <li>Security training<span>Valid</span></li>
+     <li class="warn">Passport<span>Expires in 4 months</span></li>
+     <li>Ticket class<span>Matches grade</span></li>
+    </ul>
+    <span class="btn-mk">Scan ticket</span><span class="link-mk">Type it in</span>
+   </div>
+  </div>
+ </div>
+</div></div><figcaption class="figcap">Recreated for this site. Real client screens stay under NDA.</figcaption></figure>
+ <section class="shortv" aria-labelledby="sv"><h2 id="sv">The short version</h2><ul><li>Before a mission, a lot has to be true: clearance, documents, entitlements, budget.</li><li>Most travelers don’t book their own tickets, so the first question became “Who is this booking for?”</li><li>The form asks only what the traveler alone can answer. Everything else shows up as status.</li></ul></section>
+ 
+ <section class="talk" aria-label="The story"><div class="qa"><h2 class="q">What is this, in one line?</h2><div class="a"><p>A four-step travel request for staff at UN agencies, built on ServiceNow. You start with a ticket and end with a request ready for approval.</p></div></div><div class="qa"><h2 class="q">Why is a travel form hard?</h2><div class="a"><p>A lot has to be true before anyone gets on a plane. Is the security training valid? Does the passport expire mid-trip? Which ticket class does this grade allow on a flight this long? Is there budget?</p><p>The usual approach asks people to type all of that in. Most of it they don’t know, and the system already does.</p></div></div><div class="qa"><h2 class="q">Where did your first idea go wrong?</h2><div class="a"><p>My first draft assumed the traveler fills it in. Then I looked at how booking really works in these agencies. Travelers rarely book their own tickets. A travel arranger or the travel unit does it for them. So the very first screen was talking to the wrong person.</p></div></div><div class="qa"><h2 class="q">What did you change?</h2><div class="a"><p>The first question became “Who is this booking for?” Three answers: the traveler, a travel arranger, or the travel unit. Pick one and the form adjusts to what that person actually knows and is allowed to do.</p></div></div><div class="qa"><h2 class="q">How do you stop it becoming a compliance monster?</h2><div class="a"><p>One rule: the form asks only what the traveler alone can answer. Everything else, it shows as status.</p><ul><li>Security training: valid or expired, nothing more.</li><li>Passport: green, amber or red by expiry date.</li><li>Ticket class: checked automatically against grade and flight length.</li><li>Budget: a tick, or a clear warning before you submit.</li></ul></div></div><blockquote class="pull"><p>We weren’t building a compliance system. We were building a window into one.</p></blockquote><div class="qa"><h2 class="q">What did you leave out?</h2><div class="a"><p>Plenty. Version one is what the traveler fills in. Version two is what the system does for them, like flight search, visa advice and post-trip claims. Getting the plain form right first is how people start trusting the clever parts later.</p></div></div><div class="qa"><h2 class="q">Anything not go to plan?</h2><div class="a"><p>Yes. My prototype used custom interactions that ServiceNow’s standard request forms can’t support. Instead of fighting the platform, we moved to a ServiceNow-native version first, built on standard tables and forms, and kept the richer widgets for a later Service Portal build.</p></div></div></section>
+ <a class="next" href="/work/field-it"><small>Next story</small><span>What does a site manager need in the first five seconds?</span></a>
+</div></article>
+
+<section class="contact" id="contact"><div class="wrap">
+  <h2>Let’s talk about your hard problem.</h2>
+  <p>I’m open to senior product design roles. The quickest way to reach me is email.</p>
+  <div class="cta-row">
+    <a class="btn" href="mailto:srirajjjj@gmail.com">Email me</a>
+    <a class="btn btn--ghost" href="https://dribbble.com/srikanthraj" rel="noopener">See my Dribbble</a>
+  </div>
+  <div class="foot"><span>Srikanth Gowda, product designer in Bangalore</span><span>2026</span></div>
+</div></section>
+</main>
+</body>
+</html>

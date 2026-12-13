@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where does the plan live when the AI keeps talking? | Srikanth Gowda</title>
+<meta name="description" content="Mitra, an AI solution architect for ServiceNow">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Where does the plan live when the AI keeps talking? | Srikanth Gowda">
+<meta property="og:description" content="Mitra, an AI solution architect for ServiceNow">
+<meta name="theme-color" content="#FBFBFA">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2316181D'/%3E%3Ccircle cx='22' cy='10' r='4' fill='%232F48F5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><div class="wrap">
+  <a class="brand" href="/">Srikanth Gowda</a>
+  <nav class="nav" aria-label="Main">
+    <a href="/#work">Work</a>
+    <a class="nav__hide" href="/#about">About</a>
+    <a href="/#contact">Contact</a>
+  </nav>
+</div></header>
+<main id="main">
+
+<article><div class="wrap">
+ <div class="case-top">
+  <a class="back" href="/#work">All work</a>
+  <h1>Where does the plan live when the AI keeps talking?</h1>
+  <p class="dek">Mitra, an AI solution architect for ServiceNow</p>
+  <dl class="facts"><div><dt>Role</dt><dd>Senior UX designer, UX and AI behaviour</dd></div><div><dt>Company</dt><dd>Advance Solutions</dd></div><div><dt>Platform</dt><dd>Web app for ServiceNow teams</dd></div><div><dt>Year</dt><dd>2026</dd></div></dl>
+ </div>
+ <figure class="case-fig">
+<div class="stage stage--mitra" aria-hidden="true"><div class="stage__inner">
+ <div class="win">
+  <div class="win__bar"><span>Volunteer onboarding</span><small>Solution design phase</small></div>
+  <div class="mi">
+   <div class="mi__chat">
+    <div class="bubble me">We need volunteer onboarding for three country offices, with manager approval.</div>
+    <div class="bubble ai">Got it. Who approves when a manager is away?</div>
+    <div class="bubble me">Their deputy.</div>
+    <div class="bubble ai">Added a fallback approver to the blueprint. Should approvals expire after a set time?</div>
+    <div class="mi__input">Reply to Mitra</div>
+   </div>
+   <div class="mi__bp">
+    <div class="bp-head"><b>Blueprint</b><span>Updated just now</span></div>
+    <div class="bp-sec"><h5>Requirements</h5><ul>
+     <li>Volunteer registration form</li><li>Manager approval step</li><li>Country office routing</li><li class="new">Deputy as fallback approver</li></ul></div>
+    <div class="bp-sec"><h5>Data model</h5><div class="tags"><span>volunteer</span><span>assignment</span><span>approval</span><span>country_office</span></div></div>
+    <div class="bp-sec"><h5>Who does what</h5><div class="tags"><span class="role-on">Architect builds</span><span>Stakeholder reviews</span><span>Admin deploys</span></div></div>
+   </div>
+  </div>
+ </div>
+</div></div><figcaption class="figcap">Recreated for this site. Real client screens stay under NDA.</figcaption></figure>
+ <section class="shortv" aria-labelledby="sv"><h2 id="sv">The short version</h2><ul><li>Mitra helps teams plan ServiceNow solutions by talking to an AI, then turns the talk into real deliverables.</li><li>Chat alone loses the plan, so the screen splits: conversation on one side, a live blueprint on the other.</li><li>One product, six roles. I also wrote the system prompt that shapes how the AI behaves for each role.</li></ul></section>
+ 
+ <section class="talk" aria-label="The story"><div class="qa"><h2 class="q">What is Mitra?</h2><div class="a"><p>An AI solution architect for ServiceNow, built at Advance Solutions. You describe what your organisation needs. Mitra asks the follow-up questions a good architect would, then produces what a real project needs: requirements, a data model, a role matrix, scripts and exports.</p></div></div><div class="qa"><h2 class="q">What’s hard about designing for AI?</h2><div class="a"><p>Chat is a great way to think and a terrible place to keep a plan. Decisions scroll away, and three days later nobody can find what was agreed.</p><p>So I split the screen. Conversation on the left. On the right, a blueprint that fills in as you talk.</p></div></div><blockquote class="pull"><p>The chat is where you think. The blueprint is what you keep.</p></blockquote><div class="qa"><h2 class="q">Who is it for?</h2><div class="a"><p>I mapped six roles: architect, business stakeholder, developer, admin, security and compliance officer, and project sponsor.</p><p>There was a pull to narrow it down to one persona. I argued for the opposite: a role-based model, like Figma. One product, different permissions and views. Architects build. Stakeholders review. Admins deploy.</p></div></div><div class="qa"><h2 class="q">How did you find what was missing?</h2><div class="a"><p>I laid Mitra over the seven phases of a real ServiceNow project, from discovery to deployment. One gap stood out: stakeholder review.</p><p>Without a clean read-only view with comments and approve or reject, architects would export a PDF and email it. Mitra would stay a tool for one person.</p></div></div><div class="qa"><h2 class="q">Did you design the AI too?</h2><div class="a"><p>Yes, and I think more designers should. I wrote Mitra’s system prompt: how it behaves for each of the six roles, when it can move a project to the next phase, and what it creates at each step.</p><p>In an AI product, the prompt is part of the interface. It deserves the same care as the buttons.</p></div></div><div class="qa"><h2 class="q">How did the design get there?</h2><div class="a"><p>Four rounds. Each version was reviewed against the same checklist: visual design, structure, how present the blueprint felt, and how clear the input was. Then the chat message types went into a Figma component library for the developers.</p></div></div></section>
+ <a class="next" href="/work/travel"><small>Next story</small><span>Who actually books the ticket?</span></a>
+</div></article>
+
+<section class="contact" id="contact"><div class="wrap">
+  <h2>Let’s talk about your hard problem.</h2>
+  <p>I’m open to senior product design roles. The quickest way to reach me is email.</p>
+  <div class="cta-row">
+    <a class="btn" href="mailto:srirajjjj@gmail.com">Email me</a>
+    <a class="btn btn--ghost" href="https://dribbble.com/srikanthraj" rel="noopener">See my Dribbble</a>
+  </div>
+  <div class="foot"><span>Srikanth Gowda, product designer in Bangalore</span><span>2026</span></div>
+</div></section>
+</main>
+</body>
+</html>
