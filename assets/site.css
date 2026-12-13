@@ -1580,3 +1580,11 @@ h3,
 .mfig__imgs a {
   display: block;
 }
+.wshot--light {
+  background: #fff;
+}
+@media (min-width: 860px) {
+  .minis {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
