@@ -1719,3 +1719,61 @@ h3,
     scroll-snap-align: start;
   }
 }
+
+/* Rotating reviews on the home page */
+.rot__stack {
+  display: grid;
+}
+.rot__item {
+  grid-area: 1 / 1;
+  margin: 0;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(6px);
+  transition: opacity 0.5s ease, transform 0.5s ease, visibility 0s linear 0.5s;
+}
+.rot__item.is-on {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.5s ease, transform 0.5s ease, visibility 0s;
+}
+.rot__item p {
+  margin: 0 0 10px;
+  font-size: clamp(20px, 2.2vw, 26px);
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  font-weight: 500;
+}
+.rot__item footer {
+  color: var(--graphite);
+  font-size: 16px;
+}
+.rot__dots {
+  display: flex;
+  gap: 4px;
+  margin-top: 14px;
+}
+.rot__dots button {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.rot__dots button::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #c9ccd3;
+  transition: background 0.2s, width 0.2s;
+}
+.rot__dots button[aria-pressed="true"]::before {
+  width: 22px;
+  border-radius: 4px;
+  background: var(--ink);
+}
