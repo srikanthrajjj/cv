@@ -1506,3 +1506,77 @@ h3,
 .qa {
   min-width: 0;
 }
+
+/* ---------- Mitra real screens ---------- */
+.stage--wide {
+  padding: 4.5cqi;
+}
+.wshot {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  background: #141414;
+  box-shadow: 0 0 0 1px rgba(22, 24, 29, 0.1), 0 28px 56px -30px rgba(22, 24, 29, 0.55);
+}
+.stage--wide .wshot {
+  border-radius: 1.4cqi;
+}
+.mfig {
+  margin: 0;
+}
+.mfig__imgs {
+  display: grid;
+  gap: 20px;
+}
+.mfig figcaption {
+  margin-top: 14px;
+  color: var(--graphite);
+  font-size: 15px;
+  max-width: 44em;
+}
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  margin: 28px 0 0;
+  border-radius: 22px;
+  overflow: hidden;
+  background: var(--hairline);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+.case-top ~ .stats,
+.shortv + .stats {
+  margin: 0 0 clamp(64px, 9vw, 112px);
+}
+.stats div {
+  background: #fff;
+  padding: clamp(20px, 2.6vw, 30px);
+}
+.stats b {
+  display: block;
+  font-size: clamp(32px, 4vw, 48px);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  margin-bottom: 10px;
+}
+.stats span {
+  display: block;
+  color: var(--graphite);
+  font-size: 16px;
+  line-height: 1.45;
+}
+@media (min-width: 760px) {
+  .mfig--pair .mfig__imgs {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (min-width: 960px) {
+  .stats {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+.mfig__imgs a {
+  display: block;
+}
