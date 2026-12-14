@@ -3490,8 +3490,8 @@ body {
     radial-gradient(42% 46% at 50% var(--axis, 54%), rgba(242, 140, 40, 0.22), rgba(242, 140, 40, 0) 70%),
     radial-gradient(80% 70% at 50% var(--axis, 54%), #1a2230 0%, #0b0d12 62%),
     #0b0d12;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 84%, transparent 100%);
-  mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 84%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 44px, #000 calc(100% - 44px), transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 44px, #000 calc(100% - 44px), transparent 100%);
 }
 .ws__scene {
   position: absolute;
@@ -3551,7 +3551,7 @@ body {
   z-index: 1;
   background:
     radial-gradient(46% 34% at 50% 20%, rgba(11, 13, 18, 0.78), rgba(11, 13, 18, 0) 100%),
-    linear-gradient(90deg, rgba(11, 13, 18, 0.55) 0%, rgba(11, 13, 18, 0) 14%, rgba(11, 13, 18, 0) 86%, rgba(11, 13, 18, 0.55) 100%);
+    linear-gradient(90deg, rgba(11, 13, 18, 0.3) 0%, rgba(11, 13, 18, 0) 10%, rgba(11, 13, 18, 0) 90%, rgba(11, 13, 18, 0.3) 100%);
 }
 .ws__copy {
   position: absolute;
