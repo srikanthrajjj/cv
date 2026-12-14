@@ -3191,3 +3191,156 @@ h3,
     grid-column: 1;
   }
 }
+
+/* ---------- Device mockups (Wardio) ----------
+   A generic Android phone: thin dark bezel, centred punch-hole camera,
+   side buttons, and a clean redrawn status bar. Sized by its own width. */
+.dev {
+  container-type: inline-size;
+  position: relative;
+}
+.dev__body {
+  position: relative;
+  padding: 3.4cqw;
+  border-radius: 15cqw;
+  background: linear-gradient(150deg, #383b42 0%, #17181c 40%, #0d0e10 100%);
+  box-shadow:
+    inset 0 0 0 0.45cqw #4b4f58,
+    inset 0 0 0 1.1cqw #0b0c0e,
+    0 18cqw 28cqw -14cqw rgba(22, 24, 29, 0.55),
+    0 6cqw 12cqw -7cqw rgba(22, 24, 29, 0.4);
+}
+.dev__body::before,
+.dev__body::after {
+  content: "";
+  position: absolute;
+  right: -1.1cqw;
+  width: 1.4cqw;
+  border-radius: 0 1cqw 1cqw 0;
+  background: linear-gradient(90deg, #15161a, #3d4048);
+}
+.dev__body::before {
+  top: 44cqw;
+  height: 15cqw;
+}
+.dev__body::after {
+  top: 66cqw;
+  height: 28cqw;
+}
+.dev__screen {
+  position: relative;
+  container-type: inline-size;
+  border-radius: 12cqw;
+  overflow: hidden;
+  background: #000;
+  transform: translateZ(0);
+}
+.dev__screen img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.dev__screen::before {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  top: 3.1cqw;
+  left: 50%;
+  width: 3.6cqw;
+  height: 3.6cqw;
+  margin-left: -1.8cqw;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 34%, #3b4a6b 0 14%, #0c0d10 34%, #050506 70%);
+}
+.dev__screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(118deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 32%);
+}
+.dev__sb {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 9.8cqw;
+  padding: 0 7cqw 0 7.6cqw;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 3.6cqw;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: #121316;
+  font-variant-numeric: tabular-nums;
+}
+.dev__screen.on-dark .dev__sb {
+  color: #fff;
+}
+.dev__ic {
+  display: flex;
+  align-items: center;
+  gap: 1.5cqw;
+}
+.dev__ic svg {
+  height: 2.6cqw;
+  width: auto;
+  fill: currentColor;
+}
+
+/* Hero: three phones rising from the bottom of a warm stage */
+.stage--phones {
+  padding: 6cqi 4cqi 0;
+  background:
+    radial-gradient(60% 70% at 50% 100%, rgba(242, 140, 40, 0.18), rgba(242, 140, 40, 0) 70%),
+    linear-gradient(180deg, #f7f2ed 0%, #f0e9e2 100%);
+}
+.devs3 {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  height: 52cqi;
+}
+.devs3 .dev {
+  flex: none;
+}
+.devs3 .dev--main {
+  width: 25cqi;
+  z-index: 2;
+}
+.devs3 .dev--side {
+  width: 22cqi;
+  margin-top: 7cqi;
+  z-index: 1;
+}
+.devs3 .dev--side:first-child {
+  margin-right: -1.5cqi;
+  transform: rotate(-5deg);
+}
+.devs3 .dev--side:last-child {
+  margin-left: -1.5cqi;
+  transform: rotate(5deg);
+}
+
+/* Case walkthrough and the inline screen use the same device */
+.walk__img {
+  display: block;
+  width: 100%;
+  max-width: 236px;
+  margin: 0 0 24px;
+  transition: transform 0.35s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.walk__img:hover {
+  transform: translateY(-6px);
+}
+.walk__img:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 6px;
+  border-radius: 28px;
+}
+.inline-shot .dev {
+  max-width: 230px;
+}
