@@ -103,6 +103,50 @@ p {
 .nav a:hover {
   color: var(--ink);
 }
+.nav {
+  align-items: center;
+}
+/* Google's official badge, as provided; negative margins trim its built-in clear space */
+.brand {
+  white-space: nowrap;
+}
+.nav__play {
+  flex: none;
+  display: block;
+  line-height: 0;
+  border-radius: 8px;
+  transition: transform 0.2s ease;
+}
+.nav__play img {
+  display: block;
+  height: 44px;
+  width: auto;
+  margin: -7px -6px;
+}
+.nav__play:hover {
+  transform: translateY(-1px);
+}
+.nav__play:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+@media (max-width: 640px) {
+  .nav {
+    gap: 18px;
+  }
+  .nav__work {
+    display: none;
+  }
+  .nav__play img {
+    height: 38px;
+    margin: -6px -5px;
+  }
+}
+@media (max-width: 360px) {
+  .nav__contact {
+    display: none;
+  }
+}
 .hero {
   position: relative;
   isolation: isolate;
@@ -1300,6 +1344,36 @@ h3,
 .rating__src {
   color: var(--graphite);
   font-size: 17px;
+}
+/* Rating and Google's official badge as one link to the Play listing */
+.rating--play {
+  gap: 14px;
+  flex-wrap: nowrap;
+}
+.rating__badge {
+  display: block;
+  flex: none;
+  height: 52px;
+  width: auto;
+  margin: -8px -7px -8px 4px;
+  transition: transform 0.2s ease;
+}
+.rating--play:hover .rating__badge {
+  transform: translateY(-1px);
+}
+.rating--play:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+  border-radius: 10px;
+}
+@media (max-width: 400px) {
+  .rating--play {
+    gap: 10px;
+  }
+  .rating__badge {
+    height: 44px;
+    margin: -7px -6px -7px 0;
+  }
 }
 .rating:hover .rating__src {
   color: var(--ink);
