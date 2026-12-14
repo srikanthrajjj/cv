@@ -3929,11 +3929,12 @@ body {
   position: relative;
   isolation: isolate;
   align-items: center;
-  gap: 10px;
-  padding: 6px 18px 6px 6px;
+  gap: 12px;
+  padding: 5px 6px 5px 18px;
   background: transparent;
   box-shadow: inset 0 0 0 1px var(--hairline);
   color: var(--graphite);
+  text-decoration: none;
   animation: ppspin 4.5s linear infinite;
   transition: transform 0.25s cubic-bezier(0.22, 0.61, 0.36, 1), box-shadow 0.25s;
 }
@@ -3944,7 +3945,7 @@ body {
   inset: 0;
   border-radius: inherit;
   padding: 1.5px;
-  background: conic-gradient(from var(--pp-a), rgba(245, 154, 60, 0) 0deg, rgba(245, 154, 60, 0) 200deg, #f59a3c 270deg, #2f48f5 330deg, rgba(47, 72, 245, 0) 360deg);
+  background: conic-gradient(from var(--pp-a), rgba(22, 24, 29, 0) 0deg, rgba(22, 24, 29, 0) 220deg, rgba(22, 24, 29, 0.55) 300deg, #16181d 340deg, rgba(22, 24, 29, 0) 360deg);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
@@ -3964,31 +3965,14 @@ body {
   inset: -2px;
   z-index: -2;
   border-radius: inherit;
-  background: conic-gradient(from var(--pp-a), rgba(245, 154, 60, 0) 0deg, rgba(245, 154, 60, 0) 200deg, rgba(245, 154, 60, 0.9) 270deg, rgba(47, 72, 245, 0.8) 330deg, rgba(47, 72, 245, 0) 360deg);
+  background: conic-gradient(from var(--pp-a), rgba(22, 24, 29, 0) 0deg, rgba(22, 24, 29, 0) 240deg, rgba(22, 24, 29, 0.5) 330deg, rgba(22, 24, 29, 0) 360deg);
   filter: blur(10px);
-  opacity: 0.35;
+  opacity: 0.18;
   transition: opacity 0.3s;
   pointer-events: none;
 }
 @keyframes ppspin {
   to { --pp-a: 360deg; }
-}
-.pp__icon {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: linear-gradient(140deg, #ffb05c 0%, #f2702e 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 4px 10px -4px rgba(242, 112, 46, 0.7);
-  transition: transform 0.3s cubic-bezier(0.3, 1.5, 0.6, 1);
-}
-.pp__icon svg {
-  width: 15px;
-  height: 15px;
-  margin-left: 2px;
-  fill: #fff;
 }
 .pp__txt {
   display: inline-flex;
@@ -4011,17 +3995,22 @@ body {
 .pp__rate svg {
   width: 14px;
   height: 14px;
-  fill: #f5a623;
+  fill: var(--ink);
+}
+/* Google's official badge, as provided. The PNG has clear space built in, trimmed here with negative margins. */
+.pp__badge {
+  display: block;
+  flex: none;
+  height: 46px;
+  width: auto;
+  margin: -6px -3px -6px 0;
 }
 .proofs .pp a:hover {
   transform: translateY(-1px);
   box-shadow: inset 0 0 0 1px var(--hairline), 0 10px 24px -14px rgba(22, 24, 29, 0.35);
 }
 .proofs .pp a:hover .pp__glow {
-  opacity: 0.6;
-}
-.proofs .pp a:hover .pp__icon {
-  transform: scale(1.08) rotate(-6deg);
+  opacity: 0.32;
 }
 @media (prefers-reduced-motion: reduce) {
   .proofs .pp a {
@@ -4031,10 +4020,326 @@ body {
 }
 @media (max-width: 640px) {
   .proofs .pp a {
-    padding: 5px 14px 5px 5px;
+    padding: 4px 5px 4px 14px;
   }
-  .pp__icon {
-    width: 28px;
-    height: 28px;
+  .pp__badge {
+    height: 44px;
+  }
+}
+
+/* ---------- Guided tour of one screen (Illuminaite)
+   Steps on the left, the screen on the right. The camera eases to each part and softly dims the rest. */
+.tour {
+  --ink-soft: rgba(22, 24, 29, 0.72);
+  position: relative;
+  width: min(1120px, calc(100vw - 40px));
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 330px) minmax(0, 1fr);
+  grid-template-areas: "list stage" "list cap";
+  gap: 16px 40px;
+  align-items: start;
+}
+.tour__list {
+  grid-area: list;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--hairline);
+}
+.tour__step {
+  border-bottom: 1px solid var(--hairline);
+}
+.tour__btn {
+  all: unset;
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 15px 4px;
+  cursor: pointer;
+  color: var(--graphite);
+  font-size: 17px;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+.tour__btn:hover,
+.tour__step.is-on .tour__btn {
+  color: var(--ink);
+}
+.tour__btn:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.tour__n {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--graphite);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  transition: background 0.25s, color 0.25s, box-shadow 0.25s;
+}
+.tour__step.is-on .tour__n {
+  background: var(--ink);
+  color: #fff;
+  box-shadow: none;
+}
+/* Thin line that fills while the tour plays on its own */
+.tour__btn::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  height: 1px;
+  width: 0;
+  background: var(--ink);
+}
+.tour.is-auto .tour__step.is-on .tour__btn::after {
+  animation: tourfill var(--tour-ms, 5200ms) linear forwards;
+}
+@keyframes tourfill {
+  to { width: 100%; }
+}
+.tour__body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.4s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.tour__step.is-on .tour__body {
+  grid-template-rows: 1fr;
+}
+.tour__body > div {
+  overflow: hidden;
+  padding-left: 40px;
+}
+.tour__body p {
+  margin: 0;
+  color: var(--graphite);
+  font-size: 15.5px;
+  line-height: 1.55;
+}
+.tour__data {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 14px 0 20px !important;
+}
+.tour__data b {
+  flex: none;
+  color: var(--ink);
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.tour__data span {
+  font-size: 14px !important;
+  line-height: 1.35;
+}
+.tour__stage {
+  grid-area: stage;
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #f4f7f2;
+  box-shadow: 0 0 0 1px var(--hairline), 0 24px 50px -28px rgba(22, 24, 29, 0.28);
+  aspect-ratio: 1800 / 1250;
+}
+.tour__zoom {
+  --s: 1;
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+  transition: transform 0.9s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.tour__zoom img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.tour__spot {
+  position: absolute;
+  border-radius: calc(12px / var(--s));
+  box-shadow:
+    0 0 0 calc(1.5px / var(--s)) var(--ink-soft),
+    0 0 0 200vmax rgba(251, 251, 250, 0.62);
+  transition: left 0.9s cubic-bezier(0.65, 0, 0.35, 1), top 0.9s cubic-bezier(0.65, 0, 0.35, 1),
+    width 0.9s cubic-bezier(0.65, 0, 0.35, 1), height 0.9s cubic-bezier(0.65, 0, 0.35, 1);
+  pointer-events: none;
+}
+.tour figcaption {
+  grid-area: cap;
+  color: var(--graphite);
+  font-size: 15px;
+}
+.tour figcaption a {
+  color: inherit;
+}
+@media (max-width: 860px) {
+  .tour {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "stage" "list" "cap";
+    gap: 12px;
+  }
+  /* The screen stays in view while the steps scroll under it */
+  .tour__stage {
+    position: sticky;
+    top: 12px;
+    z-index: 2;
+  }
+  .tour__list {
+    margin-top: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour__zoom,
+  .tour__spot,
+  .tour__body {
+    transition: none;
+  }
+}
+
+/* ---------- Screenshot viewer ---------- */
+html.lb-open {
+  overflow: hidden;
+}
+.lb {
+  box-sizing: border-box;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 64px 72px 56px;
+  border: 0;
+  background: transparent;
+  color: #fff;
+}
+.lb[open] {
+  display: grid;
+  place-items: center;
+  animation: lbin 0.25s ease-out;
+}
+.lb::backdrop {
+  background: rgba(14, 16, 20, 0.84);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+@keyframes lbin {
+  from { opacity: 0; transform: scale(0.98); }
+}
+.lb__fig {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 0;
+}
+.lb__img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100% - 48px);
+  min-height: 0;
+  object-fit: contain;
+  border-radius: 12px;
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.6);
+  background: #fff;
+}
+.lb__cap {
+  max-width: 760px;
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.78);
+}
+.lb__close,
+.lb__nav {
+  position: fixed;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.lb__close:hover,
+.lb__nav:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+.lb__close:focus-visible,
+.lb__nav:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.lb__close svg,
+.lb__nav svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lb__close {
+  top: 14px;
+  right: 14px;
+}
+.lb__nav {
+  top: 50%;
+  margin-top: -22px;
+}
+.lb__nav--prev {
+  left: 14px;
+}
+.lb__nav--next {
+  right: 14px;
+}
+.lb__nav[hidden] {
+  display: none;
+}
+.lb__count {
+  position: fixed;
+  top: 24px;
+  left: 0;
+  right: 0;
+  margin: 0;
+  text-align: center;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.6);
+  pointer-events: none;
+}
+@media (max-width: 640px) {
+  .lb {
+    padding: 64px 12px 24px;
+  }
+  .lb__nav {
+    top: auto;
+    bottom: 16px;
+    margin-top: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lb[open] {
+    animation: none;
   }
 }
