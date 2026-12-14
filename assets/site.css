@@ -3490,8 +3490,9 @@ body {
     radial-gradient(42% 46% at 50% var(--axis, 54%), rgba(242, 140, 40, 0.22), rgba(242, 140, 40, 0) 70%),
     radial-gradient(80% 70% at 50% var(--axis, 54%), #1a2230 0%, #0b0d12 62%),
     #0b0d12;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 44px, #000 calc(100% - 44px), transparent 100%);
-  mask-image: linear-gradient(180deg, transparent 0, #000 44px, #000 calc(100% - 44px), transparent 100%);
+  --fade: clamp(90px, 11vw, 220px);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.000) calc(var(--fade) * 0.000), rgba(0, 0, 0, 0.020) calc(var(--fade) * 0.083), rgba(0, 0, 0, 0.074) calc(var(--fade) * 0.167), rgba(0, 0, 0, 0.156) calc(var(--fade) * 0.250), rgba(0, 0, 0, 0.259) calc(var(--fade) * 0.333), rgba(0, 0, 0, 0.376) calc(var(--fade) * 0.417), rgba(0, 0, 0, 0.500) calc(var(--fade) * 0.500), rgba(0, 0, 0, 0.624) calc(var(--fade) * 0.583), rgba(0, 0, 0, 0.741) calc(var(--fade) * 0.667), rgba(0, 0, 0, 0.844) calc(var(--fade) * 0.750), rgba(0, 0, 0, 0.926) calc(var(--fade) * 0.833), rgba(0, 0, 0, 0.980) calc(var(--fade) * 0.917), rgba(0, 0, 0, 1.000) calc(var(--fade) * 1.000), rgba(0, 0, 0, 1.000) calc(100% - var(--fade) * 1.000), rgba(0, 0, 0, 0.980) calc(100% - var(--fade) * 0.917), rgba(0, 0, 0, 0.926) calc(100% - var(--fade) * 0.833), rgba(0, 0, 0, 0.844) calc(100% - var(--fade) * 0.750), rgba(0, 0, 0, 0.741) calc(100% - var(--fade) * 0.667), rgba(0, 0, 0, 0.624) calc(100% - var(--fade) * 0.583), rgba(0, 0, 0, 0.500) calc(100% - var(--fade) * 0.500), rgba(0, 0, 0, 0.376) calc(100% - var(--fade) * 0.417), rgba(0, 0, 0, 0.259) calc(100% - var(--fade) * 0.333), rgba(0, 0, 0, 0.156) calc(100% - var(--fade) * 0.250), rgba(0, 0, 0, 0.074) calc(100% - var(--fade) * 0.167), rgba(0, 0, 0, 0.020) calc(100% - var(--fade) * 0.083), rgba(0, 0, 0, 0.000) calc(100% - var(--fade) * 0.000));
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.000) calc(var(--fade) * 0.000), rgba(0, 0, 0, 0.020) calc(var(--fade) * 0.083), rgba(0, 0, 0, 0.074) calc(var(--fade) * 0.167), rgba(0, 0, 0, 0.156) calc(var(--fade) * 0.250), rgba(0, 0, 0, 0.259) calc(var(--fade) * 0.333), rgba(0, 0, 0, 0.376) calc(var(--fade) * 0.417), rgba(0, 0, 0, 0.500) calc(var(--fade) * 0.500), rgba(0, 0, 0, 0.624) calc(var(--fade) * 0.583), rgba(0, 0, 0, 0.741) calc(var(--fade) * 0.667), rgba(0, 0, 0, 0.844) calc(var(--fade) * 0.750), rgba(0, 0, 0, 0.926) calc(var(--fade) * 0.833), rgba(0, 0, 0, 0.980) calc(var(--fade) * 0.917), rgba(0, 0, 0, 1.000) calc(var(--fade) * 1.000), rgba(0, 0, 0, 1.000) calc(100% - var(--fade) * 1.000), rgba(0, 0, 0, 0.980) calc(100% - var(--fade) * 0.917), rgba(0, 0, 0, 0.926) calc(100% - var(--fade) * 0.833), rgba(0, 0, 0, 0.844) calc(100% - var(--fade) * 0.750), rgba(0, 0, 0, 0.741) calc(100% - var(--fade) * 0.667), rgba(0, 0, 0, 0.624) calc(100% - var(--fade) * 0.583), rgba(0, 0, 0, 0.500) calc(100% - var(--fade) * 0.500), rgba(0, 0, 0, 0.376) calc(100% - var(--fade) * 0.417), rgba(0, 0, 0, 0.259) calc(100% - var(--fade) * 0.333), rgba(0, 0, 0, 0.156) calc(100% - var(--fade) * 0.250), rgba(0, 0, 0, 0.074) calc(100% - var(--fade) * 0.167), rgba(0, 0, 0, 0.020) calc(100% - var(--fade) * 0.083), rgba(0, 0, 0, 0.000) calc(100% - var(--fade) * 0.000));
 }
 .ws__scene {
   position: absolute;
@@ -3513,11 +3514,10 @@ body {
   position: absolute;
   overflow: hidden;
   background: #0b0c0e;
-  box-shadow: 0 0 0 0.3cqw #20242c, 0 2.4cqw 6cqw -1cqw rgba(0, 0, 0, 0.7);
+  box-shadow: 0 0 0 0.5cqw #20242c, 0 4cqw 10cqw -2cqw rgba(0, 0, 0, 0.7);
   animation-timing-function: linear;
   animation-iteration-count: infinite;
   backface-visibility: hidden;
-  will-change: transform, opacity;
 }
 .ws__card img {
   display: block;
