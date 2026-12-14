@@ -4534,7 +4534,9 @@ html.lb-open {
 }
 
 /* ---------- Phone peek (Wardio screens) ---------- */
-main .dev {
+article .dev,
+article img.wshot,
+article .feat__img img {
   cursor: zoom-in;
 }
 .peek {
@@ -5983,4 +5985,18 @@ main .dev {
   .totop {
     display: none;
   }
+}
+
+.peek__shot {
+  overflow: hidden;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(22, 24, 29, 0.08), 0 40px 90px -30px rgba(22, 24, 29, 0.45);
+}
+.peek__shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0;
+  box-shadow: none;
 }
