@@ -50,14 +50,69 @@
   var real = location.hostname === 'srikanthgowda.vercel.app' && !navigator.webdriver;
   var counted = store.get('sg-counted') === '1';
   var hit = real && !owner && !counted;
+  function get(key) {
+    return fetch(API + 'get/' + NS + '/' + key, { mode: 'cors' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { return d && typeof d.value === 'number' && d.value > 0 ? d.value : 0; })
+      .catch(function () { return 0; });
+  }
+  var total = 0;
   fetch(API + (hit ? 'hit/' : 'get/') + NS + '/' + KEY, { mode: 'cors' })
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (d) {
-      if (hit && d) store.set('sg-counted', '1');
+      if (hit && d) {
+        store.set('sg-counted', '1');
+        // Count the country too. Only the country code is used, from our own server.
+        fetch('/api/geo').then(function (r) { return r.ok ? r.json() : null; }).then(function (g) {
+          if (g && g.country) fetch(API + 'hit/' + NS + '/' + KEY + '-' + g.country, { mode: 'cors' }).catch(function () {});
+        }).catch(function () {});
+      }
       var n = d && typeof d.value === 'number' ? d.value : 0;
       if (n < 1) return;
+      total = n;
       out.textContent = n.toLocaleString('en') + (n === 1 ? ' visitor' : ' visitors');
       out.hidden = false;
+      out.tabIndex = 0;
+      out.setAttribute('role', 'button');
+      out.setAttribute('aria-expanded', 'false');
+      out.setAttribute('aria-label', out.textContent + '. Show where they come from');
     })
     .catch(function () {});
+
+  // Where visitors come from, shown on hover, focus or tap. Countries only, never cities.
+  var COUNTRIES = ['IN', 'LK', 'SE', 'US', 'GB', 'DE', 'NL', 'DK', 'NO', 'FI', 'IE', 'FR', 'CA', 'AU', 'SG', 'AE', 'CH', 'ES', 'BE', 'PL', 'IT', 'JP', 'PK', 'BD', 'NP'];
+  var names = window.Intl && Intl.DisplayNames ? new Intl.DisplayNames(['en'], { type: 'region' }) : null;
+  var pop = null, loading = null;
+  function build(rows) {
+    pop = document.createElement('div');
+    pop.className = 'visits__pop';
+    pop.id = 'visits-pop';
+    pop.setAttribute('role', 'tooltip');
+    var known = rows.reduce(function (a, r) { return a + r[1]; }, 0);
+    var other = Math.max(0, total - known);
+    var list = rows.filter(function (r) { return r[1] > 0; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 6);
+    var html = '<p class="visits__h">Where visitors come from</p>';
+    if (!list.length) html += '<p class="visits__empty">Not enough visits yet</p>';
+    html += '<ul>' + list.map(function (r) {
+      var nm = names ? names.of(r[0]) : r[0];
+      return '<li><span>' + nm + '</span><b>' + r[1] + '</b></li>';
+    }).join('') + (other && list.length ? '<li class="is-other"><span>Elsewhere</span><b>' + other + '</b></li>' : '') + '</ul>';
+    pop.innerHTML = html;
+    out.parentElement.appendChild(pop);
+    out.setAttribute('aria-describedby', 'visits-pop');
+  }
+  function show() {
+    if (out.hidden) return;
+    if (!loading) {
+      loading = Promise.all(COUNTRIES.map(function (c) { return get(KEY + '-' + c).then(function (v) { return [c, v]; }); })).then(build);
+    }
+    loading.then(function () { pop.classList.add('is-on'); out.setAttribute('aria-expanded', 'true'); });
+  }
+  function hide() { if (pop) pop.classList.remove('is-on'); out.setAttribute('aria-expanded', 'false'); }
+  out.addEventListener('mouseenter', show);
+  out.addEventListener('mouseleave', hide);
+  out.addEventListener('focus', show);
+  out.addEventListener('blur', hide);
+  out.addEventListener('click', function () { if (pop && pop.classList.contains('is-on')) hide(); else show(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
 })();
