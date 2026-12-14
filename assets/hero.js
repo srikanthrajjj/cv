@@ -30,6 +30,7 @@
     cur.classList.remove('is-on');
     cur.classList.add('is-out');
     nxt.classList.add('is-on');
+    document.dispatchEvent(new CustomEvent('hero:swap'));
     setTimeout(function () {
       // Park the old word below the line again, without animating it back.
       cur.classList.add('no-t');

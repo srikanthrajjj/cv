@@ -104,7 +104,21 @@ p {
   color: var(--ink);
 }
 .hero {
+  position: relative;
+  isolation: isolate;
   padding: clamp(56px, 11vw, 140px) 0 clamp(64px, 9vw, 120px);
+}
+/* Quiet dot grid behind the hero (see herobg.js). Reaches up behind the header. */
+.hero__bg {
+  position: absolute;
+  z-index: -1;
+  top: -96px;
+  bottom: 0;
+  left: 50%;
+  width: 100vw;
+  height: calc(100% + 96px);
+  transform: translateX(-50%);
+  pointer-events: none;
 }
 .hero h1 {
   margin: 0;
