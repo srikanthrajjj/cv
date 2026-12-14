@@ -4047,23 +4047,120 @@ body {
   font-size: 14px;
   color: rgba(255, 255, 255, 0.5);
 }
-/* dots fill in one by one, as if counting students */
-@media (prefers-reduced-motion: no-preference) {
-  .sv2[data-reveal] .sv2__dots i.on {
-    opacity: 0;
-    transform: scale(0.4);
-  }
-  .sv2.is-in .sv2__dots i.on {
-    animation: svdot 0.45s cubic-bezier(0.3, 1.5, 0.6, 1) both;
-    animation-delay: calc(var(--i) * 70ms + 150ms);
-  }
-  .sv2.is-in .sv2__dots--big i.on {
-    animation-delay: calc(var(--i) * 110ms + 250ms);
+/* ---- survey micro-animations (svy.js adds .sv2--go only when motion is allowed) ---- */
+@property --glow {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+.sv2__card {
+  position: relative;
+  background:
+    radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(245, 154, 60, calc(var(--glow) * 0.12)), rgba(245, 154, 60, 0) 70%),
+    rgba(255, 255, 255, 0.05);
+  transition: --glow 0.4s ease, box-shadow 0.4s ease;
+}
+@media (hover: hover) {
+  .sv2__card:hover {
+    --glow: 1;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
   }
 }
-@keyframes svdot {
-  from { opacity: 0; transform: scale(0.4); }
-  to { opacity: 1; transform: scale(1); }
+.sv2__big b {
+  display: inline-block;
+  min-width: 0.62em;
+}
+.sv2__row b {
+  display: inline-block;
+}
+.sv2__dots i {
+  position: relative;
+  transition:
+    opacity 0.35s ease,
+    transform 0.45s cubic-bezier(0.3, 1.4, 0.6, 1),
+    background-color 0.18s ease,
+    box-shadow 0.25s ease;
+  transition-delay: calc(var(--i) * 22ms), calc(var(--i) * 22ms), 0s, 0s;
+}
+.sv2--go .sv2__dots:not(.is-in) i {
+  opacity: 0;
+  transform: scale(0.5);
+}
+.sv2--go .sv2__dots i.on:not(.lit) {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.22);
+}
+.sv2--go .sv2__dots--big i.on:not(.lit) {
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.2);
+}
+/* a ring that pulses out as each student is counted */
+.sv2__dots i.lit::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: svring 0.7s ease-out both;
+}
+.sv2__dots--big i.lit::after {
+  animation-name: svringw;
+}
+@keyframes svring {
+  from { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.55); }
+  to { box-shadow: 0 0 0 7px rgba(255, 255, 255, 0); }
+}
+@keyframes svringw {
+  from { box-shadow: 0 0 0 0 rgba(245, 154, 60, 0.7); }
+  to { box-shadow: 0 0 0 12px rgba(245, 154, 60, 0); }
+}
+/* the outcome appears once the count lands */
+.sv2__tag {
+  position: relative;
+  overflow: hidden;
+}
+.sv2--go .sv2__tag {
+  opacity: 0;
+  transform: translateY(8px) scale(0.96);
+  transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+.sv2--go .sv2__tag.show {
+  opacity: 1;
+  transform: none;
+}
+.sv2__tag.show::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, rgba(255, 214, 173, 0) 30%, rgba(255, 214, 173, 0.35) 50%, rgba(255, 214, 173, 0) 70%);
+  transform: translateX(-120%);
+  animation: svshine 1.1s 0.3s ease-in-out both;
+}
+@keyframes svshine {
+  to { transform: translateX(120%); }
+}
+/* hover a finding: it lights up, the rest step back */
+.sv2__groups li {
+  transition: opacity 0.3s ease;
+}
+.sv2__l,
+.sv2__row b {
+  transition: color 0.3s ease;
+}
+@media (hover: hover) {
+  .sv2__groups:has(li:hover) li:not(:hover) {
+    opacity: 0.4;
+  }
+  .sv2__groups li:hover .sv2__l {
+    color: #fff;
+  }
+  .sv2__groups li:hover .sv2__row b {
+    color: #ffd6ad;
+  }
+  .sv2__groups li:hover .sv2__dots i.on {
+    background: var(--warm);
+    box-shadow: 0 0 10px rgba(245, 154, 60, 0.5);
+    transition-delay: calc(var(--i) * 22ms), calc(var(--i) * 22ms), calc(var(--i) * 30ms), calc(var(--i) * 30ms);
+  }
 }
 @media (min-width: 760px) {
   .sv2__cards {
