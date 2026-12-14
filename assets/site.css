@@ -1916,7 +1916,8 @@ h3,
   text-underline-offset: 3px;
 }
 
-/* Smoother headline swap: short lift and fade, no mask, no underline */
+/* Headline swap: letter by letter roll with soft blur.
+   Words are stacked in one grid cell, so the line never changes height. */
 .swap {
   overflow: visible;
   padding-bottom: 0;
@@ -1925,21 +1926,46 @@ h3,
 .swap__w {
   background: none;
   opacity: 0;
-  transform: translate3d(0, 0.18em, 0);
-  transition: opacity 0.7s ease, transform 0.8s cubic-bezier(0.22, 0.61, 0.36, 1);
-  will-change: opacity, transform;
+  transform: none;
+  transition: none;
 }
-.swap__w.is-on {
+.swap__w.is-on,
+.swap.is-split .swap__w.is-out {
   opacity: 1;
-  transform: translate3d(0, 0, 0);
-  transition-delay: 0.12s;
+  transform: none;
 }
-.swap__w.is-out {
+.swap.is-split .swap__w {
+  opacity: 1;
+  white-space: nowrap;
+}
+.swap__w .l {
+  display: inline-block;
   opacity: 0;
-  transform: translate3d(0, -0.18em, 0);
-  transition-delay: 0s;
+  transform: translate3d(0, 0.42em, 0) rotateX(-40deg);
+  filter: blur(6px);
+  transform-origin: 50% 100%;
+  transition:
+    opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: calc(0.32s + var(--i) * 0.04s);
+  will-change: transform, opacity, filter;
 }
-.swap__w.no-t {
+.swap__w.is-on .l {
+  opacity: 1;
+  transform: none;
+  filter: blur(0);
+}
+.swap__w.is-out .l {
+  opacity: 0;
+  transform: translate3d(0, -0.32em, 0) rotateX(40deg);
+  filter: blur(6px);
+  transform-origin: 50% 0;
+  transition-duration: 0.36s, 0.5s, 0.4s;
+  transition-timing-function: cubic-bezier(0.55, 0, 0.75, 0.2), cubic-bezier(0.55, 0, 0.75, 0.2), ease-in;
+  transition-delay: calc(var(--i) * 0.03s);
+}
+.swap__w.no-t .l {
   transition: none !important;
 }
 
