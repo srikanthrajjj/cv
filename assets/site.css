@@ -2856,3 +2856,245 @@ h3,
   .bd__field { grid-template-columns: 92px 1fr; }
   .hm__hint { display: none; }
 }
+
+/* ---------- Process steps (case studies) ---------- */
+.process {
+  margin: 0 0 clamp(64px, 9vw, 112px);
+}
+.process__title {
+  margin: 0 0 28px;
+  font-size: 17px;
+  font-weight: 600;
+}
+.process ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0;
+  counter-reset: st;
+}
+.process li a {
+  position: relative;
+  display: block;
+  padding: 0 0 24px 44px;
+  color: inherit;
+  text-decoration: none;
+}
+.process li a::before {
+  counter-increment: st;
+  content: counter(st);
+  position: absolute;
+  left: 0;
+  top: -2px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--paper, #fbfbfa);
+  box-shadow: inset 0 0 0 2px var(--signal);
+  color: var(--signal);
+  font-size: 14px;
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+  transition: background 0.2s, color 0.2s;
+}
+.process li a::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  top: 32px;
+  bottom: 2px;
+  width: 2px;
+  background: var(--hairline);
+}
+.process li:last-child a::after {
+  display: none;
+}
+.process li a:hover::before,
+.process li a:focus-visible::before {
+  background: var(--signal);
+  color: #fff;
+}
+.process b {
+  display: block;
+  font-weight: 600;
+  font-size: 17px;
+  line-height: 1.3;
+}
+.process li a:hover b {
+  color: var(--signal);
+}
+.process li span {
+  display: block;
+  margin-top: 4px;
+  color: var(--graphite);
+  font-size: 15px;
+  line-height: 1.45;
+}
+@media (min-width: 860px) {
+  .process ol {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .process li a {
+    padding: 46px 0 0;
+  }
+  .process li a::after {
+    left: 36px;
+    right: -16px;
+    top: 13px;
+    bottom: auto;
+    width: auto;
+    height: 2px;
+  }
+}
+
+.stage-head {
+  scroll-margin-top: 32px;
+  padding-top: clamp(28px, 4vw, 40px);
+  border-top: 1px solid var(--hairline);
+  margin-bottom: calc(-1 * clamp(16px, 3vw, 36px));
+}
+.stage-head__n {
+  margin: 0 0 6px;
+  color: var(--signal);
+  font-size: 15px;
+  font-weight: 600;
+}
+.stage-head h2 {
+  margin: 0;
+  font-size: clamp(32px, 4.4vw, 48px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+
+/* ---------- Annotated screenshot ---------- */
+.afig {
+  margin: 0;
+  min-width: 0;
+}
+.afig__img {
+  position: relative;
+}
+.afig__dots {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.afig__dot {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  border-radius: 50%;
+  background: var(--signal);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 0 3px #fff, 0 6px 14px -4px rgba(22, 24, 29, 0.45);
+  transition: transform 0.25s cubic-bezier(0.3, 1.5, 0.6, 1), background 0.2s;
+}
+.afig__dot::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 2px solid var(--signal);
+  opacity: 0;
+}
+.afig figcaption {
+  margin-top: 14px;
+  color: var(--graphite);
+  font-size: 15px;
+}
+.afig figcaption a {
+  color: var(--signal);
+}
+.afig__list {
+  list-style: none;
+  margin: 24px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 18px 32px;
+}
+.afig__list li {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  border-radius: 12px;
+  transition: background 0.2s;
+}
+.afig__n {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--signal-soft, #e8ebfe);
+  color: var(--signal);
+  font-size: 13px;
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+  transition: background 0.2s, color 0.2s;
+}
+.afig__list b {
+  display: block;
+  font-weight: 600;
+}
+.afig__list li div span {
+  display: block;
+  margin-top: 2px;
+  color: var(--graphite);
+  font-size: 15px;
+  line-height: 1.5;
+}
+@media (hover: hover) {
+  .afig__list li {
+    cursor: default;
+  }
+}
+@media (min-width: 760px) {
+  .afig__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .afig__dot {
+    width: 20px;
+    height: 20px;
+    margin: -10px 0 0 -10px;
+    font-size: 11px;
+    box-shadow: 0 0 0 2px #fff;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .afig__dot::after {
+    animation: afping 2.4s ease-out infinite;
+  }
+  .afig__dot:nth-child(2n)::after { animation-delay: 0.6s; }
+  .afig__dot:nth-child(3n)::after { animation-delay: 1.2s; }
+}
+@keyframes afping {
+  0% { opacity: 0.7; transform: scale(1); }
+  70%, 100% { opacity: 0; transform: scale(1.9); }
+}
+.afig:has(.afig__list li[data-n="1"]:hover) .afig__dot[data-n="1"] { transform: scale(1.35); background: var(--ink); }
+.afig:has(.afig__list li[data-n="1"]:hover) .afig__list li[data-n="1"] .afig__n { background: var(--ink); color: #fff; }
+.afig:has(.afig__list li[data-n="2"]:hover) .afig__dot[data-n="2"] { transform: scale(1.35); background: var(--ink); }
+.afig:has(.afig__list li[data-n="2"]:hover) .afig__list li[data-n="2"] .afig__n { background: var(--ink); color: #fff; }
+.afig:has(.afig__list li[data-n="3"]:hover) .afig__dot[data-n="3"] { transform: scale(1.35); background: var(--ink); }
+.afig:has(.afig__list li[data-n="3"]:hover) .afig__list li[data-n="3"] .afig__n { background: var(--ink); color: #fff; }
+.afig:has(.afig__list li[data-n="4"]:hover) .afig__dot[data-n="4"] { transform: scale(1.35); background: var(--ink); }
+.afig:has(.afig__list li[data-n="4"]:hover) .afig__list li[data-n="4"] .afig__n { background: var(--ink); color: #fff; }
+.afig:has(.afig__list li[data-n="5"]:hover) .afig__dot[data-n="5"] { transform: scale(1.35); background: var(--ink); }
+.afig:has(.afig__list li[data-n="5"]:hover) .afig__list li[data-n="5"] .afig__n { background: var(--ink); color: #fff; }
+.afig:has(.afig__list li[data-n="6"]:hover) .afig__dot[data-n="6"] { transform: scale(1.35); background: var(--ink); }
+.afig:has(.afig__list li[data-n="6"]:hover) .afig__list li[data-n="6"] .afig__n { background: var(--ink); color: #fff; }
+.afig:has(.afig__list li[data-n="7"]:hover) .afig__dot[data-n="7"] { transform: scale(1.35); background: var(--ink); }
+.afig:has(.afig__list li[data-n="7"]:hover) .afig__list li[data-n="7"] .afig__n { background: var(--ink); color: #fff; }
+.afig:has(.afig__list li[data-n="8"]:hover) .afig__dot[data-n="8"] { transform: scale(1.35); background: var(--ink); }
+.afig:has(.afig__list li[data-n="8"]:hover) .afig__list li[data-n="8"] .afig__n { background: var(--ink); color: #fff; }
