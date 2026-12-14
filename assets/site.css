@@ -1335,6 +1335,24 @@ h3,
   margin: 14px 0 32px;
   color: var(--graphite);
 }
+/* Home: the Wardio rating with the review marquee under it */
+.proof2 {
+  margin-top: 28px;
+}
+.proof2__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-bottom: 20px;
+}
+.proof2__head p {
+  margin: 0;
+  color: var(--graphite);
+  font-size: 15px;
+}
+
 /* Reviews marquee: top row drifts left, bottom row drifts right. Pauses on hover. */
 .rvm {
   position: relative;
