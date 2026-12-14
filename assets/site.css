@@ -3786,3 +3786,36 @@ body {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+/* ---------- Illuminaite hero: light and dark screens on a dark stage ---------- */
+.stage--ill {
+  padding: 6cqi 5cqi 0;
+  background:
+    radial-gradient(55% 60% at 70% 100%, rgba(57, 255, 136, 0.16), rgba(57, 255, 136, 0) 70%),
+    linear-gradient(180deg, #0f1311 0%, #090b0a 100%);
+}
+.ill-pair {
+  position: relative;
+  height: 50cqi;
+}
+.ill-pair__front,
+.ill-pair__back {
+  position: absolute;
+}
+.ill-pair__front {
+  left: 0;
+  top: 7cqi;
+  width: 70cqi;
+  z-index: 2;
+}
+.ill-pair__back {
+  right: 0;
+  top: 0;
+  width: 60cqi;
+  z-index: 1;
+  opacity: 0.92;
+}
+.ill-pair .wshot {
+  border-radius: 1.2cqi;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 3cqi 7cqi -2cqi rgba(0, 0, 0, 0.7);
+}
