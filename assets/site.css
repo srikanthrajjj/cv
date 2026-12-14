@@ -5740,3 +5740,115 @@ main .dev {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* ---------- Feature tabs (Mitra) ---------- */
+.feat {
+  position: relative;
+  width: min(1120px, calc(100vw - 40px));
+  left: 50%;
+  transform: translateX(-50%);
+  margin: clamp(24px, 4vw, 40px) 0;
+  display: grid;
+  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+.feat__tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.feat__tabs [role="tab"] {
+  all: unset;
+  box-sizing: border-box;
+  display: grid;
+  gap: 2px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.feat__tabs [role="tab"] b {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--graphite);
+}
+.feat__tabs [role="tab"] span {
+  font-size: 15px;
+  color: var(--graphite);
+}
+.feat__tabs [role="tab"]:hover {
+  background: var(--mist);
+}
+.feat__tabs [role="tab"][aria-selected="true"] {
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--hairline), 0 8px 20px -14px rgba(22, 24, 29, 0.3);
+}
+.feat__tabs [role="tab"][aria-selected="true"] b {
+  color: var(--ink);
+}
+.feat__tabs [role="tab"]:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.feat__panel.is-on {
+  animation: featin 0.4s ease-out;
+}
+@keyframes featin {
+  from { opacity: 0; transform: translateY(6px); }
+}
+.feat__img {
+  display: block;
+  overflow: hidden;
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px var(--hairline), 0 24px 50px -30px rgba(22, 24, 29, 0.35);
+  cursor: zoom-in;
+}
+.feat__img img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.feat__panel p {
+  margin: 16px 0 0;
+  max-width: 44em;
+  color: var(--graphite);
+  font-size: 16px;
+  line-height: 1.55;
+}
+.feat__panel p b {
+  color: var(--ink);
+  font-weight: 600;
+}
+@media (max-width: 860px) {
+  .feat {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .feat__tabs {
+    flex-direction: row;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0 -20px;
+    padding: 2px 20px 6px;
+  }
+  .feat__tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .feat__tabs [role="tab"] {
+    flex: none;
+    padding: 10px 14px;
+  }
+  .feat__tabs [role="tab"] span {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .feat__panel.is-on {
+    animation: none;
+  }
+}
+
+.case-top .view-project-wrap {
+  margin: clamp(24px, 3vw, 32px) 0 0;
+}
