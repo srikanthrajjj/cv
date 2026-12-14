@@ -3178,6 +3178,10 @@ h3,
 .afig:has(.afig__list li[data-n="7"]:hover) .afig__list li[data-n="7"] .afig__n { background: var(--ink); color: #fff; }
 .afig:has(.afig__list li[data-n="8"]:hover) .afig__dot[data-n="8"] { transform: scale(1.35); background: var(--ink); }
 .afig:has(.afig__list li[data-n="8"]:hover) .afig__list li[data-n="8"] .afig__n { background: var(--ink); color: #fff; }
+.afig:has(.afig__list li[data-n="9"]:hover) .afig__dot[data-n="9"] { transform: scale(1.35); background: var(--ink); }
+.afig:has(.afig__list li[data-n="9"]:hover) .afig__list li[data-n="9"] .afig__n { background: var(--ink); color: #fff; }
+.afig:has(.afig__list li[data-n="10"]:hover) .afig__dot[data-n="10"] { transform: scale(1.35); background: var(--ink); }
+.afig:has(.afig__list li[data-n="10"]:hover) .afig__list li[data-n="10"] .afig__n { background: var(--ink); color: #fff; }
 
 /* ---------- Survey figure (Wardio) ---------- */
 .sv {
