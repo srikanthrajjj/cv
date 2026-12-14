@@ -1404,9 +1404,10 @@ h3,
 .reviews__head {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 16px 32px;
+  margin-bottom: clamp(28px, 4vw, 44px);
 }
 .reviews__head h2 {
   margin: 0;
@@ -1429,7 +1430,7 @@ h3,
   align-items: center;
   justify-content: space-between;
   gap: 8px 24px;
-  margin-bottom: 20px;
+  margin-bottom: clamp(24px, 3vw, 32px);
 }
 .proof2__head p {
   margin: 0;
@@ -5557,5 +5558,131 @@ main .dev {
   .how2__side {
     position: sticky;
     top: 40px;
+  }
+}
+
+/* ---------- Live prototype in a browser frame (embed.js) ---------- */
+.pe {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--hairline), 0 30px 60px -32px rgba(22, 24, 29, 0.35);
+}
+.pe__chrome {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 40px;
+  padding: 0 14px;
+  background: #f3f4f6;
+  border-bottom: 1px solid var(--hairline);
+}
+.pe__dots {
+  display: inline-flex;
+  gap: 6px;
+}
+.pe__dots i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #d6d8dd;
+}
+.pe__url {
+  flex: 1;
+  max-width: 340px;
+  margin: 0 auto;
+  padding: 4px 12px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  color: var(--graphite);
+  font-size: 13px;
+  text-align: center;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.pe__open {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.pe__open:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pe__open .ext {
+  width: 14px;
+  height: 14px;
+}
+.pe__view {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1440 / 900;
+  background: #fff;
+}
+.pe__view iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 0;
+  transform-origin: 0 0;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.pe.is-loaded iframe {
+  opacity: 1;
+}
+.pe__poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+.pe--preview iframe {
+  pointer-events: none;
+}
+.pe__track {
+  height: 3px;
+  background: var(--mist);
+}
+.pe__track span {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+}
+.stage--embed {
+  padding: 4.5cqi 4.5cqi 0;
+  background: linear-gradient(180deg, #e8f3ff 0%, #f4f7fb 100%);
+}
+.stage--embed .pe {
+  border-radius: 14px 14px 0 0;
+}
+@media (hover: none) {
+  .pe iframe {
+    pointer-events: none;
+  }
+}
+@media (max-width: 640px) {
+  .pe__chrome {
+    height: 34px;
+    padding: 0 10px;
+    gap: 10px;
+  }
+  .pe__url {
+    font-size: 12px;
+  }
+  .pe__open {
+    font-size: 12px;
   }
 }
