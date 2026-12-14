@@ -7,10 +7,13 @@
     var btns = g.querySelectorAll('.gal__btn');
     if (!row) return;
     function update() {
+      // Does every phone fit at its normal size? Then spread them across the row instead of scrolling.
+      var cs = getComputedStyle(row), n = row.children.length;
+      var need = n * 210 + (n - 1) * 28 + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+      g.classList.toggle('gal--fits', need <= row.clientWidth);
       var max = row.scrollWidth - row.clientWidth - 2;
       btns[0].disabled = row.scrollLeft <= 2;
       btns[1].disabled = row.scrollLeft >= max;
-      g.classList.toggle('gal--fits', max <= 0);
     }
     btns.forEach(function (b) {
       b.addEventListener('click', function () {

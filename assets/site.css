@@ -5686,3 +5686,15 @@ main .dev {
     font-size: 12px;
   }
 }
+
+/* A gallery with only a few screens spreads them across the row, no empty half */
+.gal--fits .gal__row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  overflow: visible;
+}
+.gal--fits .gal__row li {
+  width: 100%;
+  max-width: 250px;
+  justify-self: center;
+}
