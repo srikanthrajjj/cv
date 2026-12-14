@@ -5852,3 +5852,135 @@ main .dev {
 .case-top .view-project-wrap {
   margin: clamp(24px, 3vw, 32px) 0 0;
 }
+
+/* ---------- Footer: quiet visitor count ---------- */
+.foot__right {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+}
+.visits {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: #9a9ea7;
+  font-variant-numeric: tabular-nums;
+}
+.visits::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #b9bdc5;
+}
+.visits[hidden] {
+  display: none;
+}
+
+/* ---------- Back to top: a reading ring that fills as you scroll ---------- */
+.totop {
+  position: fixed;
+  right: clamp(16px, 2.4vw, 28px);
+  bottom: clamp(16px, 2.4vw, 28px);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 0 0 1px var(--hairline), 0 12px 30px -14px rgba(22, 24, 29, 0.35);
+  color: var(--ink);
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(14px) scale(0.92);
+  transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.22, 0.61, 0.36, 1), box-shadow 0.25s;
+  overflow: hidden;
+}
+.totop[hidden] {
+  display: none;
+}
+.totop.is-in {
+  opacity: 1;
+  transform: none;
+}
+.totop__ring {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  transform: rotate(-90deg);
+}
+.totop__ring circle {
+  fill: none;
+  stroke-width: 2;
+}
+.totop__track {
+  stroke: var(--hairline);
+}
+.totop__fill {
+  stroke: var(--ink);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.12s linear;
+}
+.totop__arrow {
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.totop__label {
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 500;
+  transition: max-width 0.35s cubic-bezier(0.22, 0.61, 0.36, 1), padding 0.35s;
+}
+@media (hover: hover) {
+  .totop:hover .totop__label {
+    max-width: 120px;
+    padding-right: 18px;
+  }
+  .totop:hover {
+    box-shadow: 0 0 0 1px var(--hairline), 0 16px 36px -14px rgba(22, 24, 29, 0.42);
+  }
+}
+.totop:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+/* The arrow lifts off, then a new one rises into place */
+.totop.is-launch .totop__arrow {
+  animation: totop-launch 0.9s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+@keyframes totop-launch {
+  0% { transform: translateY(0); opacity: 1; }
+  35% { transform: translateY(-30px); opacity: 0; }
+  36% { transform: translateY(26px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .totop,
+  .totop__label,
+  .totop__fill {
+    transition: none;
+  }
+  .totop.is-launch .totop__arrow {
+    animation: none;
+  }
+}
+@media print {
+  .totop {
+    display: none;
+  }
+}
