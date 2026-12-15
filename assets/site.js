@@ -116,3 +116,58 @@
   out.addEventListener('click', function () { if (pop && pop.classList.contains('is-on')) hide(); else show(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
 })();
+
+// Footer: live Bangalore clock, pointer glow, reveal on scroll, back to top.
+(function () {
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var foot = document.querySelector('.foot');
+  if (!foot) return;
+
+  // Local time in Bangalore. Seconds tick so the footer feels alive.
+  var clock = foot.querySelector('[data-foot-clock]');
+  if (clock) {
+    var fmt = null;
+    try {
+      fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+    } catch (e) { fmt = null; }
+    var tick = function () { clock.textContent = fmt ? fmt.format(new Date()) : new Date().toTimeString().slice(0, 8); };
+    tick();
+    setInterval(tick, 1000);
+  }
+
+  // Soft blue glow follows the pointer across the dark footer.
+  if (!still) {
+    foot.addEventListener('pointermove', function (e) {
+      var r = foot.getBoundingClientRect();
+      foot.style.setProperty('--mx', (e.clientX - r.left).toFixed(0) + 'px');
+      foot.style.setProperty('--my', (e.clientY - r.top).toFixed(0) + 'px');
+    }, { passive: true });
+  }
+
+  // Content rises in when the footer enters the viewport. No JS means no hiding.
+  if (!still && 'IntersectionObserver' in window) {
+    foot.classList.add('is-armed');
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { foot.classList.add('is-in'); io.disconnect(); }
+      });
+    }, { threshold: 0.1 });
+    io.observe(foot);
+  }
+
+  // Hide the floating ring while the footer is on screen; the footer has its own button.
+  var ring = document.querySelector('.totop');
+  if (ring && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { ring.classList.toggle('is-hidden', en.isIntersecting); });
+    }, { threshold: 0.2 }).observe(foot);
+  }
+
+  // Footer back-to-top button, same landing as the floating ring.
+  var top = foot.querySelector('[data-foot-top]');
+  if (top) top.addEventListener('click', function () {
+    scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
+    var h = document.querySelector('.site-head a, h1');
+    if (h && h.focus) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+  });
+})();

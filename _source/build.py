@@ -50,6 +50,10 @@ def head(title, desc, map_js=False):
 """
 
 
+FSTAR = ('<svg class="foot__star" viewBox="0 0 24 24" aria-hidden="true">'
+         '<path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>')
+FMARQ = ("<span>Say hello</span>" + FSTAR) * 4
+
 CONTACT = f"""
 <section class="contact" id="contact"><div class="wrap">
   <h2>Let's talk about your hard problem.</h2>
@@ -58,8 +62,51 @@ CONTACT = f"""
     <a class="btn" href="mailto:{EMAIL}">Email me</a>
     <a class="btn btn--ghost" href="{DRIBBBLE}" rel="noopener">See my Dribbble</a>
   </div>
-  <div class="foot"><span>Srikanth Gowda, product designer in Bangalore</span><span class="foot__right"><span class="visits" hidden></span><span>2026</span></span></div>
 </div></section>
+<footer class="foot" aria-label="Site footer">
+  <div class="foot__glow" aria-hidden="true"></div>
+  <div class="foot__marquee" aria-hidden="true">
+    <div class="foot__marquee-track">
+      <div class="foot__group">{FMARQ}</div>
+      <div class="foot__group">{FMARQ}</div>
+    </div>
+  </div>
+  <div class="wrap foot__inner">
+    <p class="foot__kick foot__reveal"><span class="foot__pulse" aria-hidden="true"></span><span>Open to senior product design roles</span><span class="foot__loc">Bangalore, India</span><span class="foot__time"><time class="foot__clock" data-foot-clock>--:--:--</time> IST</span></p>
+    <a class="foot__mail foot__reveal" href="mailto:{EMAIL}">
+      <span class="foot__mail-text">
+        <span class="foot__mail-k">Say hello at</span>
+        <span class="foot__mail-addr">{EMAIL}</span>
+      </span>
+      <span class="foot__mail-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
+    </a>
+    <div class="foot__cols foot__reveal">
+      <nav class="foot__col" aria-label="Footer">
+        <p class="foot__k">Menu</p>
+        <ul>
+          <li><a href="/#work">Work</a></li>
+          <li><a href="/#about">About</a></li>
+          <li><a href="/#contact">Contact</a></li>
+        </ul>
+      </nav>
+      <div class="foot__col">
+        <p class="foot__k">Elsewhere</p>
+        <ul>
+          <li><a href="{DRIBBBLE}" rel="noopener">Dribbble</a></li>
+          <li><a href="mailto:{EMAIL}">Email</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot__base foot__reveal">
+      <span>&copy; 2026 Srikanth Gowda, product designer in Bangalore</span>
+      <span class="foot__right">
+        <span class="visits" hidden></span>
+        <button type="button" class="foot__top" data-foot-top>Back to top <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+      </span>
+    </div>
+  </div>
+  <p class="foot__word foot__reveal" aria-hidden="true">Srikanth Gowda</p>
+</footer>
 </main>
 <button type="button" class="totop" aria-label="Back to top" hidden>
   <svg class="totop__ring" viewBox="0 0 48 48" aria-hidden="true"><circle class="totop__track" cx="24" cy="24" r="21"/><circle class="totop__fill" cx="24" cy="24" r="21"/></svg>
