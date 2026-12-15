@@ -2,9 +2,32 @@
 
 Live at https://srikanthgowda.vercel.app
 
-Plain static site. No build step.
+## Where things are
 
-- `index.html` home page
-- `work/*.html` case studies (Wardio, Mitra, HomeSense, Experts Roster, travel, field IT)
-- `assets/site.css` all styles
-- `assets/wardio/`, `assets/mitra/`, `assets/roster/` real product screenshots
+- `assets/` styles (`site.css`), scripts (`*.js`) and images. Edit these directly.
+- `_source/build.py` holds all page text and HTML: the home page and every case study. To change words or sections, edit this file, then rebuild.
+- `index.html` and `work/*.html` are made by the build. Don't edit them by hand, the next build overwrites them.
+- `api/geo.js` a small Vercel function that tells the visitor counter which country a visit came from.
+- `_source/` and this README are not published, see `.vercelignore`.
+
+## Rebuild the pages
+
+From the repo root:
+
+```
+python3 _source/build.py .
+```
+
+Needs Python 3.11 or newer. Nothing to install.
+
+## Text rules
+
+- No em dashes, arrows or middle dots in page text.
+- External links open in a new tab. The build adds this.
+- Straight quotes become curly quotes. The build does this too.
+- Pages carry `noindex` until the site goes live for search.
+
+## Deploy
+
+Branch `vercel-site` is the live site. Vercel is not connected to this repo yet, so a push does not deploy by itself.
+Connect `srikanthrajjj/portfolio` in the Vercel project's Git settings with `vercel-site` as the production branch, then every push goes live.

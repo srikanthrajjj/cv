@@ -1,0 +1,1598 @@
+"""Builds the static portfolio into the folder given as argv[1]."""
+import sys, pathlib
+
+OUT = pathlib.Path(sys.argv[1])
+EMAIL = "srirajjjj@gmail.com"
+DRIBBBLE = "https://dribbble.com/srikanthraj"
+PLAY = "https://play.google.com/store/apps/details?id=in.wardio.app"
+EXT = '<svg class="ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg>'
+BADGE = "https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png"
+
+FAVICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E"
+           "%3Crect width='32' height='32' rx='8' fill='%2316181D'/%3E"
+           "%3Ccircle cx='22' cy='10' r='4' fill='%232F48F5'/%3E%3C/svg%3E")
+
+
+def head(title, desc, map_js=False):
+    js = '<script src="/assets/map.js" defer></script>' if map_js else ""
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content="{desc}">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc}">
+<meta name="theme-color" content="#FBFBFA">
+<link rel="icon" href="{FAVICON}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/lightbox.js" defer></script>
+<script src="/assets/peek.js" defer></script>
+<script src="/assets/site.js" defer></script>
+{js}
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><div class="wrap">
+  <a class="brand" href="/">Srikanth Gowda</a>
+  <nav class="nav" aria-label="Main">
+    <a class="nav__work" href="/#work">Work</a>
+    <a class="nav__hide" href="/#about">About</a>
+    <a class="nav__contact" href="/#contact">Contact</a>
+  </nav>
+</div></header>
+<main id="main">
+"""
+
+
+CONTACT = f"""
+<section class="contact" id="contact"><div class="wrap">
+  <h2>Let's talk about your hard problem.</h2>
+  <p>I'm open to senior product design roles. The quickest way to reach me is email.</p>
+  <div class="cta-row">
+    <a class="btn" href="mailto:{EMAIL}">Email me</a>
+    <a class="btn btn--ghost" href="{DRIBBBLE}" rel="noopener">See my Dribbble</a>
+  </div>
+  <div class="foot"><span>Srikanth Gowda, product designer in Bangalore</span><span class="foot__right"><span class="visits" hidden></span><span>2026</span></span></div>
+</div></section>
+</main>
+<button type="button" class="totop" aria-label="Back to top" hidden>
+  <svg class="totop__ring" viewBox="0 0 48 48" aria-hidden="true"><circle class="totop__track" cx="24" cy="24" r="21"/><circle class="totop__fill" cx="24" cy="24" r="21"/></svg>
+  <svg class="totop__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+  <span class="totop__label">Back to top</span>
+</button>
+</body>
+</html>
+"""
+
+NDA = '<figcaption class="figcap">{}</figcaption>'
+
+# ---------------------------------------------------------------- mocks
+
+STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>'
+STARS5 = '<span class="stars5" role="img" aria-label="5 out of 5 stars">' + STAR * 5 + '</span>'
+
+ALT = {
+ "ward-home": "Wardio ward screen. A banner says Riya is back for follow-up today in OPD, above a 3D hospital bed with an Admit a patient button.",
+ "patients": "Patients list with 54 cases. Each card has a photo, age, a short title like Wrist drop after a night out, a subject tag and a level.",
+ "history": "History checklist. The student chooses what to ask, grouped into presenting complaint, history, review of systems and pain.",
+ "history-chat": "History step as a chat. The student asks how it started and the patient answers: he fell asleep with his arm over a chair and woke with a limp wrist.",
+ "exam": "Physical examination on a 3D body. Tapping the wrist opens checks for wrist movements and hand sensation.",
+ "lab": "At the lab. Four tests show live status, with a tip that cultures go before the first dose of antibiotic.",
+ "treatment": "Treatment step. Choose all that apply, such as oral steroids, physiotherapy, a plaster cast or a wrist splint.",
+ "discharge": "Discharge screen. Karthik is ready to go home. Diagnosis: radial nerve palsy, with the message You got there.",
+ "ask-thinking": "Ask Ananya, the AI tutor. A student asks how to treat a patient with leukemia, and the reply bubble says it is working out what to do.",
+ "ask-answer": "Ask Ananya answer on treating leukemia, in short sections: immediate steps, definitive treatment, long-term management. The header shows 49 questions left today.",
+ "ask-sources": "End of an Ask Ananya answer: a note to verify against current guidelines, follow-up chips, the textbook source, a related case to open, and a Quiz me button.",
+ "ask-quiz-options": "Quiz options: choose 3, 5 or 10 questions and easy, medium or hard, then start the quiz.",
+ "ask-quiz": "Quick quiz, question 1 of 5. A clinical question about a child with acute leukemia, with four options.",
+ "ask-feedback": "The same quiz question after answering. The right option is highlighted, the chosen wrong one is marked, and an explanation starts below.",
+ "viva": "Practice, Viva tab. Choose your examiner: Dr Arjun Mehta, calm, friendly, supportive and clear, with a speaker button.",
+ "games": "Practice, Games tab. Short drills, most under a minute: Mystery Wheel, What's your next move, Risk or Reveal, True or False Sprint.",
+ "wheel": "Mystery Wheel game. One spin, one question, with subjects like anatomy, pharmacology, pathology and clinical on the wheel.",
+ "mcq": "MCQs practice. Accuracy ring, then subjects by year with about 200 questions each. All questions are free.",
+ "leave": "A sheet over the history step: You are in the middle of this one. Continue the case, or leave early and pick up next time.",
+ "discharged": "The discharge file. A list of past patients with their case title, date and outcome, including famous cases.",
+ "rank": "Your rank: Junior Resident with 430 points, 270 more to Senior Resident, and how to earn points from your own ward.",
+ "league": "League leaderboard, all time. A podium for the top three, then a list with the student's own row pinned at the bottom. Other students' names are blurred.",
+ "pocket": "Offline Ward Pocket: normal values and quick clinical reference cards that work without network.",
+ "logbook": "Logbook with offline mode, a big Log a patient case button, Export PDF, counters for practicals and skills, and recent entries.",
+ "timer": "Study timer: how long are you studying. 45 minutes selected, split into 2 blocks with 5 minute breaks.",
+ "learn": "Learn: type any topic and Ananya builds a lesson around it. Below, recommended lessons like ACS at a glance and Beta blockers in clinic.",
+ "lesson-doc": "Lesson from document: upload a PDF, upload photos or take photos of pages, with a clear note that reading documents is still in development.",
+}
+
+
+PHONE_ICONS = ('<svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx=".8"/><rect x="5" y="5.5" width="3" height="6.5" rx=".8"/><rect x="10" y="3" width="3" height="9" rx=".8"/><rect x="15" y="0" width="3" height="12" rx=".8"/></svg>'
+               '<svg viewBox="0 0 16 12"><path d="M8 0C5 0 2.3 1.2.3 3.1l1.6 1.9a8.8 8.8 0 0 1 12.2 0l1.6-1.9C13.7 1.2 11 0 8 0zm0 4.4c-1.8 0-3.5.7-4.8 1.9l1.6 1.9a4.9 4.9 0 0 1 6.4 0l1.6-1.9C11.5 5.1 9.8 4.4 8 4.4zm0 4.4c-.8 0-1.6.3-2.2.8L8 12l2.2-2.4c-.6-.5-1.4-.8-2.2-.8z"/></svg>'
+               '<svg viewBox="0 0 26 12"><rect x=".6" y=".6" width="22" height="10.8" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".5"/><rect x="2.4" y="2.4" width="16.5" height="7.2" rx="1.6"/><rect x="23.7" y="4" width="1.8" height="4" rx=".9" opacity=".5"/></svg>')
+DARK_TOP = {"ward-home", "patients", "leave", "games", "ask-answer", "ask-thinking", "viva", "ask-sources", "ask-quiz-options", "ask-quiz", "mcq", "timer", "ask-feedback", "wheel", "discharged", "pocket", "logbook", "rank", "league", "learn", "lesson-doc"}
+
+
+def shot(name, cls="", lazy=True):
+    """A real Wardio screen inside a phone frame. Status bar is redrawn clean (no low battery or notification icons)."""
+    ld = ' loading="lazy"' if lazy else ''
+    tone = " on-dark" if name in DARK_TOP else ""
+    return (f'<div class="dev {cls}"><div class="dev__body"><div class="dev__screen{tone}">'
+            f'<img src="/assets/wardio/{name}.webp" alt="{ALT[name]}" width="720" height="1569"{ld} decoding="async">'
+            f'<div class="dev__sb" aria-hidden="true"><span>10:48</span><span class="dev__ic">{PHONE_ICONS}</span></div>'
+            f'</div></div></div>')
+
+
+MOCK_WARDIO = f"""
+<div class="stage stage--phones"><div class="devs3">
+ {shot("ward-home", "dev--side", lazy=False)}{shot("history-chat", "dev--main", lazy=False)}{shot("discharge", "dev--side", lazy=False)}
+</div></div>"""
+
+# Every written review on Google Play (December 2026), word for word. Rating-only reviews have no text.
+REVIEWS_TOP = [
+ ("Prabhat V.", "Sep 2026", "Wonderful app. It totally replicates the way questions are asked in final prof viva. A game-changer for viva prep!!!! Once you solve a case on this app, you get confident in it."),
+ ("Sanket N.", "Oct 2026", "very good app for medical students"),
+ ("Omkar D.", "Oct 2026", "great app, i started using it today and I had great experience of learning as real rounds and attending patients"),
+ ("Akshaya J.", "Oct 2026", "Absolutely loving this app"),
+ ("RLN", "Oct 2026", "super"),
+ ("Shiv S.", "Oct 2026", "best"),
+]
+REVIEWS_BOTTOM = [
+ ("Omkar N.", "Sep 2026", "This is what a medical student want ... This app is going to increase my practical knowledge by 10x"),
+ ("Afreed M.", "Oct 2026", "amazing for learning"),
+ ("Hamza I.", "Dec 2026", "it looks like real Emergency room but it seem ik can use only well educated person not biginer"),
+ ("Shreepriya N.", "Oct 2026", "very helpful"),
+ ("Ubaidur R.", "Oct 2026", "fabulous app"),
+]
+REVIEWS = REVIEWS_TOP + REVIEWS_BOTTOM
+
+
+def review_cell(n, d, t, i, hidden=False):
+    ini = "".join(w[0] for w in n.replace(".", "").split()[:2]).upper()
+    ah = ' aria-hidden="true"' if hidden else ""
+    return (f'<figure class="rvm__cell"{ah}><figcaption><span class="rvm__av rvm__av--{i % 4}" aria-hidden="true">{ini}</span>'
+            f'<span class="rvm__who"><b>{n}</b><span>Google Play, {d}</span></span>{STARS5}</figcaption>'
+            f'<blockquote><p>"{t}"</p></blockquote></figure>')
+
+
+def rvm_html():
+    rows = []
+    for k, (items, cls) in enumerate(((REVIEWS_TOP, "rvm__row--l"), (REVIEWS_BOTTOM, "rvm__row--r"))):
+        base = k * 2
+        once = "".join(review_cell(n, d, t, base + i) for i, (n, d, t) in enumerate(items))
+        twice = "".join(review_cell(n, d, t, base + i, hidden=True) for i, (n, d, t) in enumerate(items))
+        rows.append(f'<div class="rvm__row {cls}"><div class="rvm__track" style="--dur:{len(items) * 9}s">{once}{twice}</div></div>')
+    return f'<div class="rvm">{"".join(rows)}</div>'
+
+
+def reviews_block():
+    return f"""
+<section class="reviews" aria-labelledby="rv">
+ <div class="reviews__head">
+  <h2 id="rv">What students say</h2>
+  <a class="rating rating--play" href="{PLAY}" target="_blank" rel="noopener" aria-label="Wardio, rated 4.9 out of 5 on Google Play (opens in a new tab)"><span class="rating__num">4.9</span>{STARS5}<img class="rating__badge" src="{BADGE}" alt="" width="646" height="250" decoding="async"></a>
+ </div>
+ {rvm_html()}
+</section>"""
+
+
+WALK = [
+ ("patients", "Pick a patient", "54 cases so far, each with a face, a short story and a level."),
+ ("history-chat", "Take the history", "Choose your questions. The patient answers in their own words."),
+ ("exam", "Examine", "Tap the body to check the part that matters."),
+ ("lab", "Order tests", "Results come back like a real lab, with a tip on the way."),
+ ("treatment", "Treat", "Choose everything you would do. Unsafe calls get flagged."),
+ ("discharge", "Discharge", "Get it right and send the patient home."),
+]
+
+
+def walk_block():
+    items = "".join(
+        f'<li><a class="walk__img" href="/assets/wardio/{n}.webp">{shot(n)}</a><h3>{t}</h3><p>{d}</p></li>'
+        for n, t, d in WALK)
+    return f"""
+<figure class="walk-fig">
+ <figcaption class="walk-fig__cap"><b>How a case flows</b><span>Real screens from the live app. Tap a screen to see it full size.</span></figcaption>
+ <ol class="walk">{items}</ol>
+</figure>"""
+
+
+CHEV_L = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5L7 10l5.5 5.5"/></svg>'
+CHEV_R = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5L13 10l-5.5 5.5"/></svg>'
+
+
+def gallery(title, intro, items):
+    """A row of phones, each with one small design detail underneath."""
+    lis = "".join(
+        f'<li><a class="gal__img" href="/assets/wardio/{n}.webp">{shot(n)}</a><b>{t}</b><span>{d}</span></li>'
+        for n, t, d in items)
+    return f"""
+<figure class="gal">
+ <div class="gal__head">
+  <figcaption><b>{title}</b><span>{intro}</span></figcaption>
+  <div class="gal__nav"><button type="button" class="gal__btn" data-dir="-1" aria-label="Show previous screens">{CHEV_L}</button><button type="button" class="gal__btn" data-dir="1" aria-label="Show more screens">{CHEV_R}</button></div>
+ </div>
+ <ol class="gal__row">{lis}</ol>
+ <script src="/assets/gal.js" defer></script>
+</figure>"""
+
+
+GAL_TOOLS = gallery("The tools underneath", "The planner and logbook stayed as quiet helpers, next to lessons built on demand.", [
+ ("logbook", "Logbook, offline", "Log cases on the ward with no signal. Export a PDF for colleges that still want paper."),
+ ("pocket", "Offline Ward Pocket", "Normal values and quick reference cards for rounds, even without a network."),
+ ("timer", "Study timer", "Pick a length and it splits into focus blocks with short breaks."),
+ ("learn", "Lessons on demand", "Type any topic and Ananya builds a short lesson around it. Recommended topics wait below."),
+ ("lesson-doc", "Lesson from your notes", "Upload a PDF or snap your pages. It pulls out the key points into up to 20 cards, and says openly that it's still learning."),
+])
+
+GAL_BACK = gallery("Small reasons to come back", "A record of your patients, and a little friendly competition.", [
+ ("discharged", "The discharge file", "Every patient you treated, and how it ended. Famous cases mix in a little history."),
+ ("rank", "Points you earn", "Points come only from work on your own ward. The next rank is always in view."),
+ ("league", "The league", "Weekly and all-time boards, with your own row always pinned. Other names are blurred here."),
+])
+
+GAL_ASK = gallery("Ask Ananya, the AI tutor", "It shows its work, names its sources and turns every answer into practice.", [
+ ("ask-thinking", "Says what it's doing", "While it thinks, it tells you what it's working out. No empty spinner."),
+ ("ask-answer", "Built to scan", "Short sections, first steps first. The daily limit sits in the header, so it never surprises."),
+ ("ask-sources", "Names its source", "Each answer shows the textbook it follows, a safety note, and a related case to try."),
+ ("ask-quiz-options", "Quiz me", "Any answer becomes a quiz. Pick 3, 5 or 10 questions and a difficulty."),
+ ("ask-quiz", "One question at a time", "Clinical questions, written the way exams ask them, with progress on top."),
+ ("ask-feedback", "Explains straight away", "Answer, and it shows the right option and why, before you move on."),
+])
+
+GAL_PRACTICE = gallery("Practice when there's no time for a case", "Three doors: full cases, a viva, and games that take a minute.", [
+ ("viva", "Choose your examiner", "From calm to strict. The speaker button lets you hear them before you start."),
+ ("games", "Short drills", "Most games take under a minute, for the gap between classes."),
+ ("wheel", "Mystery Wheel", "One spin, one question. The wheel leans toward what you keep missing."),
+ ("mcq", "MCQs by subject", "About 200 questions per subject, all free, and checked by doctors."),
+])
+
+
+# Image stream header for the Wardio page: two rails of real screens flying out of a vanishing point.
+# Adapted from the Image Stream Hero idea on 21st.dev, rebuilt as plain HTML and CSS keyframes.
+# Corridor geometry, in units of --u (1u = 1% of a 1440 by 700 scene, see .ws__scene).
+# Cards are drawn at their exit size, so they only ever shrink: no upscaled, blurry frames.
+STREAM_PATH = dict(perspective=45, cardHeight=70, birthHeight=3, railBirth=-6, railExit=110,
+                   fan=2.5, turnBirth=6, turnExit=20, stops=24)
+STREAM_SCREENS = ["ward-home", "ask-answer", "history-chat", "viva", "exam", "games", "lab", "league",
+                  "treatment", "wheel", "discharge", "ask-sources", "patients", "logbook", "rank",
+                  "mcq", "discharged", "ask-quiz", "pocket", "timer", "ask-thinking", "learn", "lesson-doc"]
+
+
+def stream_keyframes(d, name, p):
+    steps = []
+    for i in range(p["stops"] + 1):
+        u = i / p["stops"]
+        scale = (p["birthHeight"] / p["cardHeight"]) * (p["cardHeight"] / p["birthHeight"]) ** u
+        z = p["perspective"] * (1 - 1 / scale)
+        rail = p["railExit"] - (p["railExit"] - p["railBirth"]) * (1 - u) ** p["fan"]
+        turn = p["turnBirth"] + (p["turnExit"] - p["turnBirth"]) * u
+        fog = min(1.0, 0.1 + u * 3.0)
+        steps.append(f"{u * 100:.2f}%{{transform:translate3d(calc(var(--u) * {d * rail:.2f}),0,calc(var(--u) * {z:.2f})) rotateY({-d * turn:.2f}deg);opacity:{fog:.2f}}}")
+    return f"@keyframes {name}{{{''.join(steps)}}}"
+
+
+def wardio_stream(cards=7, speed=26, axis=54):
+    p = STREAM_PATH
+    h = p["cardHeight"]
+    w = round(h * 720 / 1569, 2)
+    css = stream_keyframes(1, "wsR", p) + stream_keyframes(-1, "wsL", p)
+    css += (f".ws__card{{left:50%;top:{axis}%;width:calc(var(--u) * {w});height:calc(var(--u) * {h});"
+            f"margin-left:calc(var(--u) * {-w / 2});margin-top:calc(var(--u) * {-h / 2});border-radius:calc(var(--u) * {h * 0.045:.2f});"
+            f"animation-duration:{speed}s}}")
+    css += ".ws__rail--r .ws__card{animation-name:wsR}.ws__rail--l .ws__card{animation-name:wsL}"
+    rails = []
+    n = len(STREAM_SCREENS)
+    for side, off, shift in (("r", 0, 0.0), ("l", n // 2, 0.5)):
+        items = []
+        for i in range(cards):
+            name = STREAM_SCREENS[(i + off) % n]
+            delay = -((i + shift) * speed) / cards
+            items.append(f'<div class="ws__card" style="animation-delay:{delay:.2f}s"><img src="/assets/wardio/s/{name}.webp" alt="" width="640" height="1395" decoding="async"></div>')
+        rails.append(f'<div class="ws__rail ws__rail--{side}">{"".join(items)}</div>')
+    return f"""<div class="ws" style="--axis:{axis}%">
+ <style>{css}</style>
+ <div class="ws__scene" aria-hidden="true"><div class="ws__cam" style="perspective:calc(var(--u) * {p['perspective']});perspective-origin:50% {axis}%"><div class="ws__world">{''.join(rails)}</div></div></div>
+ <div class="ws__copy">
+  <p class="ws__title">Real patients.<br>Real decisions.</p>
+  <a class="ws__pill" href="{PLAY}" rel="noopener"><b>4.9</b> on Google Play</a>
+ </div>
+ <script src="/assets/ws.js" defer></script>
+</div>"""
+
+
+
+# ---------------------------------------------------------------- Illuminaite
+IALT = {
+ "il-home": "Illuminaite home for Aisha, an employee. One question in the middle, What can I help with today, then her open requests, what needs her, and common requests.",
+ "il-ask": "Aisha's VPN conversation. Illuminaite asked three short questions, and a side panel shows the checks it is running.",
+ "il-propose": "Findings in plain words, a note that the root cause is not confirmed yet, and a proposed fix, Refresh VPN session, marked low impact and reversible, waiting for her OK.",
+ "il-handoff": "The fix did not work, so Illuminaite prepares a handoff to Network support with the timeline, what was tried and the key evidence.",
+ "il-agent-home": "Rahul's home in network support: an ask bar, a banner that 189 VPN requests look related, his queue numbers, priority requests, active incidents and recommendations.",
+ "il-case": "Decision canvas for request R-2041: summary with likely cause at 82 percent confidence, a recommended next step that needs approval, the affected path and the agent's run.",
+ "il-assist": "The Illuminaite assistant docked beside the case. It offers next steps like explaining the evidence or drafting an update, and acts only on steps you approve.",
+ "il-mi": "Major incident view. 189 VPN requests grouped, with why Illuminaite grouped them, a confirm button, and who is affected by team, location and device.",
+ "il-cmdb": "Infrastructure graph centred on a VPN gateway, showing what it connects to and depends on, with a details panel listing incidents and the last change.",
+ "il-dark": "Rahul's home in dark mode, built from the same tokens.",
+ "il-sb": "The Illuminaite Storybook: a sidebar of components and a streaming message component with its controls.",
+ "il-theme": "Theme Studio in Storybook: pick one colour and the whole interface re-themes, with the generated scale and contrast shown.",
+ "il-marks": "Four options for the agent's mark: Monogram, Aperture, Facet and Pair. Facet was chosen.",
+}
+
+
+def ishot(name, lazy=True):
+    ld = ' loading="lazy"' if lazy else ''
+    return f'<img class="wshot" src="/assets/illuminaite/{name}.webp" alt="{IALT[name]}" width="1600" height="1000"{ld} decoding="async">'
+
+
+def ifig(names, cap):
+    imgs = "".join(f'<a href="/assets/illuminaite/{n}.webp">{ishot(n)}</a>' for n in names)
+    cls = "mfig mfig--pair" if len(names) > 1 else "mfig"
+    return f'<figure class="{cls}"><div class="mfig__imgs">{imgs}</div><figcaption>{cap}</figcaption></figure>'
+
+
+# A major incident in Illuminaite, end to end, as numbered steps (real screens from the live demo)
+ILL_FLOW = [
+ ("il-flow-1", "Spotted", "Illuminaite notices 190 VPN requests share one pattern and says why: same symptom, same start, same device, same gateways. Nothing changes for employees until Rahul confirms.",
+  "Possible major incident: 190 VPN requests look related, with why Illuminaite grouped them, a Confirm as major incident button, and who is affected by team, location and device."),
+ ("il-flow-2", "Investigated", "Confirmed as MI-0042. Above 100 people it becomes P1 and the head of IT Ops is told. The summary gives the likely cause with its confidence, and the next step waits for approval.",
+  "Major incident MI-0042: auto-escalated to P1, live counts, a summary with the likely cause at 82% confidence, and a recommended next step that needs approval. The assistant is docked on the right."),
+ ("il-flow-3", "Evidence", "Every claim is labelled as a verified fact or a hypothesis, with its source and time. A timeline shows who did what, person or AI.",
+  "Evidence table with five verified facts and two hypotheses, each with a source and time, and a timeline from the 07:40 policy change to the recommended fix."),
+ ("il-flow-4", "Approve", "Impact, risk, undo and time, in one place, before anything runs. The AI proposes. A person decides.",
+  "Approve fix dialog: restore trust for Device CA 1 on the VPN gateway, with impact, risk, undo and time, and Cancel or Approve and run."),
+ ("il-flow-5", "Pilot first", "The fix reaches 20 IT laptops first. Only when they pass, and Rahul says so, does it go to everyone. Undo is always written next to the button.",
+  "Rolling out: the pilot of 20 laptops is done with no errors, everyone affected is waiting, with a Continue to everyone button and the undo written beside it."),
+ ("il-flow-6", "Fixed, people told", "The working fix confirms the cause. Illuminaite drafts a plain message for all 196 people, and one click resolves every linked request.",
+  "Fixed and verified: resolve all 196 linked requests with a ready message to each person, and an update draft with Send to 196 people."),
+]
+
+
+def ill_flow():
+    tabs, panels = [], []
+    for k, (key, name, text, alt) in enumerate(ILL_FLOW):
+        on = k == 0
+        tabs.append(f'<button type="button" role="tab" id="ft-{key}" aria-controls="fp-{key}" aria-selected="{"true" if on else "false"}" tabindex="{0 if on else -1}"><span class="feat__n">{k + 1}</span><b>{name}</b></button>')
+        panels.append(f'<div class="feat__panel{" is-on" if on else ""}" role="tabpanel" id="fp-{key}" aria-labelledby="ft-{key}"{"" if on else " hidden"}>'
+                      f'<a class="feat__img" href="/assets/illuminaite/{key}.webp"><img src="/assets/illuminaite/{key}.webp" alt="{alt}" width="1600" height="1000" loading="lazy" decoding="async"></a>'
+                      f'<p><b>{k + 1}. {name}.</b> {text}</p></div>')
+    return f'''<figure class="feat feat--flow">
+ <div class="feat__tabs" role="tablist" aria-label="A major incident, step by step">{''.join(tabs)}</div>
+ <div class="feat__stage">{''.join(panels)}</div>
+ <script src="/assets/feat.js" defer></script>
+</figure>'''
+
+
+def afig(img, spots, cap):
+    dots = "".join(f'<span class="afig__dot" data-n="{i+1}" style="left:{x}%;top:{y}%">{i+1}</span>' for i, (x, y, t, d) in enumerate(spots))
+    items = "".join(f'<li data-n="{i+1}"><span class="afig__n">{i+1}</span><div><b>{t}</b><span>{d}</span></div></li>' for i, (x, y, t, d) in enumerate(spots))
+    return f"""<figure class="afig">
+ <div class="afig__img">{img}<div class="afig__dots" aria-hidden="true">{dots}</div></div>
+ <figcaption><span>{cap}</span></figcaption>
+ <ol class="afig__list" aria-label="What each part does">{items}</ol>
+</figure>"""
+
+
+# Rahul's home (network support) as a guided tour. Region = x, y, w, h in % of the screenshot.
+ILL_TOUR = [
+ ((28.5, 10.7, 60.2, 6.9), "Ask first", "He types a question in plain words, instead of building a filter or a report. Past questions stay in the sidebar, like chats.", "8", "past questions, one click away"),
+ ((19.2, 22.3, 78.9, 7.3), "Spotted for him", "Illuminaite noticed many VPN requests arriving at once and grouped them as a possible major incident.", "191", "requests grouped at 10:26, and still growing"),
+ ((19.2, 30.8, 78.9, 8.0), "The day at a glance", "Five numbers, each with what changed, tell him in one look whether today is normal.", "99.1%", "network availability, down 0.6% today"),
+ ((19.2, 40.0, 52.3, 27.6), "What needs him first", "Requests sorted by urgency sit next to live incidents, with who is waiting and for how long.", "24 min", "Aisha has waited, and her request arrives already investigated"),
+ ((19.2, 68.9, 78.9, 28.8), "Why it happened", "The chart marks the change right where availability drops, and the list of recent changes sits beside it.", "07:40", "a gateway policy change, at the exact moment of the drop"),
+ ((72.3, 40.0, 25.7, 27.6), "What to do next", "Small, specific actions he can take right now. Nothing runs until he picks one and approves it.", "3", "next steps suggested, none run without his OK"),
+]
+
+
+def ill_tour():
+    steps = []
+    for i, ((x, y, w, h), t, d, num, lab) in enumerate(ILL_TOUR):
+        on = i == 0
+        steps.append(f'''<li class="tour__step{' is-on' if on else ''}">
+   <button type="button" class="tour__btn" aria-expanded="{'true' if on else 'false'}" data-r="{x},{y},{w},{h}"><span class="tour__n">{i + 1}</span><span class="tour__t">{t}</span></button>
+   <div class="tour__body"><div><p>{d}</p><p class="tour__data"><b>{num}</b><span>{lab}</span></p></div></div>
+  </li>''')
+    x, y, w, h = ILL_TOUR[0][0]
+    return f'''<figure class="tour" aria-label="A tour of Rahul's home, one part at a time">
+ <ol class="tour__list">{''.join(steps)}</ol>
+ <div class="tour__stage"><div class="tour__zoom">
+  <img src="/assets/illuminaite/il-home-rahul.webp" alt="Rahul's home in network support: an ask bar, a banner that VPN requests look related, five numbers for the day, priority requests, active incidents, recommendations, network health, issue categories and recent changes." width="1800" height="1250" loading="lazy" decoding="async">
+  <div class="tour__spot" aria-hidden="true" style="left:{x}%;top:{y}%;width:{w}%;height:{h}%"></div>
+ </div></div>
+ <figcaption>Rahul's home, one part at a time. Pick a step, or let it play. <a href="/assets/illuminaite/il-home-rahul.webp">Open full size</a></figcaption>
+ <script src="/assets/tour.js" defer></script>
+</figure>'''
+
+
+MOCK_ILL = f"""<div class="stage stage--ill"><div class="ill-pair">
+ <div class="ill-pair__back">{ishot("il-dark", lazy=False)}</div>
+ <div class="ill-pair__front">{ishot("il-home", lazy=False)}</div>
+</div></div>"""
+
+
+def process_nav(title, steps):
+    return f'<nav class="process" aria-labelledby="pr"><h2 class="process__title" id="pr">{title}</h2><ol>' + "".join(
+        f'<li><a href="#step-{i+1}"><b>{t}</b><span>{d}</span></a></li>' for i, (t, d) in enumerate(steps)) + "</ol></nav>"
+
+
+ILL_CASE = dict(slug="illuminaite", q="What if you could just ask, and IT got it done?",
+  project="https://illuminaite-demo.vercel.app/", project_note="The live demo. Switch between Aisha and Rahul from the profile menu at the bottom left.",
+  dek="Illuminaite, an AI-first service management concept, from idea to production-ready components in under a week",
+  meta="Advance Solutions. A concept our VP asked for, and liked. December 2026.",
+  facts=[("Role", "Lead designer: concept, design system, prototype"), ("Company", "Advance Solutions"), ("Timeline", "Under a week, 8 to 11 December 2026"), ("Result", "Liked by the VP. Components ready for production")],
+  mock=MOCK_ILL, cap="Real screens from the working prototype. People, requests and systems are sample data.",
+  short=["Our VP asked a big question: what would an AI-first alternative to ServiceNow look like? One that works like Otto, ServiceNow's new AI agent, where you say what you need and the work gets done.",
+         "In under a week I shaped the concept, built the design system in code, and shipped a working prototype for two people: an employee who asks, and the engineer who fixes.",
+         "The VP liked it. The components live in Storybook, tested for accessibility, and are ready to go to production."],
+  after_short=process_nav("How the week went", [
+    ("Foundations", "Tokens, theme engine, Storybook and AI components"),
+    ("The employee's side", "Ask, check, propose a fix, hand off"),
+    ("The engineer's side", "Evidence, approvals, major incidents, system map"),
+    ("Review", "VP sign-off, components ready for production"),
+  ]),
+  staged=True, stage_word="Day",
+  talk=[
+   ("STAGE", "Foundations"),
+   ("What was the brief?", "<p>Short and open. Our VP wanted to see what an AI-first service desk could look like, one that could stand next to ServiceNow.</p><p>The reference was Otto, ServiceNow's new AI agent. Instead of hunting through menus and forms, you tell it what you need, and it routes the work and gets it done. I had one week to make the idea real enough to judge.</p>"),
+   ("Why start with a design system?", "<p>Because an idea that lives in slides dies in slides. I skipped Figma and built the system in code from the first day, so every screen would be real and every part reusable.</p><ul><li><strong>Design tokens in three layers:</strong> raw values, then meaning, then components. 199 variables switch brand, light or dark, and density without a rebuild.</li><li><strong>A theme engine:</strong> the whole palette comes from one colour, and text colours are picked by measuring contrast, so any brand stays readable.</li><li><strong>Accessible components</strong> on React Aria, plus AI parts: a prompt box, streaming answers, a thinking indicator that says what it's doing, plans and approvals.</li></ul>"),
+   ("FIG", ifig(["il-sb"], "Storybook is the single source of truth: every component, every state, with live controls.")),
+   ("How do you keep quality up at that speed?", "<p>With rules a computer checks, not reviews people forget. Every change runs an accessibility test on every story, in both brands and both modes. Contrast is checked on key colour pairs. A token check blocks raw colours and pixel values in components. Even the interface words are checked against the brand voice.</p><p>Every branch also publishes its own Storybook link, so the team reviews real components, not screenshots.</p>"),
+   ("FIG", ifig(["il-theme", "il-marks"], "Left: Theme Studio, where one colour re-themes everything. Right: four directions for the agent's mark. Facet was chosen.")),
+   ("What were the design rules?", "<p>I wrote six principles before designing screens. Four did most of the work:</p><ul><li><strong>Quiet by default, bright on purpose.</strong> Green appears only where something is actionable, live or AI, so it always means something.</li><li><strong>Show the work, not the magic.</strong> The agent shows what it will do, what it touched and where facts came from.</li><li><strong>People approve, the system enforces.</strong> Sensitive actions arrive as previews with a clear approve step.</li><li><strong>Precision over decoration.</strong> Flat surfaces and hairlines. No glass, no glow, no gradients.</li></ul>"),
+   ("STAGE", "The employee's side"),
+   ("Who is it for?", "<p>Two people sharing one live story. Aisha, a fundraising lead whose VPN won't connect. And Rahul, in network support, who has to fix it. What Aisha does shows up on Rahul's screen, and his updates come back to her.</p>"),
+   ("FIG", ifig(["il-home"], "Aisha's home: one question first, then her open requests and what needs her.")),
+   ("What happens when Aisha asks?", "<p>It behaves like a good colleague, not a form. It asks three short questions, then runs four checks while she watches: her network, her sign-in, similar reports, and recent changes.</p><p>It explains what it found in plain words, and it says what it hasn't confirmed yet. Then it suggests a small, reversible fix, and waits for her OK.</p>"),
+   ("FIG", ifig(["il-ask", "il-propose"], "Left: three questions, with the checks running in a side panel. Right: the findings in plain words, and a fix that waits for her approval.")),
+   ("PULL", "It never acts first and reports later. It proposes, you approve."),
+   ("And if the fix doesn't work?", "<p>It hands off properly. Network support gets the whole conversation, the checks, what was tried and the key evidence, so Aisha never has to explain it twice.</p>"),
+   ("FIG", ifig(["il-handoff"], "The handoff: timeline, what was tried, the evidence, and the root cause marked as not confirmed.")),
+   ("STAGE", "The engineer's side"),
+   ("What does Rahul see?", "<p>A home that starts with a question too. Everything under it answers one of his real questions during a shift: what needs me, what's broken, why, and what should I do next. Here is what each part is for, one at a time.</p>"),
+   ("FIG", ill_tour()),
+   ("How does he trust what the AI found?", "<p>Every piece of evidence is labelled: a verified fact, a hypothesis with its confidence, or an action the agent took. The best lead sits at 82%, clearly marked as not confirmed.</p><p>The next step waits for his approval, with its impact, risk and time shown before he clicks. Every action is logged.</p>"),
+   ("FIG", ifig(["il-assist"], "The assistant sits one shortcut away, beside the case. It explains, drafts and checks, and acts only on steps you approve.")),
+   ("What if it's not one person, but hundreds?", "<p>Then it becomes a major incident, and the same rules hold at scale. Illuminaite spots the pattern and explains it, Rahul confirms. It investigates and shows its evidence, Rahul approves. The fix goes to a pilot first, and everyone affected hears from IT in plain words. Here's the whole flow, step by step, from the live demo.</p>"),
+   ("FIG", ill_flow()),
+   ("Where does the cause come from?", "<p>A map of the systems sits behind every incident. Pick the VPN gateway and you see what depends on it, its incidents and the change that hit it.</p>"),
+   ("FIG", ifig(["il-cmdb"], "The infrastructure graph around one VPN gateway, with its incidents and the last change.")),
+   ("STAGE", "Review"),
+   ("How did it land?", "<p>The VP liked it. The prototype runs as a live demo, with a link for each person and screen. The components sit in Storybook, tested and documented, ready to go to production.</p><p>Under a week, from a question to something real enough to decide on.</p>"),
+  ])
+
+
+
+# Student survey (Jotform, 31 Jul to 8 Aug 2026). Counts only, no names or emails.
+SURVEY = [
+ ("How they want to learn", [
+   ("Very interested in interactive clinical cases", 8, True),
+   ("Want AI to answer doubts instantly", 8, False),
+   ("Want AI-made study plans", 7, False),
+   ("Expect today's study plan first when they open an app", 5, False),
+ ]),
+ ("The clinical logbook", [
+   ("Keep a paper logbook", 6, False),
+   ("Want entries filled in automatically", 8, False),
+   ("Say their college doesn't allow a digital logbook", 3, True),
+ ]),
+ ("Paying", [
+   ("Would pay if it saved them time every day", 5, False),
+   ("Prefer a one-time payment to a subscription", 5, False),
+ ]),
+]
+
+
+def survey_dots(n, big=False):
+    cls = "sv2__dots sv2__dots--big" if big else "sv2__dots"
+    dots = "".join(f'<i class="{"on" if i < n else ""}" style="--i:{i}"></i>' for i in range(9))
+    return f'<span class="{cls}" role="img" aria-label="{n} of 9 students">{dots}</span>'
+
+
+def survey_fig():
+    hero = [
+        (8, "were very interested in interactive clinical cases", "Became the core of Wardio"),
+        (3, "said their college doesn't allow a digital logbook", "The logbook moved to the background"),
+    ]
+    cards = "".join(
+        f'<div class="sv2__card"><p class="sv2__big"><b data-n="{n}">{n}</b><span>of 9</span></p>{survey_dots(n, True)}'
+        f'<p class="sv2__what">{what}</p><p class="sv2__tag">{tag}</p></div>' for n, what, tag in hero)
+    groups = []
+    for title, rows in SURVEY:
+        items = "".join(
+            f'<li><span class="sv2__l">{label}</span><span class="sv2__row">{survey_dots(n)}<b class="sv2__c" data-n="{n}">{n} of 9</b></span></li>'
+            for label, n, key in rows if not key)
+        groups.append(f'<div class="sv2__g"><h3>{title}</h3><ul>{items}</ul></div>')
+    return f"""<figure class="sv2">
+ <div class="sv2__head"><p class="sv2__k">Student survey, July to August 2026</p><p class="sv2__lead">9 MBBS students, most in their clinical years. Every dot is one student.</p></div>
+ <div class="sv2__cards">{cards}</div>
+ <div class="sv2__groups">{''.join(groups)}</div>
+ <figcaption>Nine answers is a small sample, so I read them as signals, not proof.</figcaption>
+ <script src="/assets/svy.js" defer></script>
+</figure>"""
+
+
+RIYA = f'<figure class="inline-shot">{shot("ward-home")}<figcaption>Riya is back for her review. The ward remembers her.</figcaption></figure>'
+
+OLD_MOCK_WARDIO = f"""
+<div class="stage stage--wardio" aria-hidden="true"><div class="stage__inner">
+ <div class="wd">
+  <div class="phone">
+   <div class="phone__screen">
+    <div class="phone__top"><span>Night shift, ward 3</span><span>2:14 am</span></div>
+    <div class="wd-call">
+     <span class="wd-tag">Nurse call</span>
+     <b>Bed 4, Mrs. Iyer</b>
+     <p>Breathless and restless. SpO2 89% on room air.</p>
+    </div>
+    <p class="wd-ask">What do you do first?</p>
+    <div class="wd-opt pick">Sit her up, start oxygen, review now</div>
+    <div class="wd-opt">Note it for the morning round</div>
+    <div class="wd-mentor"><i>A</i><span>Think about what can't wait until morning.</span></div>
+   </div>
+  </div>
+  <div class="phone phone--b">
+   <div class="phone__screen">
+    <div class="phone__top"><span>Case debrief</span><span>Day 2</span></div>
+    <div class="wd-score">
+     <svg class="ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="#E3E4E8" stroke-width="10"/><circle cx="60" cy="60" r="50" fill="none" stroke="#2F48F5" stroke-width="10" stroke-linecap="round" stroke-dasharray="243 314" transform="rotate(-90 60 60)"/><text x="60" y="68" text-anchor="middle" font-size="26" font-weight="600" fill="#16181D">7/9</text></svg>
+     <b>How did you do, Doctor?</b>
+     <span>Right calls: 7 of 9</span>
+     <div class="stars"><i class="on">{STAR}</i><i class="on">{STAR}</i><i>{STAR}</i></div>
+    </div>
+    <div class="wd-fix"><b>One quick fix</b><span>Recheck SpO2 after starting oxygen.</span></div>
+    <div class="wd-next">Mrs. Iyer is back tomorrow</div>
+   </div>
+  </div>
+ </div>
+</div></div>"""
+
+WIFI = '<svg viewBox="0 0 120 90" aria-hidden="true"><g fill="none" stroke="#2F48F5" stroke-linecap="round"><path d="M14 38a66 66 0 0 1 92 0" stroke-width="7" opacity=".18"/><path d="M30 54a43 43 0 0 1 60 0" stroke-width="7" opacity=".4"/><path d="M46 70a20 20 0 0 1 28 0" stroke-width="7"/></g><circle cx="60" cy="82" r="6" fill="#2F48F5"/></svg>'
+
+MOCK_HOMESENSE = f"""
+<div class="stage stage--hs" aria-hidden="true"><div class="stage__inner">
+ <div class="hs">
+  <p class="hs__note left"><b>No cameras.</b>Movement is sensed through the Wi-Fi already in your home.</p>
+  <div class="phone">
+   <div class="phone__screen hs-screen">
+    <div class="phone__top"><span>Home</span><span>Now</span></div>
+    <div class="calm">{WIFI}<b>All quiet</b><span>No movement since 6:42 pm</span></div>
+    <ul class="feed">
+     <li>Movement in the hallway<span>6:42 pm, about 1 minute</span></li>
+     <li>Movement in the kitchen<span>5:10 pm, about 4 minutes</span></li>
+     <li>Living room<span>4:02 pm, about 2 minutes</span></li>
+    </ul>
+   </div>
+  </div>
+  <p class="hs__note right"><b>Plain alerts.</b>What moved, where, and when. Nothing to decode.</p>
+ </div>
+</div></div>"""
+
+MOCK_MITRA = """
+<div class="stage stage--mitra" aria-hidden="true"><div class="stage__inner">
+ <div class="win">
+  <div class="win__bar"><span>Volunteer onboarding</span><small>Solution design phase</small></div>
+  <div class="mi">
+   <div class="mi__chat">
+    <div class="bubble me">We need volunteer onboarding for three country offices, with manager approval.</div>
+    <div class="bubble ai">Got it. Who approves when a manager is away?</div>
+    <div class="bubble me">Their deputy.</div>
+    <div class="bubble ai">Added a fallback approver to the blueprint. Should approvals expire after a set time?</div>
+    <div class="mi__input">Reply to Mitra</div>
+   </div>
+   <div class="mi__bp">
+    <div class="bp-head"><b>Blueprint</b><span>Updated just now</span></div>
+    <div class="bp-sec"><h5>Requirements</h5><ul>
+     <li>Volunteer registration form</li><li>Manager approval step</li><li>Country office routing</li><li class="new">Deputy as fallback approver</li></ul></div>
+    <div class="bp-sec"><h5>Data model</h5><div class="tags"><span>volunteer</span><span>assignment</span><span>approval</span><span>country_office</span></div></div>
+    <div class="bp-sec"><h5>Who does what</h5><div class="tags"><span class="role-on">Architect builds</span><span>Stakeholder reviews</span><span>Admin deploys</span></div></div>
+   </div>
+  </div>
+ </div>
+</div></div>"""
+
+MOCK_TRAVEL = """
+<div class="stage stage--travel" aria-hidden="true"><div class="stage__inner">
+ <div class="win">
+  <div class="win__bar"><span>New travel request</span><small>Draft</small></div>
+  <ol class="steps"><li class="on">Booking and ticket</li><li>Mission details</li><li>Entitlements</li><li>Review and submit</li></ol>
+  <div class="tr-body">
+   <div>
+    <p class="mk-q">Who is this booking for?</p>
+    <div class="roles">
+     <div class="role"><i></i><div><b>Myself</b><span>I'm the one travelling</span></div></div>
+     <div class="role picked"><i></i><div><b>Someone I arrange travel for</b><span>Travel arranger</span></div></div>
+     <div class="role"><i></i><div><b>A staff member, as the travel unit</b><span>Travel unit</span></div></div>
+    </div>
+   </div>
+   <div class="tr-side">
+    <p class="side-title">Already checked</p>
+    <ul class="checks">
+     <li>Security training<span>Valid</span></li>
+     <li class="warn">Passport<span>Expires in 4 months</span></li>
+     <li>Ticket class<span>Matches grade</span></li>
+    </ul>
+    <span class="btn-mk">Scan ticket</span><span class="link-mk">Type it in</span>
+   </div>
+  </div>
+ </div>
+</div></div>"""
+
+PINS = [(489, 104, ""), (572, 151, ""), (574, 262, ""), (664, 143, ""), (751, 211, ""), (266, 241, ""), (251, 227, ""), (424, 208, "warn"), (723, 178, "warn")]
+
+
+def pin_svg():
+    out = []
+    for x, y, k in PINS:
+        fill = "#C77A06" if k == "warn" else "#5D626C"
+        out.append(f'<circle cx="{x}" cy="{y}" r="8" fill="{fill}" stroke="#fff" stroke-width="3"/>')
+    out.append('<circle class="pin-pulse" cx="560" cy="240" r="9" fill="#D9412C"/>')
+    out.append('<circle cx="560" cy="240" r="9" fill="#D9412C" stroke="#fff" stroke-width="3"/>')
+    return "".join(out)
+
+
+MOCK_FIELD = f"""
+<div class="stage stage--field" aria-hidden="true"><div class="stage__inner">
+ <div class="win">
+  <div class="win__bar"><span>Field sites</span><small>42 sites, 3 need attention</small></div>
+  <div class="fi">
+   <div class="fi__map">
+    <svg viewBox="0 0 1000 440"><path class="js-dots" d="" stroke="#C3C7CF" stroke-width="5.4" stroke-linecap="round" fill="none"/>{pin_svg()}</svg>
+    <div class="fi__legend"><span>Healthy</span><span class="l-warn">Needs a look</span><span class="l-alert">Down</span></div>
+   </div>
+   <div class="queue">
+    <h4>Needs action now</h4>
+    <ol>
+     <li class="alert"><b>Juba: satellite link down</b><span>12 minutes ago</span></li>
+     <li class="warn"><b>Dhaka: UPS running on battery</b><span>40 minutes ago</span></li>
+     <li class="warn"><b>Dakar: vendor contract ends</b><span>In 12 days</span></li>
+     <li><b>Amman: 2 laptops to approve</b><span>Today</span></li>
+    </ol>
+   </div>
+  </div>
+ </div>
+</div></div>"""
+
+REC = "Recreated for this site. Real client screens stay under NDA."
+
+# ---------------------------------------------------------------- cases
+
+MALT = {
+ "mitra-artifacts": "Mitra workspace. The chat shows a plan with a ticked-off to-do list and a note that data model and scripts unlock after stakeholder approval. The right panel lists nine deliverables, from Requirements Document to Deployment Checklist.",
+ "mitra-phases": "Mitra phase status. Define is done, Design and Develop is running, then Test, Document and Deploy. Phase 2 of 5.",
+ "mitra-home": "Mitra home. A notification says a stakeholder approved the requirements, above four ways to start: new application, industry template, import requirements, analyse an existing app.",
+ "mitra-admin": "Mitra admin control panel. A go-live checklist where each step unlocks only after the one before it is complete.",
+ "mitra-system": "Mitra design system page. Foundations, colours and tokens, typography, spacing, components and patterns, with a token table for dark and blue themes.",
+}
+
+
+def mshot(name, lazy=True):
+    ld = ' loading="lazy"' if lazy else ''
+    return f'<img class="wshot" src="/assets/mitra/{name}.webp" alt="{MALT[name]}" width="1600" height="1000"{ld} decoding="async">'
+
+
+
+ML_I = {
+ "plus": '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+ "folder": '<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+ "link": '<svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
+ "down": '<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>',
+ "right": '<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',
+ "search": '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>',
+ "bell": '<svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>',
+ "side": '<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M10 5v14"/></svg>',
+ "share": '<svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="17" cy="6" r="2.5"/><circle cx="17" cy="18" r="2.5"/><path d="M8.3 10.8l6.4-3.6M8.3 13.2l6.4 3.6"/></svg>',
+ "art": '<svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
+ "branch": '<svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 8.5v7M18 10.5c0 4-6 3-11 5.5"/></svg>',
+ "mic": '<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+ "clip": '<svg viewBox="0 0 24 24"><path d="M20 11l-8.5 8.5a5 5 0 0 1-7-7L13 4a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4L14 7.6"/></svg>',
+ "send": '<svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
+ "db": '<svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/></svg>',
+ "sun": '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+ "moon": '<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
+ "x": '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+ "dots": '<svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="1.3"/><circle cx="12" cy="6" r="1.3"/><circle cx="18" cy="6" r="1.3"/><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/><circle cx="6" cy="18" r="1.3"/><circle cx="12" cy="18" r="1.3"/><circle cx="18" cy="18" r="1.3"/></svg>',
+}
+
+
+def mitra_live(theme="dark"):
+    I = ML_I
+    projects = "".join(f'<li>{I["right"]}{I["folder"]}<span>{n}</span><em>{c}</em></li>' for n, c in (("Mitra AI Architect", 3), ("Remix Travel", 1), ("Backup VPro", 1)))
+    return f"""<div class="ml" data-theme="{theme}">
+ <div class="ml__bar">
+  <p class="ml__hint"><b>Try it.</b> Pick a request, or type your own.</p>
+  <div class="ml__seg" role="group" aria-label="Theme"><button type="button" data-ml-theme="light" aria-pressed="{'true' if theme == 'light' else 'false'}">Light</button><button type="button" data-ml-theme="dark" aria-pressed="{'true' if theme == 'dark' else 'false'}">Dark</button></div>
+ </div>
+ <div class="ml__app">
+  <aside class="ml__side" aria-label="Mitra sidebar">
+   <div class="ml__brand"><span class="ml__logo" aria-hidden="true"></span><span class="ml__apps" aria-hidden="true">{I["dots"]}</span><span class="ml__icons" aria-hidden="true">{I["search"]}{I["bell"]}{I["side"]}</span></div>
+   <div class="ml__nav">
+    <button type="button" data-ml-reset>{I["plus"]}<span>New chat</span></button>
+    <span>{I["folder"]}Projects</span><span>{I["link"]}Connections</span><span>{I["down"]}More</span>
+   </div>
+   <p class="ml__lbl">Projects</p>
+   <ul class="ml__projects">{projects}</ul>
+   <p class="ml__lbl">Recents</p>
+   <p class="ml__muted">No recent chats</p>
+   <div class="ml__user"><span class="ml__av">ST</span><span><b>Sam Taylor</b><em>Acme Corp</em><small>Technical Consultant</small></span></div>
+  </aside>
+  <section class="ml__main" aria-label="Chat with Mitra">
+   <header class="ml__top"><h4 class="ml__title">New chat</h4><span class="ml__share">{I["share"]}Share</span><button type="button" class="ml__sheetbtn" data-ml-sheet="open">{I["art"]}<span>Artifacts</span><span class="ml__count">0</span></button></header>
+   <div class="ml__thread" aria-live="polite"></div>
+   <form class="ml__composer">
+    <label class="sr" for="ml-in">Message Mitra</label>
+    <textarea id="ml-in" class="ml__input" rows="2" placeholder="Describe what you want to build…"></textarea>
+    <div class="ml__cbar"><span class="ml__chipx">{I["db"]}DEV 01{I["down"]}</span><span class="ml__chipx">Plan{I["down"]}</span><span class="ml__cicons" aria-hidden="true">{I["mic"]}{I["clip"]}</span><button type="submit" class="ml__send" aria-label="Send">{I["send"]}</button></div>
+   </form>
+  </section>
+  <aside class="ml__panel" aria-label="Artifacts and status">
+   <div class="ml__tabs" role="tablist"><button type="button" role="tab" data-ml-tab="arts" aria-selected="true">{I["art"]}Artifacts <span class="ml__count">0</span></button><button type="button" role="tab" data-ml-tab="status" aria-selected="false">{I["branch"]}Status</button><button type="button" class="ml__sheetclose" data-ml-sheet="close" aria-label="Close artifacts">{I["x"]}</button></div>
+   <div class="ml__arts"></div>
+   <div class="ml__status" hidden></div>
+   <button type="button" class="ml__mode" data-ml-theme="toggle" aria-label="Switch between light and dark"><span class="ml__sun">{I["sun"]}</span><span class="ml__moon">{I["moon"]}</span></button>
+  </aside>
+ </div>
+ <noscript><style>.ml__app{{display:none}}</style>{mshot("mitra-artifacts", lazy=False)}</noscript>
+ <script src="/assets/mitra-live.js" defer></script>
+</div>"""
+
+
+MOCK_MITRA_REAL = f'<div class="stage stage--wide">{mshot("mitra-artifacts", lazy=False)}</div>'
+
+MITRA_STATS = """
+<div class="stats">
+ <div><b>Live</b><span>in production, new clients added every day</span></div>
+ <div><b>7</b><span>roles, each with its own view</span></div>
+ <div><b>9</b><span>deliverables it writes, from requirements to a go-live checklist</span></div>
+ <div><b>5</b><span>gated phases, from define to deploy</span></div>
+</div>"""
+
+
+def mfig(names, cap):
+    imgs = "".join(f'<a href="/assets/mitra/{n}.webp">{mshot(n)}</a>' for n in names)
+    cls = "mfig mfig--pair" if len(names) > 1 else "mfig"
+    return f'<figure class="{cls}"><div class="mfig__imgs">{imgs}</div><figcaption>{cap}</figcaption></figure>'
+
+
+MITRA_FEATURES = [
+ ("projects", "Projects", "Every solution, where it stands",
+  "Each card shows the phase, how many artifacts, versions and conversations it has, and when it last moved. People see progress without opening anything, and filter by mine, shared or organisational.",
+  "Projects page: a grid of solution cards, each with its phase, counts of artifacts, versions and conversations, and when it was last updated."),
+ ("capabilities", "Capabilities", "A place to start",
+  "A blank chat box is hard to start from. Capabilities lists ready starting points by goal, like build, automate or insights, and shows what you'll get before you begin.",
+  "Capabilities page: a searchable list of starting points grouped by goal, with a detail panel that lists what each one produces and a Get started button."),
+ ("skills", "Skills", "AI skills, managed like content",
+  "Reusable skills for design, development, documentation and testing. Each one is versioned, published, switched on or off, and can be run on its own.",
+  "Skills page: cards for skills such as API Specification and Create Test Cases, each with a category, a published tag, a version, an active switch and a Run button."),
+ ("insights", "Insights", "The numbers leaders ask for",
+  "Adoption, developer productivity, token use and quality in one place, so the people paying for Mitra can see what it gives back.",
+  "Mitra Insights page: totals for active users, developers, conversations and hours saved, with charts for users over time, token use, top use cases and conversations by day."),
+ ("branding", "Profile and branding", "Each client's own brand",
+  "Admins set the organisation's name, industry and logo. The logo sits beside the Mitra mark and falls back to initials, so every workspace feels like theirs.",
+  "Profile and branding page: a form for organisation name, industry, website and logo initials, and a branding card to upload a logo."),
+]
+
+
+def feat_block():
+    tabs, panels = [], []
+    for k, (key, name, line, text, alt) in enumerate(MITRA_FEATURES):
+        on = k == 0
+        tabs.append(f'<button type="button" role="tab" id="ft-{key}" aria-controls="fp-{key}" aria-selected="{"true" if on else "false"}" tabindex="{0 if on else -1}"><b>{name}</b><span>{line}</span></button>')
+        panels.append(f'<div class="feat__panel{" is-on" if on else ""}" role="tabpanel" id="fp-{key}" aria-labelledby="ft-{key}"{"" if on else " hidden"}>'
+                      f'<a class="feat__img" href="/assets/mitra/mitra-{key}.webp"><img src="/assets/mitra/mitra-{key}.webp" alt="{alt}" width="1500" height="1000" loading="lazy" decoding="async"></a>'
+                      f'<p><b>{name}.</b> {text}</p></div>')
+    return f'''<figure class="feat">
+ <div class="feat__tabs" role="tablist" aria-label="Mitra features">{''.join(tabs)}</div>
+ <div class="feat__stage">{''.join(panels)}</div>
+ <script src="/assets/feat.js" defer></script>
+</figure>'''
+
+
+MITRA_CASE = dict(slug="mitra", q="What if one chat could build your ServiceNow app?",
+  dek="Mitra, an AI platform that plans, builds and ships ServiceNow solutions",
+  meta="Advance Solutions. Live in production, with new clients added every day. 2026.",
+  facts=[("Role", "Senior UX designer: UX, design system, AI behaviour"), ("Company", "Advance Solutions"), ("Status", "Live in production"), ("Built with", "Design system in code, React, Claude Code")],
+  mock=MOCK_MITRA_REAL, cap="Real screens from Mitra. Names and data are demo data.",
+  project="https://mitra-v4.vercel.app/", project_label="View prototype",
+  short=["Mitra turns a conversation into a real ServiceNow solution: requirements, data model, workflows, role matrix, scripts, test scripts and a go-live checklist.",
+         "It's live in production, with new clients added every day.",
+         "I designed the experience, the design system and how the AI behaves, and used AI coding tools to turn the designs into working software fast."],
+  talk=[
+   ("What is Mitra?", "<p>An AI platform for ServiceNow teams, built at Advance Solutions. You describe what your organisation needs. Mitra asks the questions a good architect would, then writes what a real project needs: requirements, data model, workflow, role matrix, scripts, test scripts, an executive summary, an RFP pack and a go-live checklist.</p><p>It's live in production, and new clients are being added every day.</p>"),
+   ("What's hard about designing for AI?", "<p>Chat is a great way to think and a terrible place to keep a plan. Decisions scroll away, and three days later nobody can find what was agreed.</p><p>So I split the screen. The conversation sits in the middle. On the right, every deliverable Mitra has written, ready to open, download or share.</p>"),
+   ("PULL", "The chat is where you think. The artifacts are what you keep."),
+   ("Who is it for?", "<p>Seven roles: business owner, architect, stakeholder, developer, admin, security and sponsor.</p><p>There was a pull to narrow it down to one persona. I argued for the opposite: a role-based model, like Google Docs. One product, different permissions and views. Business owners describe the need. Architects build. Stakeholders approve. Admins deploy.</p>"),
+   ("FIG", mfig(["mitra-home"], "An architect's home. A stakeholder's approval arrives as a notification, so the build can start.")),
+   ("How do you stop the AI running ahead?", "<p>Gates. Mitra works in five phases: define, design and develop, test, document, deploy. It can't skip ahead. The data model and scripts stay locked until a business stakeholder approves the requirements.</p><p>At the end, admins get a go-live checklist where each step unlocks only when the one before it is done. The AI moves fast. People still hold the keys.</p>"),
+   ("FIG", mfig(["mitra-phases", "mitra-admin"], "Left: the five phases, with the current one running. Right: the admin's go-live checklist, in strict order.")),
+   ("What's around the chat?", "<p>Everything a team needs to run real projects: where the work lives, where to start, reusable skills, the numbers leaders ask for, and each client's own branding.</p>"),
+   ("FIG", feat_block()),
+   ("How did you find what was missing?", "<p>I laid Mitra over the seven phases of a real ServiceNow project, from discovery to deployment. One gap stood out: stakeholder review. Without it, architects would export a PDF and email it, and Mitra would stay a tool for one person.</p><p>So stakeholders got their own review queue. They approve in one click, and the architect hears about it straight away.</p>"),
+   ("Did you design the AI too?", "<p>Yes, and I think more designers should. I wrote Mitra's system prompt: how it behaves for each role, when it may move a project to the next phase, and what it writes at each step.</p><p>I also designed how it shows its work: a to-do list it ticks off as it goes, how long it thought, and clear next steps instead of a blank box.</p><p>In an AI product, the prompt is part of the interface. It deserves the same care as the buttons.</p>"),
+   ("How do you keep 120+ components consistent?", "<p>I created and maintain Mitra's design system, built for developers, not for a design file. It has three parts: tokens, code examples for every component, and references for each pattern.</p><p>Tokens come first. One set of colour, type and spacing tokens drives the light, dark and blue themes. The rule is simple: about 90% calm, neutral surfaces and 10% neon green, used only for actions, focus and status.</p><p>Every component has a live preview in an in-app style guide, so designers and developers look at the same source of truth.</p>"),
+   ("FIG", mfig(["mitra-system"], "The in-app design system: foundations, tokens per theme, components and patterns.")),
+   ("How do you use AI to build this fast?", "<p>On Mitra I skipped Figma and designed straight in code. The design system is the source of truth: developers and AI agents build screens from its tokens, code examples and references. Then I use AI coding tools like Claude Code to turn ideas into working React screens, so they get tested in the real product quickly.</p><p>The trick is rules. I wrote a guidelines file every AI agent has to follow: only design-token colours, no hard-coded hex values, fixed type styles for headings and body. So moving fast never breaks the system.</p>"),
+   ("How did the design get there?", "<p>Four rounds. Each version was checked against the same list: visual design, structure, how present the artifacts felt, and how clear the input was. Then the chat message types went into the design system as coded components with examples, so the developers and I built from the same parts.</p>"),
+  ])
+
+RALT = {
+ "roster-home-v4": "REACH home page, version 4. Bright UNICEF blue with a sentence-style search: find experts in any field, who speak any language, based anywhere.",
+ "roster-search": "Search for an expert. Filters on the left for location, practice area, programme, region, languages, emergency experience, past UNICEF work and travel. Expert cards on the right with skills, languages and regions.",
+ "roster-profile": "Expert profile. Verified badge, trust rating, availability, core skills with levels, contact details, daily fee and past UNICEF assignments.",
+ "roster-admin": "Admin experts management. Totals by country and region, sort by fee, availability or missions, and a table of every expert.",
+ "roster-add": "Add expert form with five tabs: basic info, experience, skills and languages, education, attachments, plus bulk upload.",
+ "roster-layouts": "Four home page directions for REACH side by side, from a photo-led layout to a flat blue sentence-style search.",
+ "roster-table": "Experts Roster table view. Quick search and grouped filters on the left. Counters for total experts, experts in scope, countries and languages. A table of experts with country, email, practice area, programme, languages, region, and Email and View buttons on each row.",
+}
+
+
+def rshot(name, lazy=True):
+    ld = ' loading="lazy"' if lazy else ''
+    w, h = {"roster-layouts": (1600, 1005), "roster-home-v4": (1600, 867), "roster-table": (1024, 523)}.get(name, (1600, 1000))
+    return f'<img class="wshot wshot--light" src="/assets/roster/{name}.webp" alt="{RALT[name]}" width="{w}" height="{h}"{ld} decoding="async">'
+
+
+def rfig(names, cap):
+    imgs = "".join(f'<a href="/assets/roster/{n}.webp">{rshot(n)}</a>' for n in names)
+    cls = "mfig mfig--pair" if len(names) > 1 else "mfig"
+    return f'<figure class="{cls}"><div class="mfig__imgs">{imgs}</div><figcaption>{cap}</figcaption></figure>'
+
+
+# Interactions on the roster table, as hotspots on the screenshot (x %, y %, title, text)
+ROSTER_HOTSPOTS = [
+ (19.1, 1.9, "Roster menu", "One menu in the header to move between rosters."),
+ (15.2, 15.5, "Quick search", "Type a name, skill or keyword and press Enter."),
+ (17.4, 22.8, "Filters in three groups", "Expertise, then experience, then extras like emergency work and past UNICEF work. The order follows how people decide. Reset all clears everything at once."),
+ (55.0, 21.6, "Live count", "Experts in scope updates as you filter, so you see the effect of each choice before reading a single row."),
+ (96.6, 13.4, "Table or cards", "A table for comparing people side by side. Cards for browsing."),
+ (22.2, 33.6, "Select rows", "Tick rows, or tick the header to select all, and act on several experts at once."),
+ (61.5, 41.1, "Tags that fold", "Long tag lists fold into +1 or +2, so every row keeps the same height and the table stays easy to scan."),
+ (93.5, 39.4, "Act from the row", "Email and View on every row. Contact an expert without opening the profile first."),
+]
+
+
+def roster_afig():
+    return afig(rshot("roster-table"), ROSTER_HOTSPOTS,
+                'The table view, with each interaction numbered. <a href="/assets/roster/roster-table.webp">Open full size</a>')
+
+
+ROSTER_STEPS = [
+ ("Understand the job", "Who searches, and what they need"),
+ ("Map how people choose", "Filters and profiles that follow real decisions"),
+ ("Explore directions", "Four home pages, all built in code"),
+ ("Design the working tool", "Search table, profiles and admin"),
+ ("Review with the roster teams", "Click-through prototype, not slides"),
+]
+ROSTER_PROCESS = '<nav class="process" aria-labelledby="pr"><h2 class="process__title" id="pr">How it came together</h2><ol>' + "".join(
+    f'<li><a href="#step-{i+1}"><b>{t}</b><span>{d}</span></a></li>' for i, (t, d) in enumerate(ROSTER_STEPS)) + "</ol></nav>"
+
+
+ROSTER_PROTO = "https://experts-roster.netlify.app/?v=4"
+
+
+def proto_embed(url, host, title, page_h, interactive=True):
+    """The live prototype in a browser frame. It scrolls itself from top to bottom so the whole page is seen.
+    The page is drawn at desktop width and scaled to fit, so it looks the same as on a laptop."""
+    open_link = (f'<a class="pe__open" href="{url}" target="_blank" rel="noopener noreferrer">Open in a new tab{EXT}'
+                 f'<span class="sr"> (opens in a new tab)</span></a>') if interactive else ''
+    mode = "" if interactive else " pe--preview"
+    return f"""<div class="pe{mode}" data-h="{page_h}">
+ <div class="pe__chrome"><span class="pe__dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="pe__url">{host}</span>{open_link}</div>
+ <div class="pe__view"><img class="pe__poster" src="/assets/roster/roster-home-v4.webp" alt="" width="1600" height="867"><iframe src="{url}" title="{title}" width="1440" height="{page_h}" loading="lazy" scrolling="no" tabindex="-1"></iframe></div>
+ <div class="pe__track" aria-hidden="true"><span></span></div>
+ <script src="/assets/embed.js" defer></script>
+</div>"""
+
+
+MOCK_ROSTER = f'<div class="stage stage--wide stage--embed">{proto_embed(ROSTER_PROTO, "experts-roster.netlify.app", "REACH, the Experts Roster prototype, version 4", 3286, interactive=False)}</div>'
+
+ROSTER_CASE = dict(slug="experts-roster", back="/#unicef", q="Who's the right expert for this job?",
+  dek="REACH, a way for UNICEF teams to find vetted experts fast",
+  meta="UNICEF, through Advance Solutions. Appreciated by UNICEF's roster teams. 2026.",
+  facts=[("Role", "Senior UX designer"), ("Client", "UNICEF, through Advance Solutions"), ("Built as", "Working prototype in code, with AI tools"), ("Result", "Appreciated by UNICEF's roster teams")],
+  mock=MOCK_ROSTER, hero=proto_embed(ROSTER_PROTO, "experts-roster.netlify.app", "REACH, the Experts Roster prototype, version 4", 3286),
+  project=ROSTER_PROTO, project_label="View prototype",
+  cap="The live prototype, version 4. It scrolls on its own. Hover to pause and click around. Expert names and photos are sample content.",
+  short=["UNICEF keeps rosters of vetted specialists across ten areas, from child protection to climate. Staff need to find the right person quickly.",
+         "REACH lets them search by skill, language and region, compare experts in a table, open a full profile, and get in touch.",
+         "I designed four home page directions, the search as cards and as a table, the profiles and the admin side, and built it as a working prototype. UNICEF's teams for the internal roster and the external expert roster appreciated it."],
+  after_short=ROSTER_PROCESS,
+  staged=True,
+  talk=[
+   ("STAGE", "Understand the job"),
+   ("What is it?", "<p>REACH is a search tool for UNICEF's rosters of vetted specialists and consultants. It sits inside a technical assistance hub, next to a knowledge library and a way to request support.</p>"),
+   ("Who is it for?", "<p>Two groups. UNICEF staff who need the right expert for a piece of work, and the roster teams who look after the internal roster and the external expert roster.</p><p>Staff want a good shortlist, fast. Roster teams want a clean list they can trust and keep up to date. The design had to work for both.</p>"),
+   ("STAGE", "Map how people choose"),
+   ("What does someone actually need to find?", "<p>Not just a name. Someone with the right skill, who speaks the language, knows the region, and is free when you need them.</p><p>So the filters follow how people decide: practice area, programme, region, languages, emergency experience, past UNICEF work, and whether they can travel.</p>"),
+   ("PULL", "Not just a name. The right skill, the right language, the right region."),
+   ("What makes a profile useful?", "<p>It answers three questions fast: can they do it, can I trust them, can I afford them.</p><p>Skills with levels. A verified badge and a rating. Past UNICEF assignments. Daily fee and availability. All in one view, with contact details one click away.</p>"),
+   ("STAGE", "Explore directions"),
+   ("How did you pick the look?", "<p>I designed four home page directions and built all of them, with a small layout switch so anyone can flip between them in the live prototype.</p><p>The latest one turns search into a sentence: find experts in any field, who speak any language, based anywhere. Flat UNICEF blue, big type, one clear action.</p>"),
+   ("FIG", rfig(["roster-layouts"], "Four directions for the home page, all built and clickable.")),
+   ("STAGE", "Design the working tool"),
+   ("What if you need to compare many experts?", "<p>Cards are good for browsing. But with a long list, you want to see people side by side. So results also come as a table: one row per expert, with country, practice area, programme, languages and region in columns.</p><p>Every part of the screen has one job. Here is what each interaction is for.</p>"),
+   ("FIG", roster_afig()),
+   ("And the people who run the roster?", "<p>They get their own admin side. Every expert sits in one table they can sort by fee, availability or missions. New experts can be added one at a time in five short tabs, or uploaded in bulk, with the option to send a welcome email.</p>"),
+   ("FIG", rfig(["roster-admin", "roster-add"], "Left: managing the roster. Right: adding an expert in five short steps.")),
+   ("Anything easy to miss?", "<p>Two small things I care about. Before anyone engages an expert, a short note reminds them that UNICEF's recruitment and procurement rules still apply. And every photo is openly licensed, with a credits page that says the people shown are not real experts.</p>"),
+   ("STAGE", "Review with the roster teams"),
+   ("How did it land?", "<p>I shared it as a working prototype, built with AI coding tools, so the teams could click through real search and filters instead of reading a slide deck.</p><p>UNICEF's teams for both the internal roster and the external expert roster appreciated the work.</p>"),
+  ])
+
+STAR_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>'
+CHECK_SVG = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle class="c" cx="10" cy="10" r="8.5"/><path class="k" d="M6 10.4l2.7 2.7L14.2 7.6"/></svg>'
+
+MOTION_SECTION = '''<section class="section motion" aria-labelledby="mo"><div class="wrap">
+  <h2 class="section-title" id="mo">Motion and micro-interactions</h2>
+  <p class="how__lead">Motion that explains, not decorates.</p>
+  <p class="how__intro">Five working pieces from my products. Each one is built around a single decision a user makes. I designed the timing, the physics and the feel, then coded them with AI. Try them.</p>
+  <div class="mo-grid">
+
+    <figure class="mo mo--full" data-demo="monitor">
+      <div class="mo__stage mo__stage--dark">
+        <div class="vm">
+          <div class="vm__top"><p class="vm__pt"><b>Bed 3</b> Breathless, oxygen falling</p><span class="vm__alarm" aria-live="polite"></span></div>
+          <div class="vm__body">
+            <div class="vm__traces"><canvas class="vm__cv" aria-hidden="true"></canvas><span class="vm__lbl vm__lbl--ecg">ECG II</span><span class="vm__lbl vm__lbl--pl">Pleth</span></div>
+            <div class="vm__nums">
+              <div class="vm__n vm__n--hr"><small>HR <svg class="vm__heart" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14s-5.6-3.4-5.6-7.3A3 3 0 0 1 8 4.9a3 3 0 0 1 5.6 1.8C13.6 10.6 8 14 8 14z"/></svg></small><b data-k="hr">128</b></div>
+              <div class="vm__n vm__n--sp"><small>SpO₂ %</small><b data-k="sp">86</b></div>
+              <div class="vm__n vm__n--bp"><small>NIBP</small><b><span data-k="sys">104</span>/<span data-k="dia">66</span></b></div>
+            </div>
+          </div>
+          <div class="vm__foot">
+            <div class="vm__choices" role="group" aria-label="Choose a treatment">
+              <button type="button" data-c="o2" aria-pressed="false">Give oxygen</button>
+              <button type="button" data-c="fluids" aria-pressed="false">Start IV fluids</button>
+              <button type="button" data-c="wait" aria-pressed="false">Wait and watch</button>
+            </div>
+            <p class="vm__fb" aria-live="polite">Pick a treatment and watch the monitor.</p>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>Every decision changes the patient, Wardio</b><span>The monitor answers before the app does. Students feel a wrong call in the numbers, instead of just seeing a red cross.</span><button type="button" class="mo__replay">Reset patient</button></figcaption>
+    </figure>
+
+    <figure class="mo" data-demo="build">
+      <div class="mo__stage">
+        <div class="bd">
+          <div class="bd__prompt"><p class="bd__text" aria-hidden="true"></p><span class="bd__send" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M10 15V5M5.5 9.5L10 5l4.5 4.5"/></svg></span></div>
+          <div class="bd__app" aria-hidden="true">
+            <div class="bd__bar"><span class="bd__slot bd__slot--what" data-slot="what"><span class="v"></span></span><span class="bd__slot bd__slot--sla" data-slot="sla"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2"/><path class="hand" d="M8 8V4.4"/></svg><span class="v"></span></span></div>
+            <div class="bd__fields"><div class="bd__field"><span></span><i></i></div><div class="bd__field"><span></span><i></i></div><div class="bd__field"><span></span><i></i></div></div>
+            <div class="bd__flow"><span class="bd__node">Submit</span><span class="bd__line"></span><span class="bd__slot bd__slot--who" data-slot="who"><span class="v"></span></span><span class="bd__line"></span><span class="bd__node bd__node--end">Done</span></div>
+          </div>
+          <p class="bd__status">Built from one sentence</p>
+        </div>
+      </div>
+      <figcaption><b>One sentence becomes an app, Mitra</b><span>Each phrase flies into the part it creates, so people can see exactly what the AI understood.</span><button type="button" class="mo__replay">Replay</button></figcaption>
+    </figure>
+
+    <figure class="mo" data-demo="roster">
+      <div class="mo__stage">
+        <div class="rs">
+          <div class="rs__chips" role="group" aria-label="Filter experts">
+            <button type="button" class="rs__chip" data-k="fr" aria-pressed="false">Speaks French</button>
+            <button type="button" class="rs__chip" data-k="f0" aria-pressed="false">Health</button>
+            <button type="button" class="rs__chip" data-k="em" aria-pressed="false">Emergency work</button>
+            <button type="button" class="rs__chip" data-k="tr" aria-pressed="false">Can travel now</button>
+          </div>
+          <p class="rs__count" aria-live="polite"><b>72</b> <span>experts</span></p>
+          <div class="rs__area"><canvas class="rs__cv" aria-hidden="true"></canvas></div>
+        </div>
+      </div>
+      <figcaption><b>Filters you can feel, Experts Roster</b><span>Experts who don't match drop away. Narrow it down far enough and the dots turn into people.</span><button type="button" class="mo__replay">Replay</button></figcaption>
+    </figure>
+
+    <figure class="mo" data-demo="home">
+      <div class="mo__stage mo__stage--night">
+        <canvas class="hm__cv" aria-hidden="true"></canvas>
+        <p class="hm__hint">Move over the plan, or tap a room</p>
+        <p class="hm__status" aria-live="polite"><span class="hm__dot"></span><span class="hm__txt">Living room light on</span></p>
+      </div>
+      <figcaption><b>A house that follows you, HomeSense</b><span>Lights come on fast and fade slowly, so the home reacts without ever feeling jumpy.</span><button type="button" class="mo__replay">Replay</button></figcaption>
+    </figure>
+
+    <figure class="mo" data-demo="globe">
+      <div class="mo__stage">
+        <div class="gl">
+          <canvas class="gl__cv" aria-hidden="true"></canvas>
+          <div class="gl__panel" aria-live="polite">
+            <p class="gl__route"><span class="gl__a">Geneva</span> to <span class="gl__b">Nairobi</span></p>
+            <p class="gl__dist"><b>0</b> km</p>
+            <ul class="gl__checks">
+              <li><i aria-hidden="true"></i><span>Security training</span><em></em></li>
+              <li><i aria-hidden="true"></i><span>Passport</span><em></em></li>
+              <li><i aria-hidden="true"></i><span>Ticket class</span><em></em></li>
+            </ul>
+            <p class="gl__status"></p>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>Checks that travel with you, UN travel</b><span>As the route draws, the trip gets checked. People see problems before they submit, not after.</span><button type="button" class="mo__replay">Next trip</button></figcaption>
+    </figure>
+
+  </div>
+  <script src="/assets/motion.js" defer></script>
+</div></section>
+'''
+
+
+# ---------------------------------------------------------------- Travel and Expense (UN agencies)
+TALT = {
+ "te-hero": "Create Travel Request, itinerary step. Suggested flights from Mumbai to New York, with the Emirates flight selected. A trip summary on the right adds up flights, hotels, meals and transport, and shows the budget available.",
+ "te-step-1": "Traveler details step: purpose, destination and an extra stop, a table of travelers with staff details, the event, the currency, and the travel and budget approvers. The trip summary on the right already shows the route.",
+ "te-step-2": "Itinerary step: flight segments with airline, times, class and estimated fare, and three suggested flights for the dates. The selected fare appears in the trip summary.",
+ "te-step-3": "Expenses step: estimated flight, hotel, transport and daily allowance costs, a total, cost splits across teams, and the cost center, project code and funding source. The budget bar in the trip summary has turned red.",
+ "te-step-4": "Review and submit step: travel details, traveler information, approvers, and the expense breakdown with the total, all on one page before it is sent.",
+ "te-before": "The old Travel and Expense portal: a Shared Services Catalog with six tiles, Travel Planning, Travel Processing, Post Travel, Flight Booking, My Cases and My Bookings, and a panel of announcements.",
+ "te-wireframe": "Wireframe of the new dashboard: four counts for awaiting approval, pending actions, claims in progress and payment due, a pending actions table with the reason and an Edit or Continue button, recent claims, quick actions and notifications.",
+ "te-home": "The new home: Here's what you can do, with four large tiles for Create Travel Request, Submit Expenses, Travel Bookings and Flight Search, over a sunset sky.",
+ "te-create": "A chooser on the home page: What would you like to create? Create Request, to submit a travel request for approval, or Create Travel Plan, to plan an upcoming trip.",
+ "te-requests": "Requests dashboard: counts for pending requests, approved trips, total expenses and claims in process, and a table of requests with colour-coded states such as In progress, Sent back, Draft, Rejected, Approved and Missing.",
+ "te-concept": "An early concept of the request: step two of three, Tickets and Expenses, with a ticket form, an empty expense lines table and the totals at the very bottom.",
+ "te-plan": "Create a New Travel Plan: mission details, the primary traveler with staff ID, duty station and traveler type, a table to add more travelers from the directory, flight search, and approvers already filled in.",
+ "te-track": "Travel Request Details: a banner saying Pending approval, currently with Sarah Mitchell, direct supervisor. Trip summary, travel details and expense breakdown on the left. An approval timeline on the right: submitted, supervisor review in progress, budget approval and final approval waiting.",
+ "te-claims": "Travel Claims Dashboard: counts for approved requests, claims in progress and money reimbursed this year, and a list of trips where approved ones have a Start Claim button and claimed ones are closed.",
+ "te-flight-search": "Search and Book Flights: one way or round trip, origin, destination, a stop, date and currency, and cards for upcoming organisation events, each with a Create Request button.",
+ "te-flights": "Flight results from New York to London with filters for time, stops, airlines and price, and a Travel Insights and Tools button highlighted at the top.",
+ "te-insights": "AI Travel Insights panel with sections for visa and documentation, cultural insights, local cuisine, safety and health, and the weather forecast, above a currency converter.",
+ "te-drafts": "Drafts page: all drafts in one list, filtered by travel requests, flight searches and expense claims, each with its type, when it was last edited, its status, and Resume or Delete.",
+ "te-help": "Help page: a search box for policies and guides, four topic cards, frequently asked questions with the first one open, and options for live chat, email or phone.",
+ "te-profile": "Profile page: work details, reporting manager and personal details, with a side panel for payment currency, payment method and the daily allowance, and a 92 percent completion bar.",
+}
+TSIZE = {"te-hero": (2400, 1610), "te-step-1": (2000, 1342), "te-step-2": (2000, 1342), "te-step-3": (2000, 1342), "te-step-4": (2000, 1342),
+         "te-home": (2000, 1183), "te-create": (2000, 1183), "te-requests": (1440, 966), "te-track": (2000, 1667), "te-claims": (2000, 1342),
+         "te-plan": (1440, 1180), "te-wireframe": (1381, 1222), "te-before": (1365, 640), "te-concept": (1440, 1165), "te-flights": (1440, 1172),
+         "te-insights": (763, 851), "te-flight-search": (1440, 1091), "te-drafts": (1440, 1091), "te-help": (1440, 1620), "te-profile": (1440, 1240)}
+
+
+def tshot(name, lazy=True, cls="wshot"):
+    w, h = TSIZE[name]
+    ld = ' loading="lazy"' if lazy else ''
+    return f'<img class="{cls}" src="/assets/travel/{name}.webp" alt="{TALT[name]}" width="{w}" height="{h}"{ld} decoding="async">'
+
+
+def tfig(names, cap, cls=""):
+    imgs = "".join(f'<a href="/assets/travel/{n}.webp">{tshot(n)}</a>' for n in names)
+    return f'<figure class="mfig{(" " + cls) if cls else ""}"><div class="mfig__imgs">{imgs}</div><figcaption>{cap}</figcaption></figure>'
+
+
+def tgrid(items, cls=""):
+    cells = "".join(f'<li><a href="/assets/travel/{n}.webp">{tshot(n)}</a><p><b>{t}</b> {d}</p></li>' for n, t, d in items)
+    return f'<figure class="tgrid{(" " + cls) if cls else ""}"><ul>{cells}</ul></figure>'
+
+
+TE_HERO = f"""<div class="stage stage--te"><div class="te-hero">
+ {tshot("te-hero", lazy=False, cls="te-hero__shot")}
+ <div class="te-card" aria-hidden="true">
+  <p class="te-card__id">TR-2026-0234</p>
+  <p class="te-card__t">Pending approval</p>
+  <p class="te-card__s">With Sarah Mitchell, direct supervisor</p>
+  <ol class="te-card__steps">
+   <li class="is-done" style="--i:0"><i></i>Submitted</li>
+   <li class="is-now" style="--i:1"><i></i>Supervisor review</li>
+   <li style="--i:2"><i></i>Budget approval</li>
+   <li style="--i:3"><i></i>Final approval</li>
+  </ol>
+ </div>
+</div></div>"""
+
+TE_MM = [
+ ("What services exist?", "Four jobs, first thing on the home page: request, expenses, bookings, flights."),
+ ("I have a trip.", "Create travel request, one click from anywhere in the sidebar."),
+ ("Is it approved?", "A state on every request, and a timeline that names who has it now."),
+ ("Do I need to claim?", "Approved trips wait on the claims page with a Start claim button."),
+ ("Where is my money?", "Claims in progress and money reimbursed this year, as numbers at the top."),
+]
+
+
+def te_mm():
+    old = "".join(f"<li>{x}</li>" for x in ["Travel Planning", "Travel Processing", "Post Travel", "Flight Booking", "My Cases"])
+    rows = "".join(f'<li style="--i:{i}"><b>{q}</b><span>{a}</span></li>' for i, (q, a) in enumerate(TE_MM))
+    return f"""<figure class="mm" data-te>
+ <div class="mm__old"><p class="mm__k">How the old portal was organised</p><ul>{old}</ul></div>
+ <div class="mm__new">
+  <p class="mm__cols" aria-hidden="true"><span>What people ask, in order</span><span>Where the new portal answers it</span></p>
+  <ol class="mm__rows">{rows}</ol>
+ </div>
+ <figcaption>The left is a list of teams. The right is a trip. The redesign follows the right.</figcaption>
+</figure>"""
+
+
+TE_PERSONAS = [
+ ("Traveler", "Alex", "I just want a frictionless way to book my trip, do my job, and get reimbursed without a headache.", "Submitted, tracked, paid.", True),
+ ("Manager who approves", "Marcus", "I'm fine reviewing between meetings. Is it within budget? Just give me the summary.", "Review and decide in under 2 minutes.", True),
+ ("Back-office processor", "David", "I'm the engine of ops. If I have to touch a request twice, the system has failed.", "Processed once, correctly, without rework.", True),
+ ("Travel arranger", "Sarah", "I'm juggling requests from multiple executives. I need a control center, not just a booking form.", "Manage multiple travelers without losing track.", False),
+ ("Budget approver, finance", "Priya", "My job is controlling cost and staying compliant. Show me the fund codes and the policy deviations.", "Clear visibility of funds and policy compliance.", False),
+ ("Travel admin", "Linda", "I'm here when things break. My goal is a stable system where I can manually override when necessary.", "The system runs smoothly with few escalations.", False),
+]
+
+
+def te_personas():
+    cards = []
+    for i, (role, name, quote, ok, first) in enumerate(TE_PERSONAS):
+        tag = '<span class="ps__tag">Designed for first</span>' if first else ""
+        cards.append(f'<li class="ps__p{" is-first" if first else ""}" style="--i:{i}"><div class="ps__top"><span class="ps__av" aria-hidden="true">{name[0]}</span><div><h3>{name}</h3><p class="ps__role">{role}</p></div>{tag}</div>'
+                     f'<blockquote><p>"{quote}"</p></blockquote><p class="ps__ok"><b>Success</b>{ok}</p></li>')
+    return f"""<figure class="ps" data-te>
+ <ul class="ps__grid">{''.join(cards)}</ul>
+ <figcaption>Six roles, one persona each. The three marked first shaped version one.</figcaption>
+</figure>"""
+
+
+# Journey: 10 phases, and how people feel at five moments (x in 0..1000 of the curve, y lower = better)
+TE_PHASES = ["Log in", "Profile", "Request", "Supervisor", "Compliance", "PO and invoice", "The trip", "Claim", "Claim check", "Paid"]
+TE_MOODS = [(50, 128, "Start", "Neutral"), (250, 176, "Submit", "A little anxious"), (350, 62, "Approved", "Relief"),
+            (650, 150, "Processing", "Waiting"), (950, 82, "Paid", "Closure")]
+
+
+def _smooth(pts):
+    d = f"M{pts[0][0]},{pts[0][1]}"
+    for i in range(len(pts) - 1):
+        p0 = pts[i - 1] if i else pts[i]
+        p1, p2 = pts[i], pts[i + 1]
+        p3 = pts[i + 2] if i + 2 < len(pts) else p2
+        c1 = (p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6)
+        c2 = (p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6)
+        d += f" C{c1[0]:.1f},{c1[1]:.1f} {c2[0]:.1f},{c2[1]:.1f} {p2[0]},{p2[1]}"
+    return d
+
+
+def te_journey():
+    pts = [(0, 128)] + [(x, y) for x, y, _, _ in TE_MOODS] + [(1000, 82)]
+    path = _smooth(pts)
+    dots = "".join(f'<circle cx="{x}" cy="{y}" r="7" style="--d:{x / 1000:.2f}"/>' for x, y, _, _ in TE_MOODS)
+    below = ' class="is-below"'
+    labels = "".join(f'<li{below if y >= 170 else ""} style="left:{x / 10}%;top:{y / 2.1:.1f}%;--d:{x / 1000:.2f}"><b>{m}</b><span>{f}</span></li>' for x, y, m, f in TE_MOODS)
+    wait = ' class="is-wait"'
+    phases = "".join(f'<li{wait if 4 <= i <= 8 else ""} style="--i:{i}"><span>{i + 1}</span>{p}</li>' for i, p in enumerate(TE_PHASES))
+    return f"""<figure class="jr" data-te>
+ <p class="jr__hint" aria-hidden="true">Swipe to see the whole trip</p>
+ <div class="jr__scroll"><div class="jr__in">
+  <div class="jr__curve">
+   <svg viewBox="0 0 1000 210" preserveAspectRatio="none" aria-hidden="true"><line class="jr__mid" x1="0" y1="105" x2="1000" y2="105"/><path class="jr__path" d="{path}"/></svg>
+   <svg class="jr__dots" viewBox="0 0 1000 210" preserveAspectRatio="none" aria-hidden="true">{dots}</svg>
+   <ol class="jr__moods" aria-label="How people feel along the way">{labels}</ol>
+  </div>
+  <ol class="jr__phases" aria-label="The ten steps of a trip">{phases}</ol>
+ </div></div>
+ <figcaption>Ten steps from logging in to getting paid, and how people feel along the way. The shaded steps are the long wait after approval, and the old portal showed none of it.</figcaption>
+ <script src="/assets/te.js" defer></script>
+</figure>"""
+
+
+TE_FLOW = [
+ ("te-step-1", "Traveler details", "Purpose, destination, who is travelling and who approves. The trip summary on the right starts filling in from the first field."),
+ ("te-step-2", "Itinerary", "Flight segments, with suggested flights for the dates. Pick one and its fare lands in the summary straight away."),
+ ("te-step-3", "Expenses", "Hotel, transport and daily allowance, then who pays: cost center, project code and funding source, split across teams if needed. The budget bar turns red as the total nears the limit."),
+ ("te-step-4", "Review and submit", "Everything on one page before it goes, and a note that says exactly what happens next."),
+]
+
+
+def te_flow():
+    tabs, panels = [], []
+    for k, (key, name, text) in enumerate(TE_FLOW):
+        on = k == 0
+        w, h = TSIZE[key]
+        tabs.append(f'<button type="button" role="tab" id="ft-{key}" aria-controls="fp-{key}" aria-selected="{"true" if on else "false"}" tabindex="{0 if on else -1}"><span class="feat__n">{k + 1}</span><b>{name}</b></button>')
+        panels.append(f'<div class="feat__panel{" is-on" if on else ""}" role="tabpanel" id="fp-{key}" aria-labelledby="ft-{key}"{"" if on else " hidden"}>'
+                      f'<a class="feat__img" href="/assets/travel/{key}.webp"><img src="/assets/travel/{key}.webp" alt="{TALT[key]}" width="{w}" height="{h}" loading="lazy" decoding="async"></a>'
+                      f'<p><b>{k + 1}. {name}.</b> {text}</p></div>')
+    return f'''<figure class="feat feat--flow">
+ <div class="feat__tabs" role="tablist" aria-label="The travel request, step by step">{''.join(tabs)}</div>
+ <div class="feat__stage">{''.join(panels)}</div>
+ <script src="/assets/feat.js" defer></script>
+</figure>'''
+
+
+TRAVEL_CASE = dict(slug="travel", q="Is it approved? Where's my money?",
+  dek="A travel and expense portal for UN agencies, rebuilt around the questions travelers actually ask",
+  meta="Advance Solutions, for UN agencies. In design, 2026.",
+  facts=[("Role", "Senior UI/UX designer: research, flows, interface"), ("Client", "UN agencies, through Advance Solutions"), ("Platform", "ServiceNow"), ("Status", "In design. Requests done, claims next")],
+  mock=TE_HERO, cap="Real screens from the design file. People, trips and amounts are sample data.",
+  back="/#unicef",
+  staged=True, stage_word="Part",
+  short=["Staff at UN agencies plan trips, get them approved, book, and claim back what they spent, all in one portal on ServiceNow.",
+         "The old portal was organised by team. People think in questions: is it approved, do I need to claim, where is my money?",
+         "I rebuilt it around those questions: a home that answers them, a request with a live cost and budget panel, and a timeline that names who has your request."],
+  talk=[
+   ("STAGE", "What was wrong"),
+   ("What is it?", "<p>A travel and expense portal for staff at UN agencies, built on ServiceNow at Advance Solutions. Plan a trip, get it approved, book flights and hotels, claim back what you spent, and get paid.</p><p>I'm the designer on it: research, flows and the interface. It's in design now. Requests are done, and claims are next.</p>"),
+   ("What was wrong with the old portal?", "<p>It was organised like the organisation. Six tiles, one per team: Travel Planning, Travel Processing, Post Travel, Flight Booking, My Cases and My Bookings. Before you could do anything, you had to know which team owned it.</p><p>A third of the page went to announcements. Nothing on it told you where your own trip was.</p>"),
+   ("FIG", tfig(["te-before"], "The portal before: a catalog of services, one tile per team.", "mfig--narrow")),
+   ("How do people actually think about a trip?", "<p>In questions, and always in the same order. I wrote the old structure next to the questions people ask about a trip. The gap was the brief.</p>"),
+   ("FIG", te_mm()),
+   ("PULL", "Nobody wants Travel Processing. They want to know if their trip is approved."),
+   ("Who did you design for?", "<p>Six roles touch every trip, from the person travelling to the admin who fixes things when they break. I wrote a persona for each, with one line that says what success looks like for them.</p><p>Then I picked three to design for first: the traveler, the manager who approves, and the back-office processor. If a request works for those three, it works for most trips.</p>"),
+   ("FIG", te_personas()),
+   ("What does a trip look like, end to end?", "<p>Ten steps, from logging in to getting paid. I mapped how people feel along the way: neutral at the start, a little anxious when they submit, relieved at approval.</p><p>Then the longest stretch: compliance checks, purchase orders, the trip, the claim being checked. It's where people feel least in control, so it's where the design had to show the most.</p>"),
+   ("FIG", te_journey()),
+   ("STAGE", "What I designed"),
+   ("Where did you start?", "<p>With a wireframe of a home page that answers the questions. Four numbers at the top: awaiting approval, pending actions, claims in progress, payment due.</p><p>Below them, anything that needs you, with the reason and the fix in one row. Sent back by your supervisor: edit. Receipt missing: edit. Draft: continue.</p>"),
+   ("FIG", tfig(["te-wireframe"], "The first wireframe. Every number on it answers one of the questions.", "mfig--narrow")),
+   ("What does the finished home do?", "<p>It leads with the four jobs people come for: create a travel request, submit expenses, see bookings, search flights. Creating starts with one honest choice: a request that goes for approval, or a plan to estimate costs first.</p><p>Requests get their own dashboard, where every trip shows its state in colour: in progress, sent back, draft, approved, rejected, or missing something.</p>"),
+   ("FIG", tgrid([("te-home", "Home.", "Four jobs, nothing else competing."), ("te-create", "Create.", "A request for approval, or a plan to estimate first."), ("te-requests", "Requests.", "Every trip with its state, so nobody has to ask.")], "tgrid--3")),
+   ("What changed in the request form?", "<p>In my early concepts, the form had three long steps and the total appeared only at the end. By then it's too late to change anything.</p><p>Now a trip summary sits beside every step and adds up as you go: route, days, nights, flights, hotels, meals, transport. Under it sits the budget available, with a bar that turns red as the trip gets close to the limit. You see the problem while you can still fix it.</p>"),
+   ("FIG", te_flow()),
+   ("PULL", "Show the cost while people can still change it."),
+   ("Who fills it in?", "<p>Often not the traveler. Arrangers book for executives and whole teams. Her persona put it in one line: a control center, not just a booking form.</p><p>So a plan has a primary traveler and as many more as you need, picked from the staff directory with their staff ID and traveler type. Approvers come from the profile, so nobody has to look them up.</p>"),
+   ("FIG", tfig(["te-plan"], "A travel plan: the primary traveler, more travelers from the directory, flights, and approvers already filled in.", "mfig--narrow")),
+   ("How does someone know it's approved?", "<p>Every request has one page that answers it. The banner gives the status and who has it right now: pending approval, with Sarah Mitchell, direct supervisor. A timeline shows each step: supervisor, then budget, then final approval. Comments live on the request, not in email.</p><p>\"Pending\" on its own is not an answer. A name is.</p>"),
+   ("FIG", tfig(["te-track"], "One page per request: status, who has it, the approval timeline and the conversation.")),
+   ("And claiming the money back?", "<p>A claim starts from the trip, not from a blank form. The claims page lists your trips, and approved ones have a Start claim button, so dates, destination and purpose are already there. Claimed trips close.</p><p>The claim form itself is what I'm designing next.</p>"),
+   ("FIG", tfig(["te-claims"], "Claims start from approved trips. Reimbursed this year sits at the top, because that's the number people ask about.")),
+   ("What else did travelers need?", "<ul><li><b>Flights within policy.</b> Search shows options that meet travel policy, and upcoming organisation events let you start a request straight from the event.</li><li><b>AI travel insights.</b> Visa and documents, safety and health, weather, and a currency converter, one click from the results.</li><li><b>Drafts in one place.</b> Unfinished requests, flight searches and claims, each with Resume.</li><li><b>Help that answers first.</b> Policy questions up front, then chat, email or phone.</li><li><b>A profile set once.</b> Payment method and daily allowance live here, so claims don't ask again.</li></ul>"),
+   ("FIG", tgrid([("te-flight-search", "Flight search.", "Start from a route, or from an event."), ("te-flights", "Results.", "Filters on the left, insights one click away."), ("te-insights", "Travel insights.", "Visa, safety, weather and currency."),
+                  ("te-drafts", "Drafts.", "Every unfinished thing, with Resume."), ("te-help", "Help.", "Answers before tickets."), ("te-profile", "Profile.", "Payment and allowance, set once.")], "tgrid--3")),
+   ("STAGE", "Where it stands"),
+   ("Anything not go to plan?", "<p>Yes. The live trip summary and the richer widgets need a custom portal, and ServiceNow's standard request forms can't do them. Instead of fighting the platform, we planned a ServiceNow-native version first, on standard tables and forms, and kept the richer widgets for the portal build.</p>"),
+   ("What's next?", "<p>Finish claims, then test with real travelers, approvers and processors. The persona success lines are the test: submitted, tracked, paid. Review and decide in under two minutes. Processed once, without rework.</p>"),
+  ],
+  learned=[
+   ("Structure is a design decision", "The old portal mirrored the org chart. Organising around people's questions changed more than any visual polish could."),
+   ("Show cost early", "A total at the end of a form arrives too late. A live summary lets people fix the trip before anyone has to send it back."),
+   ("Name the person", "Pending tells you nothing. Who has it, and what comes next, is what stops the follow-up emails."),
+   ("Design for the people you never see", "Processors never touch the form, but every bad field lands on their desk. Designing for them made the form better for everyone."),
+  ])
+
+
+CASES = [
+ dict(slug="wardio", q="What if the patient came back tomorrow?",
+  dek="Wardio, a virtual hospital ward that helps MBBS students learn by making real decisions",
+  meta="My own product, live on Google Play. Founder and designer, 2026.",
+  facts=[("Role", "Founder, product designer, builder"), ("Platform", "Android, built in Flutter"), ("Rating", f'<a href="{PLAY}" rel="noopener">4.9 on Google Play</a>'), ("Cases", "54 patient cases")],
+  mock=MOCK_WARDIO, hero=wardio_stream(), cap="Real screens from the live app.",
+  learned=[
+   ("What people say isn't what they do.", "Students asked for a study plan. In real use, nobody opened the app at night to read one. They came back for a patient."),
+   ("Let go of your favourite feature.", "The timetable was my headline. Moving it to a quiet tool underneath made the whole product clearer."),
+   ("Design for the rules people live with.", "Colleges still sign paper logbooks. A digital copy that can't replace paper is just more work, so I stopped pushing it."),
+   ("Give people a reason, not a reminder.", "Streaks and push notifications are easy to ignore. A patient who depends on your last decision isn't."),
+   ("Make AI earn trust.", "I tested how it fails, kept doctors in the review loop, and made it name its sources and add safety notes."),
+   ("Decide what success means before the data arrives.", "I wrote my four checks first, so the numbers can't talk me into what I want to see."),
+  ],
+  after_short=reviews_block(),
+  short=["Wardio started as a study planner. A student survey and real users showed me that wasn't the problem worth solving.",
+         "It became a virtual ward: 54 patient cases, night calls, consultant reviews, and patients who come back.",
+         "I designed it and I build it. It's live on Google Play with a 4.9 rating."],
+  talk=[
+   ("So what is Wardio?", "<p>An Android app for medical students in India. You run a virtual ward. You admit patients, order tests, make calls on the night shift, and discharge them once the consultant agrees.</p><p>It's my own product. I lead the design and the build.</p>"),
+   ("Where did it start?", "<p>As a study planner. Upload your college timetable, get a daily plan, and keep your clinical logbook on your phone. It made sense on paper.</p>"),
+   ("How did you check the idea?", "<p>I asked students before building more. A short survey covered how they study, what they'd want from AI, how they keep their clinical logbook, and what they'd pay for. Nine MBBS students answered, most of them in their clinical years.</p><p>Nine is small, so I treated it as a set of signals, not proof. Two signals were loud.</p>"),
+   ("FIG", survey_fig()),
+   ("What did the survey tell you?", "<p>First, cases. Eight of nine students were very interested in interactive clinical cases, more than any other feature. That answer is what the whole product stands on today.</p><p>Second, a warning about the logbook. Most students still keep it on paper, every faculty approval they described was a physical signature, and three said their college doesn't allow a digital logbook at all.</p>"),
+   ("What went wrong?", "<p>Two things, and real people confirmed both.</p><p>A doctor testing the beta said what the survey had hinted: most colleges still want the paper logbook. A digital copy doesn't replace it, so it's just more work.</p><p>And the timetable, my headline feature, wasn't landing with students or with the creators I showed it to. In the survey, five of nine said they'd want today's study plan first. In real use, nobody opened the app at night to look at a plan.</p>"),
+   ("PULL", "Students said they wanted a plan. What kept them coming back was a patient."),
+   ("So what did you change?", "<p>The whole product. Students don't lack plans. They lack practice making real decisions before they're on a real ward.</p><p>So Wardio became a ward. The Play Store page now opens with \"Real patients. Real decisions.\" The planner and logbook still exist, quietly, as tools underneath.</p>"),
+   ("FIG", GAL_TOOLS),
+   ("What does a session feel like?", "<p>Like a real shift. Every case follows the steps a junior doctor takes on the ward: history, examination, tests, treatment, discharge.</p><p>The ward pushes back, too. At night the nurse calls and you triage. A wrong call is flagged as an unsafe choice, with the reason why. The consultant asks follow-up questions, and you can only discharge once they clear it.</p><p>An AI mentor called Ananya walks you through each case, and small lessons sit inside the flow. At the lab, one quiet line reminds you that cultures go before the first dose of antibiotic.</p>"),
+   ("FIG", walk_block()),
+   ("Why does the patient come back?", "<p>That's the retention design. Each patient returns, better or worse depending on what you decided.</p><p>It gives you a reason to open the app tomorrow that isn't a streak or a push notification. It's someone you're responsible for.</p>" + RIYA),
+   ("PULL", "The reason to come back tomorrow isn't a streak. It's a patient."),
+   ("What else brings them back?", "<p>Small things that add up. Leaving in the middle of a case saves your place. Every patient you discharge stays in a file you can reopen. Points come only from real work on your ward, and a league shows where you stand.</p>"),
+   ("FIG", GAL_BACK),
+   ("How do new users start?", "<p>With a case, not a sign-up form. The first screen is a short micro-case, and it quietly works as a check for weak topics too.</p><p>Sign-up comes only after the debrief, framed as saving your ward. After that, the home screen shows one main thing to do, not a grid of every mode.</p>"),
+   ("How do you show a score without crushing people?", "<p>I designed the results screen around one rule: it should never make a student want to quit.</p><ul><li>Finishing a case always earns at least one star.</li><li>No ranking against other students.</li><li>Mistakes show up as amber quick fixes, never red.</li><li>Notes start with what you got right, then the one thing to fix. An unsafe choice is still called unsafe.</li><li>Low scorers are offered a retry for bonus points, not \"challenge a friend\".</li></ul>"),
+   ("And the AI parts?", "<p>In the AI viva you pick your examiner, right down to a strict one. It draws on textbooks and NMC guidelines.</p><p>But medical AI can be confidently wrong, so I test it hard. I stress-tested the AI on tough clinical topics and logged how it fails: invented citations, made-up mechanisms, steps in the wrong order. Content moves through draft, reviewed and published stages, and the MCQs are checked by 20 doctors.</p><p>Ananya, the tutor, is built to earn trust: it says what it's working on, names the textbook it follows, adds a safety note, and turns any answer into a short quiz.</p>"),
+   ("FIG", GAL_ASK),
+   ("What if there's no time for a full case?", "<p>Then there are quicker doors. A viva with an examiner you choose, games that take under a minute, and MCQs by subject.</p>"),
+   ("FIG", GAL_PRACTICE),
+   ("What's next?", "<p>Proving it works. Before looking at any data, I wrote down four checks: do students come back the next morning, do they finish their first case, are they still here at day 30, and will they pay.</p><p>The survey shaped that last check too. Nobody said no to paying for something that saves time, but most preferred a one-time payment and named a small monthly price. So I'm holding back the paywall until real usage says more than nine answers can.</p>"),
+  ]),
+ MITRA_CASE,
+ ILL_CASE,
+ dict(slug="homesense", q="How do you trust a sensor you can't see?",
+  dek="HomeSense, a camera-free smart home app for Deutsche Telekom",
+  meta="Deutsche Telekom, through F1 Design Agency. Led UX, 2024 to 2025.",
+  facts=[("Role", "Senior UI/UX designer, UX lead"), ("Client", "Deutsche Telekom"), ("Agency", "F1 Design Agency"), ("Year", "2024 to 2025")],
+  mock=MOCK_HOMESENSE, cap=REC,
+  short=["HomeSense notices movement at home using Wi-Fi signals, not cameras.",
+         "No video means nothing to look at, so trust has to come from clarity.",
+         "I led the UX: simple navigation, plain real-time alerts and a calm visual style."],
+  talk=[
+   ("What is HomeSense?", "<p>A smart home app for Deutsche Telekom that detects movement using the Wi-Fi signals already in your home. No cameras anywhere.</p>"),
+   ("Why is that a design problem?", "<p>With a camera, you can see what happened. Here there's nothing to look at. You get an alert about something invisible, inside your own home.</p><p>That can feel reassuring or deeply unsettling. The difference is mostly design.</p>"),
+   ("What did you go for?", "<p>Calm.</p><ul><li>Alerts say what happened, where and when, in plain words.</li><li>Navigation stays simple, so nobody hunts for settings while they're worried.</li><li>The visual style is quiet on purpose, so a real alert stands out when it matters.</li></ul><p>Privacy came first in every decision, because \"no cameras\" is the reason people would choose it.</p>"),
+   ("PULL", "When the technology is invisible, the interface is the product."),
+   ("What did you learn?", "<p>Every word in an alert does the job a video feed normally does. If the words are vague, people fill the gap with worry.</p>"),
+  ]),
+ ROSTER_CASE,
+ TRAVEL_CASE,
+ dict(slug="field-it", q="What does a site manager need in the first five seconds?",
+  dek="An IT operations portal for a UN agency's field offices",
+  meta="Advance Solutions, portal redesign. 2026.",
+  facts=[("Role", "Senior UX designer"), ("Company", "Advance Solutions"), ("Platform", "ServiceNow, web maps"), ("Year", "2026")],
+  mock=MOCK_FIELD, cap=REC,
+  short=["Site managers keep IT running in field offices around the world.",
+         "The portal now opens on a map and a queue of what needs action, not a wall of records.",
+         "I proposed a reading order for each site. A site manager confirmed it, and showed me what I'd missed."],
+  talk=[
+   ("Who uses this?", "<p>Site managers who look after IT in field offices across many countries: servers, network gear, satellite links, backup power and vendor contracts. When something breaks in a remote office, they find out first and fix it.</p>"),
+   ("What was wrong before?", "<p>Everything had the same weight. A healthy site and a site running on battery looked the same in a list. You had to dig to find the fire.</p>"),
+   ("So what opens first?", "<p>A world map. Every site is a marker. Healthy sites stay quiet and sites with problems get loud. Next to the map sits an action queue, sorted by what needs attention, not by when a ticket was created.</p>"),
+   ("And when you open one site?", "<p>This is where I spent the most time, on the order more than the look. I proposed alerts first, then device health, pending tasks, contacts, contracts, and configuration last. What you check daily goes at the top. What you set once goes at the bottom.</p>"),
+   ("Did real users agree?", "<p>Mostly, and the \"mostly\" was the useful part. A site manager agreed with the order, then explained how they actually think: in asset types. Servers. Network devices. Telecoms and satellites. UPS and power.</p><p>They also needed contract details and IT vendor addresses close at hand. My first version had neither, and that gap would have sent people back to spreadsheets.</p>"),
+   ("PULL", "Getting the order right did more than any amount of visual polish."),
+   ("What did it look like in the end?", "<p>Light and plain on purpose. ServiceNow-style forms so it felt like the platform people already use, clear alert banners, a small map on every site page, and links to nearby sites in the same region.</p>"),
+  ]),
+]
+
+ORDER = [c["slug"] for c in CASES]
+
+
+
+
+def ext_link(label, url, cls="view-project", note=""):
+    n = f'<span class="view-project__note">{note}</span>' if note else ""
+    return (f'<p class="{cls}-wrap"><a class="{cls}" href="{url}" target="_blank" rel="noopener noreferrer">{label}{EXT}'
+            f'<span class="sr"> (opens in a new tab)</span></a>{n}</p>')
+
+
+def learned_block(items):
+    if not items:
+        return ""
+    cells = "".join(f'<li><h3>{t}</h3><p>{d}</p></li>' for t, d in items)
+    return f'''<section class="learned" aria-labelledby="lr"><h2 id="lr">What I learned</h2><ul class="learned__grid">{cells}</ul></section>'''
+
+
+def case_page(c):
+    i = ORDER.index(c["slug"])
+    order = [x for x in STORY_ORDER]
+    k = order.index(c["slug"]) if c["slug"] in order else -1
+    nxt = next(x for x in CASES if x["slug"] == order[(k + 1) % len(order)])
+    facts = "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in c["facts"])
+    short = "".join(f"<li>{s}</li>" for s in c["short"])
+    talk = []
+    step = 0
+    qtag = "h3" if c.get("staged") else "h2"
+    for q, a in c["talk"]:
+        if q == "STAGE":
+            step += 1
+            talk.append(f'<div class="stage-head" id="step-{step}"><p class="stage-head__n">{c.get("stage_word", "Step")} {step}</p><h2>{a}</h2></div>')
+        elif q == "FIG":
+            talk.append(a)
+        elif q == "PULL":
+            talk.append(f'<blockquote class="pull"><p>{a}</p></blockquote>')
+        else:
+            talk.append(f'<div class="qa"><{qtag} class="q">{q}</{qtag}><div class="a">{a}</div></div>')
+    body = f"""
+<article><div class="wrap">
+ <div class="case-top">
+  <a class="back" href="{c.get('back', '/#work')}">All work</a>
+  <h1>{c['q']}</h1>
+  <p class="dek">{c['dek']}</p>
+  {ext_link(c.get("project_label", "View project"), c["project"], note=c.get("project_note", "")) if c.get("project") else ""}
+  <dl class="facts">{facts}</dl>
+ </div>
+ <figure class="case-fig">{c.get('hero', c['mock'])}{NDA.format(c['cap'])}</figure>
+ <section class="shortv" aria-labelledby="sv"><h2 id="sv">The short version</h2><ul>{short}</ul></section>
+ {c.get('after_short', '')}
+ <section class="talk" aria-label="The story">{''.join(talk)}</section>
+ {learned_block(c.get("learned"))}
+ <a class="next" href="/work/{nxt['slug']}"><small>Next story</small><span>{nxt['q']}</span></a>
+</div></article>
+"""
+    title = f"{c['q']} | Srikanth Gowda"
+    return head(title, c["dek"], map_js=(c["slug"] == "field-it")) + body + CONTACT
+
+
+# ---------------------------------------------------------------- home
+
+UN_CARDS = [
+ ("experts-roster", "UNICEF", "REACH, the Experts Roster", "Find a vetted expert with the right skills, languages and region, fast. Four home page directions, built as a working prototype.",
+  "/assets/roster/roster-home-v4.webp", "REACH home page: a bright UNICEF blue page with a sentence-style search for experts by field, language and location.", 1600, 1000),
+ ("travel", "UN agencies", "Travel and Expense portal", "Plan, approve, book and claim, rebuilt around the questions travelers actually ask: is it approved, and where is my money?",
+  "/assets/travel/te-hero.webp", "Travel request with suggested flights and a live trip summary showing costs and the budget available.", 2400, 1610),
+]
+
+
+def un_section():
+    cards = []
+    for slug, client, name, text, img, alt, w, h in UN_CARDS:
+        cards.append(f'''<a class="un__card un__card--{slug}" href="/work/{slug}">
+    <span class="un__img"><img src="{img}" alt="{alt}" width="{w}" height="{h}" loading="lazy" decoding="async"></span>
+    <span class="un__body"><span class="un__client">{client}</span><h3>{name}</h3><span class="un__text">{text}</span><span class="un__cta">Read the case study</span></span>
+   </a>''')
+    return f"""
+<section class="section un" id="unicef" aria-labelledby="un-h"><div class="wrap">
+  <div class="un__head">
+   <h2 class="section-title" id="un-h">UNICEF and UN work</h2>
+   <p class="un__lead">Tools for the people who keep UN programmes moving.</p>
+   <p class="un__intro">Built at Advance Solutions on ServiceNow, where policy, budgets and approvals shape every screen. Each one starts with how the work really happens, not with the org chart.</p>
+  </div>
+  <div class="un__grid">{''.join(cards)}</div>
+  <div class="un__soon">
+   <div><span class="un__client">UN and nonprofit teams</span><h3>Volunteer Pro</h3><p>Volunteering on ServiceNow: find an opportunity, sign up, log the hours, report the impact.</p></div>
+   <span class="un__tag">Case study coming soon</span>
+  </div>
+</div></section>"""
+
+
+FEATURED = ["wardio", "mitra", "illuminaite", "homesense"]
+SOON = {"homesense"}  # shown on the home page, but the full story is not out yet
+UN_WORK = ["experts-roster", "travel"]  # the standalone UNICEF and UN section
+STORY_ORDER = [x for x in FEATURED if x not in SOON] + UN_WORK
+
+
+def home():
+    by = {c["slug"]: c for c in CASES}
+    work = []
+    proof = f"""
+  <div class="proof2" aria-label="Google Play reviews of Wardio">
+   <div class="proof2__head">
+    <a class="rating rating--play" href="{PLAY}" target="_blank" rel="noopener" aria-label="Wardio, rated 4.9 out of 5 on Google Play (opens in a new tab)"><span class="rating__num">4.9</span>{STARS5}<img class="rating__badge" src="{BADGE}" alt="" width="646" height="250" decoding="async"></a>
+   </div>
+   {rvm_html()}
+  </div>"""
+    for s in FEATURED:
+        c = by[s]
+        if s in SOON:
+            work.append(f"""
+  <div class="work-item"><div class="work work--soon">
+   <h3 class="work__q">{c['q']}</h3>
+   <p class="work__meta"><b>{c['dek']}.</b> {c['meta']}</p>
+   <p class="work__tag">Project details coming soon</p>
+   {c['mock']}
+  </div></div>""")
+            continue
+        if c.get("live"):
+            work.append(f"""
+  <div class="work-item"><a class="work" href="/work/{s}">
+   <h3 class="work__q">{c['q']}</h3>
+   <p class="work__meta"><b>{c['dek']}.</b> {c['meta']}</p>
+  </a>
+  {c['hero']}
+  <div class="work__links"><a class="work__more" href="/work/{s}">Read how Mitra was designed</a>{ext_link("View project", c["project"]) if c.get("project") else ""}</div></div>""")
+            continue
+        work.append(f"""
+  <div class="work-item"><a class="work" href="/work/{s}">
+   <h3 class="work__q">{c['q']}</h3>
+   <p class="work__meta"><b>{c['dek']}.</b> {c['meta']}</p>
+   {c['mock']}
+  </a>{proof if s == 'wardio' else ''}{'<div class="work__links">' + ext_link(c.get("project_label", "View project"), c["project"]) + '</div>' if c.get("project") else ''}</div>""")
+    small = [
+        (by["travel"]["q"], "Travel requests for UN agencies on ServiceNow. The form was asking the wrong person first.", "/work/travel", "Read the story"),
+        (by["field-it"]["q"], "An IT operations portal for field offices. A map, an action queue, and the right reading order.", "/work/field-it", "Read the story"),
+    ]
+    cards = []
+    for t, d, href, cta in small:
+        link = f'<a class="mini__link" href="{href}">{cta}<span class="sr"> about {t}</span></a>' if href else '<span class="mini__soon">Case study on request</span>'
+        cards.append(f'<div class="mini"><h3>{t}</h3><p>{d}</p>{link}</div>')
+
+    exp = [
+        ("Advance Solutions", "Senior UI/UX designer", "ServiceNow products for UN agencies and nonprofits, including Volunteer Pro, Travel and Expenses, and Mitra. Accessibility compliance is part of the day job.", "2025 to now"),
+        ("Wardio", "Founder and designer", "My own medical learning app, live on Google Play.", "Now"),
+        ("F1 Design Agency", "Senior UI/UX designer", "Led UX for HomeSense, a camera-free smart home app for Deutsche Telekom.", "2024 to 2025"),
+        ("ISEYON Analytics", "Lead UI/UX designer", "Dashboards and prototypes that made data science readable. Mentored junior designers.", "2022 to 2023"),
+        ("Kindred Group", "UI designer", "Redesigned a complex payment page: <em>15% fewer drop-offs</em> and <em>25% more successful payments</em>. Helped build a design system used by several teams.", "2019 to 2021"),
+        ("Numerify, now Digital.ai", "Senior UI/UX designer", "Analytics dashboards on MicroStrategy, and layout guidance for developers.", "2014 to 2019"),
+    ]
+    rows = "".join(f'<div class="earlier__row"><div class="earlier__co">{a}<span>{b}</span></div><p class="earlier__what">{c}</p><div class="earlier__yr">{d}</div></div>' for a, b, c, d in exp)
+
+
+    body = f"""
+<section class="hero"><canvas class="hero__bg" aria-hidden="true"></canvas><script src="/assets/herobg.js" defer></script><div class="wrap">
+  <h1 aria-label="I make complicated work feel calm, simple, clear, fast and human."><span aria-hidden="true">I make complicated work feel <span class="swap"><span class="swap__w is-on">calm.</span><span class="swap__w">simple.</span><span class="swap__w">clear.</span><span class="swap__w">fast.</span><span class="swap__w">human.</span></span></span></h1>
+  <script src="/assets/hero.js" defer></script>
+  <p class="hero__intro">Senior product designer, <strong>13 years</strong>. I build design systems, in Figma or straight in code, and use AI to turn them into working products fast.</p>
+  <p class="hero__status">Open to senior product design roles</p>
+</div></section>
+
+<section class="section" id="work" aria-labelledby="wk"><div class="wrap">
+  <h2 class="section-title" id="wk">Selected work</h2>
+  <div class="work-list">{''.join(work)}</div>
+  <p class="figcap figcap--list">HomeSense screens are recreated for this site, as the real ones are under NDA. All other screens are real.</p>
+</div></section>
+{un_section()}
+
+<section class="section how" aria-labelledby="hw"><div class="wrap">
+  <h2 class="section-title" id="hw">How I work</h2>
+  <div class="how2">
+    <div class="how2__side">
+      <p class="how__lead">Research, define, design, test, ship.</p>
+      <p class="how__intro">The same five steps on every project, from a UN portal to my own app. AI helps inside each step, so I reach people and decisions sooner. It never replaces a step.</p>
+      <p class="how__tools">Figma for design and prototypes. Claude, Claude Code and Cursor for speed.</p>
+    </div>
+    <ol class="how2__list">
+      <li class="how2__row">
+        <span class="how2__n">1</span>
+        <h3>Understand the people</h3>
+        <p>I start with the people who'll use it: talking to them, watching how the work really happens, and reading the data. On Wardio, a survey of MBBS students turned a study planner into a virtual hospital ward.</p>
+        <p class="how2__ai"><b>With AI</b> I summarise interviews, policies and long rulebooks quickly, so more of my time goes to people.</p>
+        <a href="/work/wardio">See the Wardio survey</a>
+      </li>
+      <li class="how2__row">
+        <span class="how2__n">2</span>
+        <h3>Define the problem</h3>
+        <p>I turn what I learn into one clear problem, the journeys that matter, and how we'll know it worked. On Mitra, laying the product over a real ServiceNow project showed the missing step: stakeholder review.</p>
+        <p class="how2__ai"><b>With AI</b> I get first drafts of journey maps and requirements, then I correct them.</p>
+        <a href="/work/mitra">See Mitra</a>
+      </li>
+      <li class="how2__row">
+        <span class="how2__n">3</span>
+        <h3>Design and prototype</h3>
+        <p>Flows before screens, and screens built on a design system. I prototype so people react to something they can click. For UNICEF's Experts Roster, the team clicked through four home page directions before we chose one.</p>
+        <p class="how2__ai"><b>With AI</b> Claude Code and Cursor turn approved designs into working prototypes with real data, in hours instead of weeks.</p>
+      </li>
+      <li class="how2__row">
+        <span class="how2__n">4</span>
+        <h3>Test and improve</h3>
+        <p>Usability sessions, accessibility checks and real use. When people struggle, the design changes. On Wardio, students kept coming back for the patients, not the planner, so the patients moved to the front.</p>
+        <p class="how2__ai"><b>With AI</b> I test AI features the way a user would, with tough cases, and log exactly how they fail.</p>
+        <a href="/work/wardio">See Wardio</a>
+      </li>
+      <li class="how2__row">
+        <span class="how2__n">5</span>
+        <h3>Ship it, and keep it consistent</h3>
+        <p>Clear specs, design review of what gets built, and a design system developers can trust. Mitra's lives in code: tokens, examples and references for 120+ components.</p>
+        <p class="how2__ai"><b>With AI</b> coding agents read my design system rules before they write a line, so what they build stays on brand.</p>
+        <figure class="codecard">
+          <figcaption>AGENTS.md, from Mitra</figcaption>
+<pre><code>Only use these Tailwind classes for colors.
+NEVER use hardcoded hex values, slate-*, zinc-*,
+emerald-*, or any other raw color classes.
+
+<span class="tk">bg-background</span>    Page/viewport background
+<span class="tk">bg-card</span>          Card, panel, modal background
+<span class="tk">bg-brand-green</span>   Primary action button fill
+<span class="tk">text-foreground</span>  Primary text (headings, body, labels)</code></pre>
+        </figure>
+        <a href="/work/mitra">See Mitra</a>
+      </li>
+    </ol>
+  </div>
+</div></section>
+
+
+
+<section class="section" id="about" aria-labelledby="ab"><div class="wrap">
+  <h2 class="section-title" id="ab">About</h2>
+  <div class="about">
+    <p class="about__lead">I'm Srikanth. I've spent 13 years turning heavy, rule-filled products into screens people can actually finish.</p>
+    <div class="about__body">
+      <p>I've designed analytics dashboards, payment flows, a smart home app, enterprise portals for UN agencies, and AI tools. I also build. Wardio is my own app, and I lead both its design and its build in Flutter.</p>
+      <p><strong>Tools:</strong> Figma (component libraries, tokens, variables, auto layout), Claude Code and Cursor for building, React and Flutter.</p><p>I live in Bangalore and have also worked in Sweden. I studied at Jain University and hold a certification from HFI.</p>
+    </div>
+  </div>
+  <div class="earlier" style="margin-top:clamp(48px,7vw,80px)">{rows}</div>
+</div></section>
+"""
+    return head("Srikanth Gowda, product designer",
+                "Senior product designer with 13 years across consumer apps, AI products and enterprise software.") + body + CONTACT
+
+
+def main():
+    import re
+
+    def typo(h):
+        # Curly quotes and apostrophes in visible text only; attributes untouched.
+        parts = re.split(r'(<[^>]+>)', h)
+        for i, s in enumerate(parts):
+            if s and not s.startswith('<'):
+                s = re.sub(r'"([^"]*)"', '“\\1”', s)
+                parts[i] = s.replace("'", '’')
+        return ''.join(parts)
+
+    def ext_tabs(h):
+        # Every link that leaves the site opens in a new tab, safely.
+        def fix(m):
+            tag = m.group(0)
+            if 'target=' not in tag:
+                tag = tag[:-1] + ' target="_blank">'
+            if 'rel=' not in tag:
+                tag = tag[:-1] + ' rel="noopener noreferrer">'
+            else:
+                tag = re.sub(r'rel="([^"]*)"', lambda r: 'rel="' + ' '.join(dict.fromkeys(r.group(1).split() + ['noopener', 'noreferrer'])) + '"', tag)
+            return tag
+        return re.sub(r'<a\b[^>]*href="https?://[^"]*"[^>]*>', fix, h)
+
+    (OUT / "work").mkdir(parents=True, exist_ok=True)
+    (OUT / "index.html").write_text(ext_tabs(typo(home())))
+    for c in CASES:
+        (OUT / "work" / f"{c['slug']}.html").write_text(ext_tabs(typo(case_page(c))))
+    (OUT / "vercel.json").write_text('{\n  "cleanUrls": true,\n  "trailingSlash": false\n}\n')
+    print("built", [p.name for p in OUT.rglob("*.html")])
+
+
+main()
