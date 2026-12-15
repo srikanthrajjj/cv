@@ -135,15 +135,6 @@
     setInterval(tick, 1000);
   }
 
-  // Soft blue glow follows the pointer across the dark footer.
-  if (!still) {
-    foot.addEventListener('pointermove', function (e) {
-      var r = foot.getBoundingClientRect();
-      foot.style.setProperty('--mx', (e.clientX - r.left).toFixed(0) + 'px');
-      foot.style.setProperty('--my', (e.clientY - r.top).toFixed(0) + 'px');
-    }, { passive: true });
-  }
-
   // Content rises in when the footer enters the viewport. No JS means no hiding.
   if (!still && 'IntersectionObserver' in window) {
     foot.classList.add('is-armed');
@@ -153,6 +144,8 @@
       });
     }, { threshold: 0.1 });
     io.observe(foot);
+    // Safety net: never leave the footer hidden if the observer does not fire.
+    setTimeout(function () { foot.classList.add('is-in'); io.disconnect(); }, 4000);
   }
 
   // Hide the floating ring while the footer is on screen; the footer has its own button.

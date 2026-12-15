@@ -29,7 +29,7 @@ def head(title, desc, map_js=False):
 <link rel="icon" href="{FAVICON}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css">
 <script src="/assets/lightbox.js" defer></script>
 <script src="/assets/peek.js" defer></script>
@@ -50,10 +50,6 @@ def head(title, desc, map_js=False):
 """
 
 
-FSTAR = ('<svg class="foot__star" viewBox="0 0 24 24" aria-hidden="true">'
-         '<path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>')
-FMARQ = ("<span>Say hello</span>" + FSTAR) * 4
-
 CONTACT = f"""
 <section class="contact" id="contact"><div class="wrap">
   <h2>Let's talk about your hard problem.</h2>
@@ -64,41 +60,28 @@ CONTACT = f"""
   </div>
 </div></section>
 <footer class="foot" aria-label="Site footer">
-  <div class="foot__glow" aria-hidden="true"></div>
-  <div class="foot__marquee" aria-hidden="true">
-    <div class="foot__marquee-track">
-      <div class="foot__group">{FMARQ}</div>
-      <div class="foot__group">{FMARQ}</div>
-    </div>
-  </div>
   <div class="wrap foot__inner">
-    <p class="foot__kick foot__reveal"><span class="foot__pulse" aria-hidden="true"></span><span>Open to senior product design roles</span><span class="foot__loc">Bangalore, India</span><span class="foot__time"><time class="foot__clock" data-foot-clock>--:--:--</time> IST</span></p>
-    <a class="foot__mail foot__reveal" href="mailto:{EMAIL}">
-      <span class="foot__mail-text">
-        <span class="foot__mail-k">Say hello at</span>
-        <span class="foot__mail-addr">{EMAIL}</span>
-      </span>
-      <span class="foot__mail-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
-    </a>
-    <div class="foot__cols foot__reveal">
-      <nav class="foot__col" aria-label="Footer">
-        <p class="foot__k">Menu</p>
-        <ul>
-          <li><a href="/#work">Work</a></li>
-          <li><a href="/#about">About</a></li>
-          <li><a href="/#contact">Contact</a></li>
-        </ul>
-      </nav>
-      <div class="foot__col">
-        <p class="foot__k">Elsewhere</p>
-        <ul>
-          <li><a href="{DRIBBBLE}" rel="noopener">Dribbble</a></li>
-          <li><a href="mailto:{EMAIL}">Email</a></li>
-        </ul>
-      </div>
+    <div class="foot__meta foot__reveal">
+      <p><b>Srikanth Gowda</b>Product designer, Bangalore</p>
+      <p class="foot__status"><span class="foot__dot" aria-hidden="true"></span>Open to senior roles</p>
+      <p class="foot__time"><time class="foot__clock" data-foot-clock>--:--:--</time><span>IST</span></p>
     </div>
+    <div class="foot__lead foot__reveal">
+      <p class="foot__say">Good work starts with a conversation.</p>
+      <a class="foot__mail" href="mailto:{EMAIL}">
+        <span class="foot__mail-addr">{EMAIL}</span>
+        <span class="foot__mail-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
+      </a>
+    </div>
+    <nav class="foot__nav foot__reveal" aria-label="Footer">
+      <a class="foot__row" href="/#work"><span class="foot__row-num">01</span><span class="foot__row-lbl">Work</span><svg class="foot__row-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+      <a class="foot__row" href="/#about"><span class="foot__row-num">02</span><span class="foot__row-lbl">About</span><svg class="foot__row-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+      <a class="foot__row" href="/#contact"><span class="foot__row-num">03</span><span class="foot__row-lbl">Contact</span><svg class="foot__row-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+      <a class="foot__row" href="{DRIBBBLE}" rel="noopener"><span class="foot__row-num">04</span><span class="foot__row-lbl">Dribbble</span><svg class="foot__row-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+      <a class="foot__row" href="mailto:{EMAIL}"><span class="foot__row-num">05</span><span class="foot__row-lbl">Email</span><svg class="foot__row-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+    </nav>
     <div class="foot__base foot__reveal">
-      <span>&copy; 2026 Srikanth Gowda, product designer in Bangalore</span>
+      <span>&copy; 2026 Srikanth Gowda. All rights reserved.</span>
       <span class="foot__right">
         <span class="visits" hidden></span>
         <button type="button" class="foot__top" data-foot-top>Back to top <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
@@ -1635,10 +1618,10 @@ def main():
         return re.sub(r'<a\b[^>]*href="https?://[^"]*"[^>]*>', fix, h)
 
     (OUT / "work").mkdir(parents=True, exist_ok=True)
-    (OUT / "index.html").write_text(ext_tabs(typo(home())))
+    (OUT / "index.html").write_text(ext_tabs(typo(home())), encoding="utf-8")
     for c in CASES:
-        (OUT / "work" / f"{c['slug']}.html").write_text(ext_tabs(typo(case_page(c))))
-    (OUT / "vercel.json").write_text('{\n  "cleanUrls": true,\n  "trailingSlash": false\n}\n')
+        (OUT / "work" / f"{c['slug']}.html").write_text(ext_tabs(typo(case_page(c))), encoding="utf-8")
+    (OUT / "vercel.json").write_text('{\n  "cleanUrls": true,\n  "trailingSlash": false\n}\n', encoding="utf-8")
     print("built", [p.name for p in OUT.rglob("*.html")])
 
 
