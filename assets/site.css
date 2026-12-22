@@ -7122,7 +7122,7 @@ article .feat__img img {
 }
 
 /* ---------- Every page is the same room ----------
-   A warm plaster wall and a light cord, with a Bangalore bungalow window on the home page.
+   A warm plaster wall and a light cord, with a carved teak window on the home page.
    Pulling the cord sets .is-night on <html> (room.js). Every page has <body class="room">. */
 html {
   scroll-padding: 40px 0 84px;
@@ -7149,6 +7149,28 @@ html {
   --signal: #f5edde;
   --signal-soft: #4a4139;
   --wall: #25201c;
+}
+/* Multiplied into a colour this dark, the plaster would vanish. Burning keeps its grain, and the colour starts a little lighter to end up the same. */
+.is-night :is(.room, .blr-sheet) {
+  background-color: #2b2623;
+  background-blend-mode: color-burn;
+}
+.is-night .room .walk h3::before {
+  color: #1b1815;
+}
+/* The large panels in the case studies are plaster too, day and night. */
+.room :is(.shortv, .walk-fig, .gal, .mm, .mm__rows, .jr__in, .ps__p) {
+  background-image: url(/assets/window/plaster.webp);
+  background-size: 512px;
+  background-blend-mode: multiply;
+}
+.is-night .room :is(.walk-fig, .gal, .mm) {
+  background-color: #38312c;
+  background-blend-mode: color-burn;
+}
+.is-night .room :is(.shortv, .mm__rows, .jr__in, .ps__p) {
+  background-color: #36302b;
+  background-blend-mode: color-burn;
 }
 .is-night .room :is(.site-head, #main) {
   --ink: #f5edde;
@@ -8438,12 +8460,12 @@ html:not(.blr-intro) .blr__win.is-idle.is-near :is(.blr__sash--low, .blr__shade 
   }
 }
 
-/* At night the lamp is behind you, so the wood dims and the city glows. */
+/* At night the lamp is behind you, so the wood dims a little and the city glows. */
 .blr :is(.blr__frame, .blr__sash--top, .blr__sash--low img, .blr__sill) {
   transition: filter 0.35s ease;
 }
 .is-night .blr :is(.blr__frame, .blr__sash--top, .blr__sash--low img) {
-  filter: brightness(0.62) sepia(0.28);
+  filter: brightness(0.95) saturate(0.88);
 }
 .is-night .blr__sill {
   filter: brightness(0.8);

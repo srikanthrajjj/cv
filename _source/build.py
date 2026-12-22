@@ -32,7 +32,7 @@ def head(title, desc, script="", home=False, path="/", listed=True):
 <meta property="og:image" content="{SITE}/assets/share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="A white window on a warm wall, looking out over Bangalore. Srikanth Gowda, senior product designer.">
+<meta property="og:image:alt" content="A carved teak window with a clay tiled roof, looking out over Bangalore. Srikanth Gowda, senior product designer.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#EADFC9">
 <link rel="icon" href="{FAVICON}">
