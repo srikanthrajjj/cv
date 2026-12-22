@@ -8106,8 +8106,10 @@ html {
 html:not(.blr-intro) .blr__win.is-idle.is-near :is(.blr__sash--low, .blr__shade i, .blr__lift) {
   animation: none;
 }
-/* Under the sill. Mute is only there while the window is open, and hangs off the side so nothing moves when it appears. */
+/* Under the sill. Mute takes the place of the words on the left while the window is open, so nothing moves. */
 .blr__acts {
+  display: grid;
+  grid-template-columns: auto auto;
   position: absolute;
   z-index: 1;
   top: calc(100% - 5.2%);
@@ -8143,11 +8145,24 @@ html:not(.blr-intro) .blr__win.is-idle.is-near :is(.blr__sash--low, .blr__shade 
   display: none;
 }
 .blr__acts .blr__sound {
-  position: absolute;
-  left: 100%;
-  top: 0;
+  grid-area: 1 / 1;
+  justify-self: end;
 }
-.blr__enter svg {
+.blr__hear {
+  grid-area: 1 / 1;
+}
+.blr__hear.is-off {
+  opacity: 0;
+  visibility: hidden;
+}
+@media (max-width: 400px) {
+  .blr__acts button {
+    gap: 6px;
+    padding: 0 8px;
+    font-size: 14px;
+  }
+}
+:is(.blr__enter, .blr__hear) svg {
   width: 14px;
   height: 14px;
   fill: none;
@@ -8157,6 +8172,9 @@ html:not(.blr-intro) .blr__win.is-idle.is-near :is(.blr__sash--low, .blr__shade 
 }
 .blr__enter:hover svg {
   transform: scale(1.22);
+}
+.blr__hear:hover svg {
+  transform: translateY(-3px);
 }
 
 /* The full city. .blr-zoom is on <html> from the click until you are back, .blr-there while the city fills the screen. */

@@ -9,7 +9,7 @@
   if (!root || !room) return;
   function el(name) { return document.querySelector('.blr' + name); }
   var page = document.documentElement, win = el('__win'), scene = el('__scene'), hit = el('__hit'), lift = el('__lift');
-  var soundBtn = el('__sound'), cover = el('-cover');
+  var soundBtn = el('__sound'), hear = el('__hear'), cover = el('-cover');
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var PATH = '/assets/window/';
 
@@ -301,6 +301,7 @@
     win.style.removeProperty('--open');
     win.classList.toggle('is-open', open);
     soundBtn.hidden = !open;
+    hear.classList.toggle('is-off', open);
     volume(open ? 1 : 0, open ? 2.2 : 0.9);
   }
   function shut() { slide(false); }
@@ -319,6 +320,8 @@
     if (reduce) still();
   }
   hit.addEventListener('click', function () { set(!isOpen); });
+  // The words under the window do the same. They go once it's open, so the window itself gets the focus.
+  hear.addEventListener('click', function () { hit.focus({ preventScroll: true }); set(true); });
 
   function pose() {
     var at = Math.max(drag.at, floor);

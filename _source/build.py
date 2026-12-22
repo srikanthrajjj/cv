@@ -1621,7 +1621,7 @@ def hero_window():
       <button class="blr__hit" type="button" aria-label="Open the window and hear Bangalore"></button><div class="blr__lift" aria-hidden="true"></div>
       <canvas class="blr__sill" aria-hidden="true"></canvas>
     </div>
-    <div class="blr__acts"><button class="blr__enter" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2H2v4M10 2h4v4M6 14H2v-4M10 14h4v-4"/></svg>See the full city</button><button class="blr__sound" type="button" hidden>Mute</button></div>
+    <div class="blr__acts"><button class="blr__hear" type="button" tabindex="-1"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 9L8 4.5 12.5 9M3.5 13h9"/></svg>Lift to hear Bangalore</button><button class="blr__enter" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2H2v4M10 2h4v4M6 14H2v-4M10 14h4v-4"/></svg>See the full city</button><button class="blr__sound" type="button" hidden>Mute</button></div>
     <div class="blr-city" role="dialog" aria-modal="true" aria-label="Bangalore, the full view" hidden>
       <p class="blr-city__now"><b>Bangalore right now</b><span></span></p>
       {"".join(f'<button class="blr-city__spot" type="button" data-x="{x}" data-y="{y}"><i></i><span><b>{n}</b>{t}</span></button>' for n, t, x, y in CITY_SPOTS)}
