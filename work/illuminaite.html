@@ -8,30 +8,38 @@
 <meta name="robots" content="noindex">
 <meta property="og:title" content="What if you could just ask, and IT got it done? | Srikanth Gowda">
 <meta property="og:description" content="Illuminaite, an AI-first service management concept, from idea to production-ready components in under a week">
-<meta name="theme-color" content="#FBFBFA">
+<meta name="theme-color" content="#EADFC9">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2316181D'/%3E%3Ccircle cx='22' cy='10' r='4' fill='%232F48F5'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/pages.js" data-until="#story"></script>
 <script src="/assets/lightbox.js" defer></script>
 <script src="/assets/peek.js" defer></script>
+<script src="/assets/cv.js" defer></script>
 <script src="/assets/site.js" defer></script>
-
+<script src="/assets/window-sound.js" defer></script>
+<script src="/assets/room.js" defer></script>
+<script src="/assets/letter.js" defer></script>
+<script>{const p=document.documentElement,t=new Intl.DateTimeFormat(`en-GB`,{timeZone:`Asia/Kolkata`,hour:`2-digit`,minute:`2-digit`,hourCycle:`h23`}).format(new Date());let cord;try{cord=sessionStorage.getItem(`blr-night`)}catch(e){}if(cord?cord===`1`:t<`06:30`||t>=`18:30`)p.classList.add(`is-night`);}</script>
 </head>
-<body>
+<body class="room">
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-head"><div class="wrap">
-  <a class="brand" href="/">Srikanth Gowda</a>
+  <div class="place"><a class="brand" href="/">Srikanth Gowda</a><p>Bangalore, India</p><p class="place__time"></p><p class="place__sky"></p></div>
   <nav class="nav" aria-label="Main">
     <a class="nav__work" href="/#work">Work</a>
-    <a class="nav__hide" href="/#about">About</a>
     <a class="nav__contact" href="/#contact">Contact</a>
+    <a class="nav__cv" href="/assets/cv/Srikanth_Resume.pdf" download="Srikanth_Resume.pdf" aria-label="Download my CV">CV</a>
   </nav>
-</div></header>
+</div><div class="cv-spot cv-spot--head"><a class="cv" href="/assets/cv/Srikanth_Resume.pdf" download="Srikanth_Resume.pdf">
+    <span class="cv__sheet"><img src="/assets/cv/page.webp" alt="" width="330" height="467" decoding="async"></span>
+    <span class="cv__pocket"><b class="cv__name">Download my CV</b><small>PDF, 2 pages</small></span>
+   </a><span class="cv__said sr" role="status"></span></div></header>
 <main id="main">
 
-<article><div class="wrap">
+<article class="case"><button class="cord" type="button"><svg class="cord__rope" width="4" height="4" aria-hidden="true"><path/><path/></svg><img class="cord__bob" src="/assets/window/cord.webp" alt="" width="270" height="444"><span class="cord__hint">Pull for night</span></button><div class="wrap">
  <div class="case-top">
   <a class="back" href="/#work">All work</a>
   <h1>What if you could just ask, and IT got it done?</h1>
@@ -43,7 +51,7 @@
  <div class="ill-pair__back"><img class="wshot" src="/assets/illuminaite/il-dark.webp" alt="Ravi's Service Operations home in dark mode, built from the same theme tokens." width="1600" height="1000" decoding="async"></div>
  <div class="ill-pair__front"><img class="wshot" src="/assets/illuminaite/il-ops-home.webp" alt="Ravi's Service Operations home: one ask bar, a What's important feed with a major incident, SLA breaches, SLA risk, unassigned items and items waiting on him, counts for the day, and the open queue." width="1600" height="1000" decoding="async"></div>
 </div></div><figcaption class="figcap">Real screens from the working prototype. People, requests and systems are sample data.</figcaption></figure>
- <section class="shortv" aria-labelledby="sv"><h2 id="sv">The short version</h2><ul><li>Our VP asked a big question: what would an AI-first alternative to ServiceNow look like? One that works like Otto, ServiceNow’s new AI agent, where you say what you need and the work gets done.</li><li>In under a week I shaped the concept, built the design system in code, and shipped a working prototype for four roles. Ravi, who runs service operations and the admin side, is the main persona. Rahul, Daniel and Aisha are the secondary roles.</li><li>The VP liked it. The components live in Storybook, tested for accessibility, and are ready to go to production.</li></ul></section>
+ <section class="shortv" id="story" aria-labelledby="sv"><h2 id="sv">The short version</h2><ul><li>Our VP asked a big question: what would an AI-first alternative to ServiceNow look like? One that works like Otto, ServiceNow’s new AI agent, where you say what you need and the work gets done.</li><li>In under a week I shaped the concept, built the design system in code, and shipped a working prototype for four roles. Ravi, who runs service operations and the admin side, is the main persona. Rahul, Daniel and Aisha are the secondary roles.</li><li>The VP liked it. The components live in Storybook, tested for accessibility, and are ready to go to production.</li></ul></section>
  <nav class="process" aria-labelledby="pr"><h2 class="process__title" id="pr">How the week went</h2><ol><li><a href="#step-1"><b>Foundations</b><span>Tokens, theme, Storybook and AI components</span></a></li><li><a href="#step-2"><b>The main persona</b><span>Ravi: home, AI agents, flows and the 3D map</span></a></li><li><a href="#step-3"><b>The other roles</b><span>Aisha asks, Rahul fixes, Daniel sets the rules</span></a></li><li><a href="#step-4"><b>Review</b><span>Four roles, one set of components</span></a></li></ol></nav>
  <section class="talk" aria-label="The story"><div class="stage-head" id="step-1"><p class="stage-head__n">Day 1</p><h2>Foundations</h2></div><div class="qa"><h3 class="q">What was the brief?</h3><div class="a"><p>Short and open. Our VP wanted to see what an AI-first service desk could look like, one that could stand next to ServiceNow.</p><p>The reference was Otto, ServiceNow’s new AI agent. Instead of hunting through menus and forms, you tell it what you need, and it routes the work and gets it done. I had one week to make the idea real enough to judge.</p></div></div><div class="qa"><h3 class="q">Why start with a design system?</h3><div class="a"><p>Because an idea that lives in slides dies in slides. I skipped Figma and built the system in code from the first day, so every screen would be real and every part reusable.</p><ul><li><strong>Design tokens in three layers:</strong> raw values, then meaning, then components. Every colour, radius, motion and layer comes from tokens, so light and dark come from the same components.</li><li><strong>One theme:</strong> neutral surfaces with a bright green for what is live, actionable or AI. Light and dark use the same parts, so the current look runs through the whole product.</li><li><strong>Accessible components</strong> in the <strong>@illuminaite/widgets</strong> package, plus AI parts: a prompt box, streaming answers, a thinking indicator that says what it’s doing, plans and approvals.</li></ul></div></div><div class="qa"><h3 class="q">How does Storybook speed the work up?</h3><div class="a"><p>Every component is built once and shared across all four role views. Each component has one Storybook page with the same parts in the same order: docs, a live playground, variants, edge cases and dark mode.</p><p>So a state is tested once and works everywhere. A designer or developer changes any prop in the Controls panel without touching code, and an automated accessibility check runs on every story. The pages for all four roles are in Storybook too, built from those same parts. Every branch publishes its own Storybook link, so reviews happen on real components, not screenshots.</p></div></div><figure class="afig">
  <div class="afig__img"><img class="wshot" src="/assets/illuminaite/il-sb.webp" alt="Storybook open on the Data grid component: a sidebar of foundations, components, patterns and pages, a live preview of the component, and a Controls panel with its props." width="1600" height="1000" loading="lazy" decoding="async"><div class="afig__dots" aria-hidden="true"><span class="afig__dot" data-n="1" style="left:9.0%;top:80.3%">1</span><span class="afig__dot" data-n="2" style="left:60.0%;top:14.0%">2</span><span class="afig__dot" data-n="3" style="left:21.3%;top:72.1%">3</span><span class="afig__dot" data-n="4" style="left:46.6%;top:72.1%">4</span></div></div>
@@ -78,47 +86,60 @@
  <script src="/assets/feat.js" defer></script>
 </figure><div class="stage-head" id="step-4"><p class="stage-head__n">Day 4</p><h2>Review</h2></div><div class="qa"><h3 class="q">How did it land?</h3><div class="a"><p>The VP liked it. The prototype runs as a live demo, with four roles to view and a screen for each part of the work. Ravi, the main persona, has the deepest set: his operations home, AI agents and guardrails, the flow designer and the 3D service map.</p><p>The components sit in Storybook, tested and documented, ready to go to production. Under a week, from a question to something real enough to decide on.</p></div></div></section>
  
- <a class="next" href="/work/experts-roster"><small>Next story</small><span>Who’s the right expert for this job?</span></a>
+ <a class="next" href="/work/homesense"><small>Next story</small><span>How do you trust a sensor you can’t see?</span></a>
 </div></article>
 
-<section class="contact" id="contact"><div class="wrap">
+<section class="contact post" id="contact"><div class="wrap">
   <h2>Let’s talk about your hard problem.</h2>
-  <p>I’m open to senior product design roles. The quickest way to reach me is email.</p>
-  <div class="cta-row">
-    <a class="btn" href="mailto:srirajjjj@gmail.com">Email me</a>
-    <a class="btn btn--ghost" href="https://dribbble.com/srikanthraj" rel="noopener noreferrer" target="_blank">See my Dribbble</a>
+  <p class="post__lede">I’m open to senior product design roles. The quickest way to reach me is email.</p>
+  <div class="post__stage">
+    <form class="post__letter" action="mailto:srikanthrajj@gmail.com" method="get">
+      <input type="hidden" name="subject" value="A letter from your website">
+      <div class="post__sheet">
+        <label class="post__dear" for="letter">Dear Srikanth,</label>
+        <textarea class="post__text" id="letter" name="body" maxlength="1200" placeholder="What are you working on?"></textarea>
+        <div class="post__ends">
+          <div class="post__starts" role="group" aria-label="Start the letter for me">
+            <button type="button" data-start="We're hiring a senior product designer, and I'd like to talk to you about the role.">A role</button>
+            <button type="button" data-start="I have a project that needs a designer. The hard part is ">A project</button>
+            <button type="button" data-start="I was looking through your work and wanted to say hello.">Just hello</button>
+          </div>
+          <button class="btn post__send">Post it</button>
+        </div>
+      </div>
+    </form>
+    <div class="post__sent" hidden>
+      <svg class="post__mark" viewBox="0 0 230 130" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="65" cy="65" r="60"/><circle cx="65" cy="65" r="40" stroke-width="1.6"/>
+        <path d="M130 34q12-9 24 0t24 0 24 0 24 0M133 50q12-9 24 0t24 0 24 0 21 0M134 66q12-9 24 0t24 0 24 0 20 0M133 82q12-9 24 0t24 0 24 0 21 0M130 98q12-9 24 0t24 0 24 0 24 0"/></g>
+        <path id="mark-arc" d="M18.5 65a46.5 46.5 0 0 1 93 0" fill="none"/><path id="mark-arc-2" d="M10.5 65a54.5 54.5 0 0 0 109 0" fill="none"/>
+        <g fill="currentColor" text-anchor="middle"><text class="post__mark-ring"><textPath href="#mark-arc" startOffset="50%">BANGALORE</textPath></text><text class="post__mark-ring"><textPath href="#mark-arc-2" startOffset="50%">PARAKEET POST</textPath></text>
+        <text class="post__mark-day" x="65" y="63"></text><text class="post__mark-time" x="65" y="79"></text></g>
+      </svg>
+      <h3 class="post__thanks" tabindex="-1">Stamped and ready to go.</h3>
+      <p class="post__acts"><button type="button" class="post__again">Write another</button><button type="button" data-copy>No email app? Copy my address</button></p>
+    </div>
+    <div class="post__box" aria-hidden="true">
+      <img src="/assets/letter/box.webp" alt="" width="360" height="456" loading="lazy" decoding="async">
+      <div class="post__flap"></div>
+      <img class="post__hood" src="/assets/letter/hood.webp" alt="" width="360" height="456" loading="lazy" decoding="async">
+      <div class="post__plate"><small>Next collection</small><b>When you post</b></div>
+    </div>
+    <div class="post__layer" aria-hidden="true"></div>
+    <div class="post__bird" aria-hidden="true" hidden><div class="post__catch" hidden></div></div>
+    <div class="post__address" hidden><span class="post__by">By parakeet post</span><b>Srikanth Gowda</b><span>Bangalore, India</span><img src="/assets/letter/stamp.webp" alt="" width="150" height="184" loading="lazy"></div>
   </div>
+  <p class="post__hint"><span class="post__hint-drag">Write a line, then drag the letter to the box.</span><span class="post__hint-tap">Write a line, then post it.</span> The parakeet takes it from there.</p>
+  <p class="post__else">Or write to <a href="mailto:srikanthrajj@gmail.com">srikanthrajj@gmail.com</a><button type="button" data-copy>Copy</button></p>
 </div></section>
 <footer class="foot" aria-label="Site footer">
-  <div class="wrap foot__inner">
-    <div class="foot__meta foot__reveal">
-      <p><b>Srikanth Gowda</b>Product designer, Bangalore</p>
-      <p class="foot__status"><span class="foot__dot" aria-hidden="true"></span>Open to senior roles</p>
-      <p class="foot__time"><time class="foot__clock" data-foot-clock>--:--:--</time><span>IST</span></p>
-    </div>
-    <div class="foot__lead foot__reveal">
-      <p class="foot__say">Good work starts with a conversation.</p>
-      <a class="foot__mail" href="mailto:srirajjjj@gmail.com">
-        <span class="foot__mail-addr">srirajjjj@gmail.com</span>
-        <span class="foot__mail-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
-      </a>
-    </div>
-    <nav class="foot__nav foot__reveal" aria-label="Footer">
-      <a class="foot__row" href="/#work"><span class="foot__row-num">01</span><span class="foot__row-lbl">Work</span><svg class="foot__row-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
-      <a class="foot__row" href="/#about"><span class="foot__row-num">02</span><span class="foot__row-lbl">About</span><svg class="foot__row-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
-      <a class="foot__row" href="/#contact"><span class="foot__row-num">03</span><span class="foot__row-lbl">Contact</span><svg class="foot__row-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
-      <a class="foot__row" href="https://dribbble.com/srikanthraj" rel="noopener noreferrer" target="_blank"><span class="foot__row-num">04</span><span class="foot__row-lbl">Dribbble</span><svg class="foot__row-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
-      <a class="foot__row" href="mailto:srirajjjj@gmail.com"><span class="foot__row-num">05</span><span class="foot__row-lbl">Email</span><svg class="foot__row-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+  <div class="wrap foot__in">
+    <div class="foot__me">&copy; 2026 Srikanth Gowda<span class="visits" hidden></span></div>
+    <nav class="foot__links" aria-label="Footer">
+      <a href="/#work">Work</a>
+      <button type="button" data-foot-top>Back to top</button>
     </nav>
-    <div class="foot__base foot__reveal">
-      <span>&copy; 2026 Srikanth Gowda. All rights reserved.</span>
-      <span class="foot__right">
-        <span class="visits" hidden></span>
-        <button type="button" class="foot__top" data-foot-top>Back to top <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
-      </span>
-    </div>
   </div>
-  <p class="foot__word foot__reveal" aria-hidden="true">Srikanth Gowda</p>
 </footer>
 </main>
 <button type="button" class="totop" aria-label="Back to top" hidden>

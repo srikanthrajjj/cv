@@ -8,30 +8,38 @@
 <meta name="robots" content="noindex">
 <meta property="og:title" content="What does a site manager need in the first five seconds? | Srikanth Gowda">
 <meta property="og:description" content="An IT operations portal for a UN agency's field offices">
-<meta name="theme-color" content="#FBFBFA">
+<meta name="theme-color" content="#EADFC9">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2316181D'/%3E%3Ccircle cx='22' cy='10' r='4' fill='%232F48F5'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/pages.js" data-until="#story"></script>
 <script src="/assets/lightbox.js" defer></script>
 <script src="/assets/peek.js" defer></script>
+<script src="/assets/cv.js" defer></script>
 <script src="/assets/site.js" defer></script>
-<script src="/assets/map.js" defer></script>
+<script src="/assets/window-sound.js" defer></script>
+<script src="/assets/room.js" defer></script>
+<script src="/assets/letter.js" defer></script>
+<script src="/assets/map.js" defer></script><script>{const p=document.documentElement,t=new Intl.DateTimeFormat(`en-GB`,{timeZone:`Asia/Kolkata`,hour:`2-digit`,minute:`2-digit`,hourCycle:`h23`}).format(new Date());let cord;try{cord=sessionStorage.getItem(`blr-night`)}catch(e){}if(cord?cord===`1`:t<`06:30`||t>=`18:30`)p.classList.add(`is-night`);}</script>
 </head>
-<body>
+<body class="room">
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-head"><div class="wrap">
-  <a class="brand" href="/">Srikanth Gowda</a>
+  <div class="place"><a class="brand" href="/">Srikanth Gowda</a><p>Bangalore, India</p><p class="place__time"></p><p class="place__sky"></p></div>
   <nav class="nav" aria-label="Main">
     <a class="nav__work" href="/#work">Work</a>
-    <a class="nav__hide" href="/#about">About</a>
     <a class="nav__contact" href="/#contact">Contact</a>
+    <a class="nav__cv" href="/assets/cv/Srikanth_Resume.pdf" download="Srikanth_Resume.pdf" aria-label="Download my CV">CV</a>
   </nav>
-</div></header>
+</div><div class="cv-spot cv-spot--head"><a class="cv" href="/assets/cv/Srikanth_Resume.pdf" download="Srikanth_Resume.pdf">
+    <span class="cv__sheet"><img src="/assets/cv/page.webp" alt="" width="330" height="467" decoding="async"></span>
+    <span class="cv__pocket"><b class="cv__name">Download my CV</b><small>PDF, 2 pages</small></span>
+   </a><span class="cv__said sr" role="status"></span></div></header>
 <main id="main">
 
-<article><div class="wrap">
+<article class="case"><button class="cord" type="button"><svg class="cord__rope" width="4" height="4" aria-hidden="true"><path/><path/></svg><img class="cord__bob" src="/assets/window/cord.webp" alt="" width="270" height="444"><span class="cord__hint">Pull for night</span></button><div class="wrap">
  <div class="case-top">
   <a class="back" href="/#work">All work</a>
   <h1>What does a site manager need in the first five seconds?</h1>
@@ -60,51 +68,64 @@
   </div>
  </div>
 </div></div><figcaption class="figcap">Recreated for this site. Real client screens stay under NDA.</figcaption></figure>
- <section class="shortv" aria-labelledby="sv"><h2 id="sv">The short version</h2><ul><li>Site managers keep IT running in field offices around the world.</li><li>The portal now opens on a map and a queue of what needs action, not a wall of records.</li><li>I proposed a reading order for each site. A site manager confirmed it, and showed me what I’d missed.</li></ul></section>
+ <section class="shortv" id="story" aria-labelledby="sv"><h2 id="sv">The short version</h2><ul><li>Site managers keep IT running in field offices around the world.</li><li>The portal now opens on a map and a queue of what needs action, not a wall of records.</li><li>I proposed a reading order for each site. A site manager confirmed it, and showed me what I’d missed.</li></ul></section>
  
  <section class="talk" aria-label="The story"><div class="qa"><h2 class="q">Who uses this?</h2><div class="a"><p>Site managers who look after IT in field offices across many countries: servers, network gear, satellite links, backup power and vendor contracts. When something breaks in a remote office, they find out first and fix it.</p></div></div><div class="qa"><h2 class="q">What was wrong before?</h2><div class="a"><p>Everything had the same weight. A healthy site and a site running on battery looked the same in a list. You had to dig to find the fire.</p></div></div><div class="qa"><h2 class="q">So what opens first?</h2><div class="a"><p>A world map. Every site is a marker. Healthy sites stay quiet and sites with problems get loud. Next to the map sits an action queue, sorted by what needs attention, not by when a ticket was created.</p></div></div><div class="qa"><h2 class="q">And when you open one site?</h2><div class="a"><p>This is where I spent the most time, on the order more than the look. I proposed alerts first, then device health, pending tasks, contacts, contracts, and configuration last. What you check daily goes at the top. What you set once goes at the bottom.</p></div></div><div class="qa"><h2 class="q">Did real users agree?</h2><div class="a"><p>Mostly, and the “mostly” was the useful part. A site manager agreed with the order, then explained how they actually think: in asset types. Servers. Network devices. Telecoms and satellites. UPS and power.</p><p>They also needed contract details and IT vendor addresses close at hand. My first version had neither, and that gap would have sent people back to spreadsheets.</p></div></div><blockquote class="pull"><p>Getting the order right did more than any amount of visual polish.</p></blockquote><div class="qa"><h2 class="q">What did it look like in the end?</h2><div class="a"><p>Light and plain on purpose. ServiceNow-style forms so it felt like the platform people already use, clear alert banners, a small map on every site page, and links to nearby sites in the same region.</p></div></div></section>
  
  <a class="next" href="/work/wardio"><small>Next story</small><span>What if the patient came back tomorrow?</span></a>
 </div></article>
 
-<section class="contact" id="contact"><div class="wrap">
+<section class="contact post" id="contact"><div class="wrap">
   <h2>Let’s talk about your hard problem.</h2>
-  <p>I’m open to senior product design roles. The quickest way to reach me is email.</p>
-  <div class="cta-row">
-    <a class="btn" href="mailto:srirajjjj@gmail.com">Email me</a>
-    <a class="btn btn--ghost" href="https://dribbble.com/srikanthraj" rel="noopener noreferrer" target="_blank">See my Dribbble</a>
+  <p class="post__lede">I’m open to senior product design roles. The quickest way to reach me is email.</p>
+  <div class="post__stage">
+    <form class="post__letter" action="mailto:srikanthrajj@gmail.com" method="get">
+      <input type="hidden" name="subject" value="A letter from your website">
+      <div class="post__sheet">
+        <label class="post__dear" for="letter">Dear Srikanth,</label>
+        <textarea class="post__text" id="letter" name="body" maxlength="1200" placeholder="What are you working on?"></textarea>
+        <div class="post__ends">
+          <div class="post__starts" role="group" aria-label="Start the letter for me">
+            <button type="button" data-start="We're hiring a senior product designer, and I'd like to talk to you about the role.">A role</button>
+            <button type="button" data-start="I have a project that needs a designer. The hard part is ">A project</button>
+            <button type="button" data-start="I was looking through your work and wanted to say hello.">Just hello</button>
+          </div>
+          <button class="btn post__send">Post it</button>
+        </div>
+      </div>
+    </form>
+    <div class="post__sent" hidden>
+      <svg class="post__mark" viewBox="0 0 230 130" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="65" cy="65" r="60"/><circle cx="65" cy="65" r="40" stroke-width="1.6"/>
+        <path d="M130 34q12-9 24 0t24 0 24 0 24 0M133 50q12-9 24 0t24 0 24 0 21 0M134 66q12-9 24 0t24 0 24 0 20 0M133 82q12-9 24 0t24 0 24 0 21 0M130 98q12-9 24 0t24 0 24 0 24 0"/></g>
+        <path id="mark-arc" d="M18.5 65a46.5 46.5 0 0 1 93 0" fill="none"/><path id="mark-arc-2" d="M10.5 65a54.5 54.5 0 0 0 109 0" fill="none"/>
+        <g fill="currentColor" text-anchor="middle"><text class="post__mark-ring"><textPath href="#mark-arc" startOffset="50%">BANGALORE</textPath></text><text class="post__mark-ring"><textPath href="#mark-arc-2" startOffset="50%">PARAKEET POST</textPath></text>
+        <text class="post__mark-day" x="65" y="63"></text><text class="post__mark-time" x="65" y="79"></text></g>
+      </svg>
+      <h3 class="post__thanks" tabindex="-1">Stamped and ready to go.</h3>
+      <p class="post__acts"><button type="button" class="post__again">Write another</button><button type="button" data-copy>No email app? Copy my address</button></p>
+    </div>
+    <div class="post__box" aria-hidden="true">
+      <img src="/assets/letter/box.webp" alt="" width="360" height="456" loading="lazy" decoding="async">
+      <div class="post__flap"></div>
+      <img class="post__hood" src="/assets/letter/hood.webp" alt="" width="360" height="456" loading="lazy" decoding="async">
+      <div class="post__plate"><small>Next collection</small><b>When you post</b></div>
+    </div>
+    <div class="post__layer" aria-hidden="true"></div>
+    <div class="post__bird" aria-hidden="true" hidden><div class="post__catch" hidden></div></div>
+    <div class="post__address" hidden><span class="post__by">By parakeet post</span><b>Srikanth Gowda</b><span>Bangalore, India</span><img src="/assets/letter/stamp.webp" alt="" width="150" height="184" loading="lazy"></div>
   </div>
+  <p class="post__hint"><span class="post__hint-drag">Write a line, then drag the letter to the box.</span><span class="post__hint-tap">Write a line, then post it.</span> The parakeet takes it from there.</p>
+  <p class="post__else">Or write to <a href="mailto:srikanthrajj@gmail.com">srikanthrajj@gmail.com</a><button type="button" data-copy>Copy</button></p>
 </div></section>
 <footer class="foot" aria-label="Site footer">
-  <div class="wrap foot__inner">
-    <div class="foot__meta foot__reveal">
-      <p><b>Srikanth Gowda</b>Product designer, Bangalore</p>
-      <p class="foot__status"><span class="foot__dot" aria-hidden="true"></span>Open to senior roles</p>
-      <p class="foot__time"><time class="foot__clock" data-foot-clock>--:--:--</time><span>IST</span></p>
-    </div>
-    <div class="foot__lead foot__reveal">
-      <p class="foot__say">Good work starts with a conversation.</p>
-      <a class="foot__mail" href="mailto:srirajjjj@gmail.com">
-        <span class="foot__mail-addr">srirajjjj@gmail.com</span>
-        <span class="foot__mail-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
-      </a>
-    </div>
-    <nav class="foot__nav foot__reveal" aria-label="Footer">
-      <a class="foot__row" href="/#work"><span class="foot__row-num">01</span><span class="foot__row-lbl">Work</span><svg class="foot__row-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
-      <a class="foot__row" href="/#about"><span class="foot__row-num">02</span><span class="foot__row-lbl">About</span><svg class="foot__row-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
-      <a class="foot__row" href="/#contact"><span class="foot__row-num">03</span><span class="foot__row-lbl">Contact</span><svg class="foot__row-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
-      <a class="foot__row" href="https://dribbble.com/srikanthraj" rel="noopener noreferrer" target="_blank"><span class="foot__row-num">04</span><span class="foot__row-lbl">Dribbble</span><svg class="foot__row-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
-      <a class="foot__row" href="mailto:srirajjjj@gmail.com"><span class="foot__row-num">05</span><span class="foot__row-lbl">Email</span><svg class="foot__row-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+  <div class="wrap foot__in">
+    <div class="foot__me">&copy; 2026 Srikanth Gowda<span class="visits" hidden></span></div>
+    <nav class="foot__links" aria-label="Footer">
+      <a href="/#work">Work</a>
+      <button type="button" data-foot-top>Back to top</button>
     </nav>
-    <div class="foot__base foot__reveal">
-      <span>&copy; 2026 Srikanth Gowda. All rights reserved.</span>
-      <span class="foot__right">
-        <span class="visits" hidden></span>
-        <button type="button" class="foot__top" data-foot-top>Back to top <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
-      </span>
-    </div>
   </div>
-  <p class="foot__word foot__reveal" aria-hidden="true">Srikanth Gowda</p>
 </footer>
 </main>
 <button type="button" class="totop" aria-label="Back to top" hidden>

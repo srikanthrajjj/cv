@@ -8,30 +8,38 @@
 <meta name="robots" content="noindex">
 <meta property="og:title" content="How do you trust a sensor you can't see? | Srikanth Gowda">
 <meta property="og:description" content="HomeSense, a camera-free smart home app for Deutsche Telekom">
-<meta name="theme-color" content="#FBFBFA">
+<meta name="theme-color" content="#EADFC9">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2316181D'/%3E%3Ccircle cx='22' cy='10' r='4' fill='%232F48F5'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/pages.js" data-until="#story"></script>
 <script src="/assets/lightbox.js" defer></script>
 <script src="/assets/peek.js" defer></script>
+<script src="/assets/cv.js" defer></script>
 <script src="/assets/site.js" defer></script>
-
+<script src="/assets/window-sound.js" defer></script>
+<script src="/assets/room.js" defer></script>
+<script src="/assets/letter.js" defer></script>
+<script src="/assets/homesense.js" defer></script><script>{const p=document.documentElement,t=new Intl.DateTimeFormat(`en-GB`,{timeZone:`Asia/Kolkata`,hour:`2-digit`,minute:`2-digit`,hourCycle:`h23`}).format(new Date());let cord;try{cord=sessionStorage.getItem(`blr-night`)}catch(e){}if(cord?cord===`1`:t<`06:30`||t>=`18:30`)p.classList.add(`is-night`);}</script>
 </head>
-<body>
+<body class="room">
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-head"><div class="wrap">
-  <a class="brand" href="/">Srikanth Gowda</a>
+  <div class="place"><a class="brand" href="/">Srikanth Gowda</a><p>Bangalore, India</p><p class="place__time"></p><p class="place__sky"></p></div>
   <nav class="nav" aria-label="Main">
     <a class="nav__work" href="/#work">Work</a>
-    <a class="nav__hide" href="/#about">About</a>
     <a class="nav__contact" href="/#contact">Contact</a>
+    <a class="nav__cv" href="/assets/cv/Srikanth_Resume.pdf" download="Srikanth_Resume.pdf" aria-label="Download my CV">CV</a>
   </nav>
-</div></header>
+</div><div class="cv-spot cv-spot--head"><a class="cv" href="/assets/cv/Srikanth_Resume.pdf" download="Srikanth_Resume.pdf">
+    <span class="cv__sheet"><img src="/assets/cv/page.webp" alt="" width="330" height="467" decoding="async"></span>
+    <span class="cv__pocket"><b class="cv__name">Download my CV</b><small>PDF, 2 pages</small></span>
+   </a><span class="cv__said sr" role="status"></span></div></header>
 <main id="main">
 
-<article><div class="wrap">
+<article class="case"><button class="cord" type="button"><svg class="cord__rope" width="4" height="4" aria-hidden="true"><path/><path/></svg><img class="cord__bob" src="/assets/window/cord.webp" alt="" width="270" height="444"><span class="cord__hint">Pull for night</span></button><div class="wrap">
  <div class="case-top">
   <a class="back" href="/#work">All work</a>
   <h1>How do you trust a sensor you can’t see?</h1>
@@ -39,69 +47,65 @@
   
   <dl class="facts"><div><dt>Role</dt><dd>Senior UI/UX designer, UX lead</dd></div><div><dt>Client</dt><dd>Deutsche Telekom</dd></div><div><dt>Agency</dt><dd>F1 Design Agency</dd></div><div><dt>Year</dt><dd>2024 to 2025</dd></div></dl>
  </div>
- <figure class="case-fig">
-<div class="stage stage--hs" aria-hidden="true"><div class="stage__inner">
- <div class="hs">
-  <p class="hs__note left"><b>No cameras.</b>Movement is sensed through the Wi-Fi already in your home.</p>
-  <div class="phone">
-   <div class="phone__screen hs-screen">
-    <div class="phone__top"><span>Home</span><span>Now</span></div>
-    <div class="calm"><svg viewBox="0 0 120 90" aria-hidden="true"><g fill="none" stroke="#2F48F5" stroke-linecap="round"><path d="M14 38a66 66 0 0 1 92 0" stroke-width="7" opacity=".18"/><path d="M30 54a43 43 0 0 1 60 0" stroke-width="7" opacity=".4"/><path d="M46 70a20 20 0 0 1 28 0" stroke-width="7"/></g><circle cx="60" cy="82" r="6" fill="#2F48F5"/></svg><b>All quiet</b><span>No movement since 6:42 pm</span></div>
-    <ul class="feed">
-     <li>Movement in the hallway<span>6:42 pm, about 1 minute</span></li>
-     <li>Movement in the kitchen<span>5:10 pm, about 4 minutes</span></li>
-     <li>Living room<span>4:02 pm, about 2 minutes</span></li>
-    </ul>
-   </div>
-  </div>
-  <p class="hs__note right"><b>Plain alerts.</b>What moved, where, and when. Nothing to decode.</p>
- </div>
-</div></div><figcaption class="figcap">Recreated for this site. Real client screens stay under NDA.</figcaption></figure>
- <section class="shortv" aria-labelledby="sv"><h2 id="sv">The short version</h2><ul><li>HomeSense notices movement at home using Wi-Fi signals, not cameras.</li><li>No video means nothing to look at, so trust has to come from clarity.</li><li>I led the UX: simple navigation, plain real-time alerts and a calm visual style.</li></ul></section>
+ <figure class="case-fig"><div class="hx hx-tour"><div class="hx-say" aria-hidden="true"><b></b><p></p></div><div class="hx-cam" data-hs="tour" role="img" aria-label="The HomeSense app playing by itself: setup finds five devices, a test in the kitchen, the home screen with glowing Wi-Fi signals, an alert, live motion, history, settings, sensitivity and devices."><img class="hx-shot" src="/assets/homesense/home.webp" alt="" width="696" height="1424" decoding="async"></div><p class="hx-tag" aria-hidden="true"></p><button type="button" class="hx-pause" hidden></button></div><figcaption class="figcap">A working version, rebuilt for this site in its own colours with sample data. Real client screens stay under NDA.</figcaption></figure>
+ <section class="shortv" id="story" aria-labelledby="sv"><h2 id="sv">The short version</h2><ul><li>HomeSense notices movement at home using Wi-Fi signals, not cameras.</li><li>No video means nothing to look at, so trust has to come from clarity.</li><li>I led the UX, from first setup to the error states: simple navigation, plain real-time alerts and a calm visual style.</li></ul></section>
+ <nav class="process" aria-labelledby="pr"><h2 class="process__title" id="pr">How it came together</h2><ol><li><a href="#step-1"><b>The problem</b><span>Trusting something you can’t see</span></a></li><li><a href="#step-2"><b>The approach</b><span>Words that do the job of a video</span></a></li><li><a href="#step-3"><b>The process</b><span>Eight screens, in the order people meet them</span></a></li><li><a href="#step-4"><b>Looking back</b><span>What an alert has to carry</span></a></li></ol></nav>
+ <section class="talk" aria-label="The story"><div class="stage-head" id="step-1"><h2>The problem</h2></div><div class="qa"><h3 class="q">What is HomeSense?</h3><div class="a"><p>A smart home app for Deutsche Telekom that detects movement using the Wi-Fi signals already in your home. No cameras anywhere.</p></div></div><div class="qa"><h3 class="q">Why is that a design problem?</h3><div class="a"><p>With a camera, you can see what happened. Here there’s nothing to look at. You get an alert about something invisible, inside your own home.</p><p>That can feel reassuring or deeply unsettling. The difference is mostly design.</p></div></div><figure class="hx-fig"><div class="hx "><div class="hx-cam" data-hs="walk" role="img" aria-label="Close-up of the home screen. Someone walks from the hallway to the kitchen and the living room. Each room glows and its signal bends as they pass."></div><p class="hx-tag" aria-hidden="true"></p><button type="button" class="hx-pause" hidden></button></div><figcaption class="figcap">Someone walks through the home. The app feels the signal bend. It never sees who is there.</figcaption></figure><div class="stage-head" id="step-2"><h2>The approach</h2></div><div class="qa"><h3 class="q">What did you go for?</h3><div class="a"><p>Calm.</p><ul><li>Alerts say what happened, where and when, in plain words.</li><li>Navigation stays simple, so nobody hunts for settings while they’re worried.</li><li>The visual style is quiet on purpose, so a real alert stands out when it matters.</li></ul><p>Privacy came first in every decision, because “no cameras” is the reason people would choose it.</p></div></div><blockquote class="pull"><p>When the technology is invisible, the interface is the product.</p></blockquote><div class="qa"><h3 class="q">What makes a good alert?</h3><div class="a"><p>It answers your next question before you ask it. Where is it? When did it start? Should I worry?</p><p>Add the answers one at a time and a vague alert turns into a useful one.</p></div></div><figure class="hx-fig"><div class="hx "><div class="hx-cam" data-hs="words" role="img" aria-label="Close-up of an alert on the lock screen. It starts as Motion detected, then says where, then when, then that nobody should be home."></div><p class="hx-tag" aria-hidden="true"></p><button type="button" class="hx-pause" hidden></button></div><figcaption class="figcap">The same alert, with one more answer each time.</figcaption></figure><div class="stage-head" id="step-3"><h2>The process</h2></div><div class="qa"><h3 class="q">How did you work through it?</h3><div class="a"><p>In the order people meet the app: setting it up, leaving home, getting an alert, then the day something breaks. That came to eight screens.</p><ol><li><strong>Setup</strong> finds your devices and checks each room.</li><li><strong>Away mode</strong> shows if home is quiet while you’re out.</li><li><strong>Live motion</strong> shows unusual movement as it happens.</li><li><strong>History</strong> keeps past movement. A colleague and I worked on this one together.</li><li><strong>Notifications</strong> send real-time alerts in plain words.</li><li><strong>Sensitivity</strong> sets how much movement it takes.</li><li><strong>Devices</strong> lists what’s connected and what it works with.</li><li><strong>Error states</strong> explain what’s wrong and how to fix it.</li></ol><p>All of it had to fit strict brand and design system guidelines. I worked with the developers from specification and approval through to the build.</p></div></div><div class="qa"><h3 class="q">Why does setup matter so much?</h3><div class="a"><p>Because it’s the first time you see the app sense anything. It finds the devices you already own, shows which room each one covers, then asks you to walk into a room.</p><p>You feel it work before you ever have to rely on it.</p></div></div><figure class="hx-fig"><div class="hx "><div class="hx-cam" data-hs="setup" role="img" aria-label="Close-up of setup. Five devices appear on the floor plan one by one with their signals, then two rooms are tested."></div><p class="hx-tag" aria-hidden="true"></p><button type="button" class="hx-pause" hidden></button></div><figcaption class="figcap">Setup finds each device, draws its signal, then tests it.</figcaption></figure><div class="qa"><h3 class="q">What happens after an alert?</h3><div class="a"><p>You open it and see the signal itself, live, with where it is and when it started.</p><p>History keeps the rest, so you can check one alert against a normal day.</p></div></div><figure class="hx-fig"><div class="hx-pair"><div class="hx "><div class="hx-cam" data-hs="live" role="img" aria-label="Close-up of live motion. A signal line jumps above the band that marks a quiet home."></div><p class="hx-tag" aria-hidden="true"></p><button type="button" class="hx-pause" hidden></button></div><div class="hx "><div class="hx-cam" data-hs="history" role="img" aria-label="Close-up of the history screen, scrolling from today to yesterday."></div><p class="hx-tag" aria-hidden="true"></p><button type="button" class="hx-pause" hidden></button></div></div><figcaption class="figcap">The signal as it happens, then the same home over two days.</figcaption></figure><div class="qa"><h3 class="q">How do you avoid false alarms?</h3><div class="a"><p>Pets and curtains move too. Too many false alarms and people stop looking.</p><p>So the sensitivity screen doesn’t ask you to pick a number and hope. It tells you what each level will alert you to.</p></div></div><figure class="hx-fig"><div class="hx "><div class="hx-cam" data-hs="sense" role="img" aria-label="Close-up of the sensitivity slider. As it moves, the list below changes between a person, a large dog, a cat and a curtain."></div><p class="hx-tag" aria-hidden="true"></p><button type="button" class="hx-pause" hidden></button></div><figcaption class="figcap">The list answers back as the slider moves.</figcaption></figure><div class="qa"><h3 class="q">What happens when it breaks?</h3><div class="a"><p>I redesigned the errors on the dashboard. Each one now explains the problem clearly and guides you to the fix: what happened, what still works, and what to do next.</p></div></div><figure class="hx-fig"><div class="hx "><div class="hx-cam" data-hs="error" role="img" aria-label="Close-up of an error. Before, it only says something went wrong. After, it names the room, says what still works and how to fix it, and the fix works."></div><p class="hx-tag" aria-hidden="true"></p><button type="button" class="hx-pause" hidden></button></div><figcaption class="figcap">The same fault, before and after. Sample wording, written for this page.</figcaption></figure><div class="stage-head" id="step-4"><h2>Looking back</h2></div><div class="qa"><h3 class="q">What did you learn?</h3><div class="a"><p>Every word in an alert does the job a video feed normally does. If the words are vague, people fill the gap with worry.</p></div></div></section>
  
- <section class="talk" aria-label="The story"><div class="qa"><h2 class="q">What is HomeSense?</h2><div class="a"><p>A smart home app for Deutsche Telekom that detects movement using the Wi-Fi signals already in your home. No cameras anywhere.</p></div></div><div class="qa"><h2 class="q">Why is that a design problem?</h2><div class="a"><p>With a camera, you can see what happened. Here there’s nothing to look at. You get an alert about something invisible, inside your own home.</p><p>That can feel reassuring or deeply unsettling. The difference is mostly design.</p></div></div><div class="qa"><h2 class="q">What did you go for?</h2><div class="a"><p>Calm.</p><ul><li>Alerts say what happened, where and when, in plain words.</li><li>Navigation stays simple, so nobody hunts for settings while they’re worried.</li><li>The visual style is quiet on purpose, so a real alert stands out when it matters.</li></ul><p>Privacy came first in every decision, because “no cameras” is the reason people would choose it.</p></div></div><blockquote class="pull"><p>When the technology is invisible, the interface is the product.</p></blockquote><div class="qa"><h2 class="q">What did you learn?</h2><div class="a"><p>Every word in an alert does the job a video feed normally does. If the words are vague, people fill the gap with worry.</p></div></div></section>
- 
- <a class="next" href="/work/wardio"><small>Next story</small><span>What if the patient came back tomorrow?</span></a>
+ <a class="next" href="/work/experts-roster"><small>Next story</small><span>Who’s the right expert for this job?</span></a>
 </div></article>
 
-<section class="contact" id="contact"><div class="wrap">
+<section class="contact post" id="contact"><div class="wrap">
   <h2>Let’s talk about your hard problem.</h2>
-  <p>I’m open to senior product design roles. The quickest way to reach me is email.</p>
-  <div class="cta-row">
-    <a class="btn" href="mailto:srirajjjj@gmail.com">Email me</a>
-    <a class="btn btn--ghost" href="https://dribbble.com/srikanthraj" rel="noopener noreferrer" target="_blank">See my Dribbble</a>
+  <p class="post__lede">I’m open to senior product design roles. The quickest way to reach me is email.</p>
+  <div class="post__stage">
+    <form class="post__letter" action="mailto:srikanthrajj@gmail.com" method="get">
+      <input type="hidden" name="subject" value="A letter from your website">
+      <div class="post__sheet">
+        <label class="post__dear" for="letter">Dear Srikanth,</label>
+        <textarea class="post__text" id="letter" name="body" maxlength="1200" placeholder="What are you working on?"></textarea>
+        <div class="post__ends">
+          <div class="post__starts" role="group" aria-label="Start the letter for me">
+            <button type="button" data-start="We're hiring a senior product designer, and I'd like to talk to you about the role.">A role</button>
+            <button type="button" data-start="I have a project that needs a designer. The hard part is ">A project</button>
+            <button type="button" data-start="I was looking through your work and wanted to say hello.">Just hello</button>
+          </div>
+          <button class="btn post__send">Post it</button>
+        </div>
+      </div>
+    </form>
+    <div class="post__sent" hidden>
+      <svg class="post__mark" viewBox="0 0 230 130" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="65" cy="65" r="60"/><circle cx="65" cy="65" r="40" stroke-width="1.6"/>
+        <path d="M130 34q12-9 24 0t24 0 24 0 24 0M133 50q12-9 24 0t24 0 24 0 21 0M134 66q12-9 24 0t24 0 24 0 20 0M133 82q12-9 24 0t24 0 24 0 21 0M130 98q12-9 24 0t24 0 24 0 24 0"/></g>
+        <path id="mark-arc" d="M18.5 65a46.5 46.5 0 0 1 93 0" fill="none"/><path id="mark-arc-2" d="M10.5 65a54.5 54.5 0 0 0 109 0" fill="none"/>
+        <g fill="currentColor" text-anchor="middle"><text class="post__mark-ring"><textPath href="#mark-arc" startOffset="50%">BANGALORE</textPath></text><text class="post__mark-ring"><textPath href="#mark-arc-2" startOffset="50%">PARAKEET POST</textPath></text>
+        <text class="post__mark-day" x="65" y="63"></text><text class="post__mark-time" x="65" y="79"></text></g>
+      </svg>
+      <h3 class="post__thanks" tabindex="-1">Stamped and ready to go.</h3>
+      <p class="post__acts"><button type="button" class="post__again">Write another</button><button type="button" data-copy>No email app? Copy my address</button></p>
+    </div>
+    <div class="post__box" aria-hidden="true">
+      <img src="/assets/letter/box.webp" alt="" width="360" height="456" loading="lazy" decoding="async">
+      <div class="post__flap"></div>
+      <img class="post__hood" src="/assets/letter/hood.webp" alt="" width="360" height="456" loading="lazy" decoding="async">
+      <div class="post__plate"><small>Next collection</small><b>When you post</b></div>
+    </div>
+    <div class="post__layer" aria-hidden="true"></div>
+    <div class="post__bird" aria-hidden="true" hidden><div class="post__catch" hidden></div></div>
+    <div class="post__address" hidden><span class="post__by">By parakeet post</span><b>Srikanth Gowda</b><span>Bangalore, India</span><img src="/assets/letter/stamp.webp" alt="" width="150" height="184" loading="lazy"></div>
   </div>
+  <p class="post__hint"><span class="post__hint-drag">Write a line, then drag the letter to the box.</span><span class="post__hint-tap">Write a line, then post it.</span> The parakeet takes it from there.</p>
+  <p class="post__else">Or write to <a href="mailto:srikanthrajj@gmail.com">srikanthrajj@gmail.com</a><button type="button" data-copy>Copy</button></p>
 </div></section>
 <footer class="foot" aria-label="Site footer">
-  <div class="wrap foot__inner">
-    <div class="foot__meta foot__reveal">
-      <p><b>Srikanth Gowda</b>Product designer, Bangalore</p>
-      <p class="foot__status"><span class="foot__dot" aria-hidden="true"></span>Open to senior roles</p>
-      <p class="foot__time"><time class="foot__clock" data-foot-clock>--:--:--</time><span>IST</span></p>
-    </div>
-    <div class="foot__lead foot__reveal">
-      <p class="foot__say">Good work starts with a conversation.</p>
-      <a class="foot__mail" href="mailto:srirajjjj@gmail.com">
-        <span class="foot__mail-addr">srirajjjj@gmail.com</span>
-        <span class="foot__mail-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
-      </a>
-    </div>
-    <nav class="foot__nav foot__reveal" aria-label="Footer">
-      <a class="foot__row" href="/#work"><span class="foot__row-num">01</span><span class="foot__row-lbl">Work</span><svg class="foot__row-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
-      <a class="foot__row" href="/#about"><span class="foot__row-num">02</span><span class="foot__row-lbl">About</span><svg class="foot__row-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
-      <a class="foot__row" href="/#contact"><span class="foot__row-num">03</span><span class="foot__row-lbl">Contact</span><svg class="foot__row-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
-      <a class="foot__row" href="https://dribbble.com/srikanthraj" rel="noopener noreferrer" target="_blank"><span class="foot__row-num">04</span><span class="foot__row-lbl">Dribbble</span><svg class="foot__row-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
-      <a class="foot__row" href="mailto:srirajjjj@gmail.com"><span class="foot__row-num">05</span><span class="foot__row-lbl">Email</span><svg class="foot__row-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+  <div class="wrap foot__in">
+    <div class="foot__me">&copy; 2026 Srikanth Gowda<span class="visits" hidden></span></div>
+    <nav class="foot__links" aria-label="Footer">
+      <a href="/#work">Work</a>
+      <button type="button" data-foot-top>Back to top</button>
     </nav>
-    <div class="foot__base foot__reveal">
-      <span>&copy; 2026 Srikanth Gowda. All rights reserved.</span>
-      <span class="foot__right">
-        <span class="visits" hidden></span>
-        <button type="button" class="foot__top" data-foot-top>Back to top <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
-      </span>
-    </div>
   </div>
-  <p class="foot__word foot__reveal" aria-hidden="true">Srikanth Gowda</p>
 </footer>
 </main>
 <button type="button" class="totop" aria-label="Back to top" hidden>

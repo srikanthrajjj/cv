@@ -2,8 +2,7 @@
 import sys, pathlib
 
 OUT = pathlib.Path(sys.argv[1])
-EMAIL = "srirajjjj@gmail.com"
-DRIBBBLE = "https://dribbble.com/srikanthraj"
+EMAIL = "srikanthrajj@gmail.com"
 PLAY = "https://play.google.com/store/apps/details?id=in.wardio.app"
 EXT = '<svg class="ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg>'
 BADGE = "https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png"
@@ -13,8 +12,10 @@ FAVICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox
            "%3Ccircle cx='22' cy='10' r='4' fill='%232F48F5'/%3E%3C/svg%3E")
 
 
-def head(title, desc, map_js=False):
-    js = '<script src="/assets/map.js" defer></script>' if map_js else ""
+def head(title, desc, script="", home=False):
+    js = f'<script src="/assets/{script}" defer></script>' if script else ""
+    # Every page is the same room: a warm wall, and the place, time and weather under the name.
+    brand = '<div class="place"><a class="brand" href="/">Srikanth Gowda</a><p>Bangalore, India</p><p class="place__time"></p><p class="place__sky"></p></div>'
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -25,70 +26,131 @@ def head(title, desc, map_js=False):
 <meta name="robots" content="noindex">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
-<meta name="theme-color" content="#FBFBFA">
+<meta name="theme-color" content="#EADFC9">
 <link rel="icon" href="{FAVICON}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/pages.js" data-until="#{"unicef" if home else "story"}"></script>
 <script src="/assets/lightbox.js" defer></script>
 <script src="/assets/peek.js" defer></script>
+<script src="/assets/cv.js" defer></script>
 <script src="/assets/site.js" defer></script>
-{js}
+<script src="/assets/window-sound.js" defer></script>
+<script src="/assets/room.js" defer></script>
+<script src="/assets/letter.js" defer></script>
+{js}{room_gate(home)}
 </head>
-<body>
+<body class="room">
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-head"><div class="wrap">
-  <a class="brand" href="/">Srikanth Gowda</a>
+  {brand}
   <nav class="nav" aria-label="Main">
     <a class="nav__work" href="/#work">Work</a>
-    <a class="nav__hide" href="/#about">About</a>
     <a class="nav__contact" href="/#contact">Contact</a>
+    <a class="nav__cv" href="/assets/cv/Srikanth_Resume.pdf" download="Srikanth_Resume.pdf" aria-label="Download my CV">CV</a>
   </nav>
-</div></header>
+</div>{cv("cv-spot--head")}</header>
 <main id="main">
 """
 
 
+# The whole site asks search engines to stay away. A PDF can't say so itself, so the server says it for the CV.
+# Visitors from the countries in BLOCKED are sent to a short notice (unavailable.html) before any page, or the CV, is served.
+# Vercel tells the country from the visitor's internet address, so a VPN gets past it. To open the site to a country again,
+# take it off the list. For more than one, put a | between them, as in "US|CA". For nobody, use "none". Then rebuild and push.
+BLOCKED = "US"
+VERCEL = """{
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    { "source": "/((?!unavailable$|assets/).*)", "has": [{ "type": "header", "key": "x-vercel-ip-country", "value": "^(BLOCKED)$" }], "destination": "/unavailable", "permanent": false },
+    { "source": "/assets/cv/(.*)", "has": [{ "type": "header", "key": "x-vercel-ip-country", "value": "^(BLOCKED)$" }], "destination": "/unavailable", "permanent": false }
+  ],
+  "headers": [
+    { "source": "/assets/cv/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] }
+  ]
+}
+""".replace("BLOCKED", BLOCKED)
+UNAVAILABLE = """<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Not available in your country</title>
+<style>
+body { margin: 0; min-height: 100vh; display: grid; place-content: center; padding: 24px; box-sizing: border-box; background: #eadfc9; color: #1b1815; font: 17px/1.5 system-ui, sans-serif; text-align: center; }
+h1 { margin: 0 0 8px; font-size: 26px; line-height: 1.25; letter-spacing: -0.02em; }
+p { margin: 0; color: #5b5347; }
+</style>
+</head>
+<body><main><h1>This site isn’t available in your country.</h1><p>Sorry about that.</p></main></body>
+</html>
+"""
+
+
+def cv(where=""):
+    """Download my CV: a paper pocket with the first page sticking out. assets/cv.js folds the page into a plane."""
+    return f"""<div class="cv-spot {where}"><a class="cv" href="/assets/cv/Srikanth_Resume.pdf" download="Srikanth_Resume.pdf">
+    <span class="cv__sheet"><img src="/assets/cv/page.webp" alt="" width="330" height="467" decoding="async"></span>
+    <span class="cv__pocket"><b class="cv__name">Download my CV</b><small>PDF, 2 pages</small></span>
+   </a><span class="cv__said sr" role="status"></span></div>"""
+
+
 CONTACT = f"""
-<section class="contact" id="contact"><div class="wrap">
+<section class="contact post" id="contact"><div class="wrap">
   <h2>Let's talk about your hard problem.</h2>
-  <p>I'm open to senior product design roles. The quickest way to reach me is email.</p>
-  <div class="cta-row">
-    <a class="btn" href="mailto:{EMAIL}">Email me</a>
-    <a class="btn btn--ghost" href="{DRIBBBLE}" rel="noopener">See my Dribbble</a>
+  <p class="post__lede">I'm open to senior product design roles. The quickest way to reach me is email.</p>
+  <div class="post__stage">
+    <form class="post__letter" action="mailto:{EMAIL}" method="get">
+      <input type="hidden" name="subject" value="A letter from your website">
+      <div class="post__sheet">
+        <label class="post__dear" for="letter">Dear Srikanth,</label>
+        <textarea class="post__text" id="letter" name="body" maxlength="1200" placeholder="What are you working on?"></textarea>
+        <div class="post__ends">
+          <div class="post__starts" role="group" aria-label="Start the letter for me">
+            <button type="button" data-start="We're hiring a senior product designer, and I'd like to talk to you about the role.">A role</button>
+            <button type="button" data-start="I have a project that needs a designer. The hard part is ">A project</button>
+            <button type="button" data-start="I was looking through your work and wanted to say hello.">Just hello</button>
+          </div>
+          <button class="btn post__send">Post it</button>
+        </div>
+      </div>
+    </form>
+    <div class="post__sent" hidden>
+      <svg class="post__mark" viewBox="0 0 230 130" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="65" cy="65" r="60"/><circle cx="65" cy="65" r="40" stroke-width="1.6"/>
+        <path d="M130 34q12-9 24 0t24 0 24 0 24 0M133 50q12-9 24 0t24 0 24 0 21 0M134 66q12-9 24 0t24 0 24 0 20 0M133 82q12-9 24 0t24 0 24 0 21 0M130 98q12-9 24 0t24 0 24 0 24 0"/></g>
+        <path id="mark-arc" d="M18.5 65a46.5 46.5 0 0 1 93 0" fill="none"/><path id="mark-arc-2" d="M10.5 65a54.5 54.5 0 0 0 109 0" fill="none"/>
+        <g fill="currentColor" text-anchor="middle"><text class="post__mark-ring"><textPath href="#mark-arc" startOffset="50%">BANGALORE</textPath></text><text class="post__mark-ring"><textPath href="#mark-arc-2" startOffset="50%">PARAKEET POST</textPath></text>
+        <text class="post__mark-day" x="65" y="63"></text><text class="post__mark-time" x="65" y="79"></text></g>
+      </svg>
+      <h3 class="post__thanks" tabindex="-1">Stamped and ready to go.</h3>
+      <p class="post__acts"><button type="button" class="post__again">Write another</button><button type="button" data-copy>No email app? Copy my address</button></p>
+    </div>
+    <div class="post__box" aria-hidden="true">
+      <img src="/assets/letter/box.webp" alt="" width="360" height="456" loading="lazy" decoding="async">
+      <div class="post__flap"></div>
+      <img class="post__hood" src="/assets/letter/hood.webp" alt="" width="360" height="456" loading="lazy" decoding="async">
+      <div class="post__plate"><small>Next collection</small><b>When you post</b></div>
+    </div>
+    <div class="post__layer" aria-hidden="true"></div>
+    <div class="post__bird" aria-hidden="true" hidden><div class="post__catch" hidden></div></div>
+    <div class="post__address" hidden><span class="post__by">By parakeet post</span><b>Srikanth Gowda</b><span>Bangalore, India</span><img src="/assets/letter/stamp.webp" alt="" width="150" height="184" loading="lazy"></div>
   </div>
+  <p class="post__hint"><span class="post__hint-drag">Write a line, then drag the letter to the box.</span><span class="post__hint-tap">Write a line, then post it.</span> The parakeet takes it from there.</p>
+  <p class="post__else">Or write to <a href="mailto:{EMAIL}">{EMAIL}</a><button type="button" data-copy>Copy</button></p>
 </div></section>
 <footer class="foot" aria-label="Site footer">
-  <div class="wrap foot__inner">
-    <div class="foot__meta foot__reveal">
-      <p><b>Srikanth Gowda</b>Product designer, Bangalore</p>
-      <p class="foot__status"><span class="foot__dot" aria-hidden="true"></span>Open to senior roles</p>
-      <p class="foot__time"><time class="foot__clock" data-foot-clock>--:--:--</time><span>IST</span></p>
-    </div>
-    <div class="foot__lead foot__reveal">
-      <p class="foot__say">Good work starts with a conversation.</p>
-      <a class="foot__mail" href="mailto:{EMAIL}">
-        <span class="foot__mail-addr">{EMAIL}</span>
-        <span class="foot__mail-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
-      </a>
-    </div>
-    <nav class="foot__nav foot__reveal" aria-label="Footer">
-      <a class="foot__row" href="/#work"><span class="foot__row-num">01</span><span class="foot__row-lbl">Work</span><svg class="foot__row-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
-      <a class="foot__row" href="/#about"><span class="foot__row-num">02</span><span class="foot__row-lbl">About</span><svg class="foot__row-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
-      <a class="foot__row" href="/#contact"><span class="foot__row-num">03</span><span class="foot__row-lbl">Contact</span><svg class="foot__row-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
-      <a class="foot__row" href="{DRIBBBLE}" rel="noopener"><span class="foot__row-num">04</span><span class="foot__row-lbl">Dribbble</span><svg class="foot__row-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
-      <a class="foot__row" href="mailto:{EMAIL}"><span class="foot__row-num">05</span><span class="foot__row-lbl">Email</span><svg class="foot__row-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+  <div class="wrap foot__in">
+    <div class="foot__me">&copy; 2026 Srikanth Gowda<span class="visits" hidden></span></div>
+    <nav class="foot__links" aria-label="Footer">
+      <a href="/#work">Work</a>
+      <button type="button" data-foot-top>Back to top</button>
     </nav>
-    <div class="foot__base foot__reveal">
-      <span>&copy; 2026 Srikanth Gowda. All rights reserved.</span>
-      <span class="foot__right">
-        <span class="visits" hidden></span>
-        <button type="button" class="foot__top" data-foot-top>Back to top <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
-      </span>
-    </div>
   </div>
-  <p class="foot__word foot__reveal" aria-hidden="true">Srikanth Gowda</p>
 </footer>
 </main>
 <button type="button" class="totop" aria-label="Back to top" hidden>
@@ -101,6 +163,11 @@ CONTACT = f"""
 """
 
 NDA = '<figcaption class="figcap">{}</figcaption>'
+
+def process_nav(title, steps):
+    return f'<nav class="process" aria-labelledby="pr"><h2 class="process__title" id="pr">{title}</h2><ol>' + "".join(
+        f'<li><a href="#step-{i+1}"><b>{t}</b><span>{d}</span></a></li>' for i, (t, d) in enumerate(steps)) + "</ol></nav>"
+
 
 # ---------------------------------------------------------------- mocks
 
@@ -443,11 +510,6 @@ MOCK_ILL = f"""<div class="stage stage--ill"><div class="ill-pair">
 </div></div>"""
 
 
-def process_nav(title, steps):
-    return f'<nav class="process" aria-labelledby="pr"><h2 class="process__title" id="pr">{title}</h2><ol>' + "".join(
-        f'<li><a href="#step-{i+1}"><b>{t}</b><span>{d}</span></a></li>' for i, (t, d) in enumerate(steps)) + "</ol></nav>"
-
-
 def ill_cast():
     people = [
         ("main", "Main persona", "Ravi Chaurasia", "Service Operations and admin. Runs the service queues, approves what the AI may do, and sets the rules in the admin side."),
@@ -602,26 +664,69 @@ OLD_MOCK_WARDIO = f"""
  </div>
 </div></div>"""
 
-WIFI = '<svg viewBox="0 0 120 90" aria-hidden="true"><g fill="none" stroke="#2F48F5" stroke-linecap="round"><path d="M14 38a66 66 0 0 1 92 0" stroke-width="7" opacity=".18"/><path d="M30 54a43 43 0 0 1 60 0" stroke-width="7" opacity=".4"/><path d="M46 70a20 20 0 0 1 28 0" stroke-width="7"/></g><circle cx="60" cy="82" r="6" fill="#2F48F5"/></svg>'
+# HomeSense. The picture is a screenshot of the phone that assets/homesense.js draws and plays.
+HS_PHONE = '<img class="hx-shot" src="/assets/homesense/home.webp" alt="{alt}" width="696" height="1424" decoding="async">'
+HS_ALT = "HomeSense home screen on a phone. Movement in the kitchen, above a floor plan where the kitchen glows and its Wi-Fi signal bends."
+MOCK_HOMESENSE = f'<div class="stage stage--hs">{HS_PHONE.format(alt=HS_ALT)}</div>'
 
-MOCK_HOMESENSE = f"""
-<div class="stage stage--hs" aria-hidden="true"><div class="stage__inner">
- <div class="hs">
-  <p class="hs__note left"><b>No cameras.</b>Movement is sensed through the Wi-Fi already in your home.</p>
-  <div class="phone">
-   <div class="phone__screen hs-screen">
-    <div class="phone__top"><span>Home</span><span>Now</span></div>
-    <div class="calm">{WIFI}<b>All quiet</b><span>No movement since 6:42 pm</span></div>
-    <ul class="feed">
-     <li>Movement in the hallway<span>6:42 pm, about 1 minute</span></li>
-     <li>Movement in the kitchen<span>5:10 pm, about 4 minutes</span></li>
-     <li>Living room<span>4:02 pm, about 2 minutes</span></li>
-    </ul>
-   </div>
-  </div>
-  <p class="hs__note right"><b>Plain alerts.</b>What moved, where, and when. Nothing to decode.</p>
- </div>
-</div></div>"""
+
+def hs_play(kind, label, cls="", side="", inside=""):
+    """A phone that plays one script from assets/homesense.js. The label says in words what the animation shows."""
+    return (f'<div class="hx {cls}">{side}<div class="hx-cam" data-hs="{kind}" role="img" aria-label="{label}">{inside}</div>'
+            f'<p class="hx-tag" aria-hidden="true"></p><button type="button" class="hx-pause" hidden></button></div>')
+
+
+def hs_fig(body, cap):
+    return ("FIG", f'<figure class="hx-fig">{body}<figcaption class="figcap">{cap}</figcaption></figure>')
+
+
+HS_TOUR = hs_play("tour", "The HomeSense app playing by itself: setup finds five devices, a test in the kitchen, the home screen with glowing Wi-Fi signals, an alert, live motion, history, settings, sensitivity and devices.",
+                  "hx-tour", '<div class="hx-say" aria-hidden="true"><b></b><p></p></div>', HS_PHONE.format(alt=""))
+
+HS_CASE = dict(slug="homesense", script="homesense.js", q="How do you trust a sensor you can't see?",
+  dek="HomeSense, a camera-free smart home app for Deutsche Telekom",
+  meta="Deutsche Telekom, through F1 Design Agency. Led UX, 2024 to 2025.",
+  facts=[("Role", "Senior UI/UX designer, UX lead"), ("Client", "Deutsche Telekom"), ("Agency", "F1 Design Agency"), ("Year", "2024 to 2025")],
+  mock=MOCK_HOMESENSE, hero=HS_TOUR, cap="A working version, rebuilt for this site in its own colours with sample data. Real client screens stay under NDA.",
+  short=["HomeSense notices movement at home using Wi-Fi signals, not cameras.",
+         "No video means nothing to look at, so trust has to come from clarity.",
+         "I led the UX, from first setup to the error states: simple navigation, plain real-time alerts and a calm visual style."],
+  after_short=process_nav("How it came together", [
+    ("The problem", "Trusting something you can't see"),
+    ("The approach", "Words that do the job of a video"),
+    ("The process", "Eight screens, in the order people meet them"),
+    ("Looking back", "What an alert has to carry"),
+  ]),
+  staged=True, stage_word="",
+  talk=[
+   ("STAGE", "The problem"),
+   ("What is HomeSense?", "<p>A smart home app for Deutsche Telekom that detects movement using the Wi-Fi signals already in your home. No cameras anywhere.</p>"),
+   ("Why is that a design problem?", "<p>With a camera, you can see what happened. Here there's nothing to look at. You get an alert about something invisible, inside your own home.</p><p>That can feel reassuring or deeply unsettling. The difference is mostly design.</p>"),
+   hs_fig(hs_play("walk", "Close-up of the home screen. Someone walks from the hallway to the kitchen and the living room. Each room glows and its signal bends as they pass."),
+          "Someone walks through the home. The app feels the signal bend. It never sees who is there."),
+   ("STAGE", "The approach"),
+   ("What did you go for?", "<p>Calm.</p><ul><li>Alerts say what happened, where and when, in plain words.</li><li>Navigation stays simple, so nobody hunts for settings while they're worried.</li><li>The visual style is quiet on purpose, so a real alert stands out when it matters.</li></ul><p>Privacy came first in every decision, because \"no cameras\" is the reason people would choose it.</p>"),
+   ("PULL", "When the technology is invisible, the interface is the product."),
+   ("What makes a good alert?", "<p>It answers your next question before you ask it. Where is it? When did it start? Should I worry?</p><p>Add the answers one at a time and a vague alert turns into a useful one.</p>"),
+   hs_fig(hs_play("words", "Close-up of an alert on the lock screen. It starts as Motion detected, then says where, then when, then that nobody should be home."),
+          "The same alert, with one more answer each time."),
+   ("STAGE", "The process"),
+   ("How did you work through it?", "<p>In the order people meet the app: setting it up, leaving home, getting an alert, then the day something breaks. That came to eight screens.</p><ol><li><strong>Setup</strong> finds your devices and checks each room.</li><li><strong>Away mode</strong> shows if home is quiet while you're out.</li><li><strong>Live motion</strong> shows unusual movement as it happens.</li><li><strong>History</strong> keeps past movement. A colleague and I worked on this one together.</li><li><strong>Notifications</strong> send real-time alerts in plain words.</li><li><strong>Sensitivity</strong> sets how much movement it takes.</li><li><strong>Devices</strong> lists what's connected and what it works with.</li><li><strong>Error states</strong> explain what's wrong and how to fix it.</li></ol><p>All of it had to fit strict brand and design system guidelines. I worked with the developers from specification and approval through to the build.</p>"),
+   ("Why does setup matter so much?", "<p>Because it's the first time you see the app sense anything. It finds the devices you already own, shows which room each one covers, then asks you to walk into a room.</p><p>You feel it work before you ever have to rely on it.</p>"),
+   hs_fig(hs_play("setup", "Close-up of setup. Five devices appear on the floor plan one by one with their signals, then two rooms are tested."),
+          "Setup finds each device, draws its signal, then tests it."),
+   ("What happens after an alert?", "<p>You open it and see the signal itself, live, with where it is and when it started.</p><p>History keeps the rest, so you can check one alert against a normal day.</p>"),
+   hs_fig('<div class="hx-pair">' + hs_play("live", "Close-up of live motion. A signal line jumps above the band that marks a quiet home.") + hs_play("history", "Close-up of the history screen, scrolling from today to yesterday.") + '</div>',
+          "The signal as it happens, then the same home over two days."),
+   ("How do you avoid false alarms?", "<p>Pets and curtains move too. Too many false alarms and people stop looking.</p><p>So the sensitivity screen doesn't ask you to pick a number and hope. It tells you what each level will alert you to.</p>"),
+   hs_fig(hs_play("sense", "Close-up of the sensitivity slider. As it moves, the list below changes between a person, a large dog, a cat and a curtain."),
+          "The list answers back as the slider moves."),
+   ("What happens when it breaks?", "<p>I redesigned the errors on the dashboard. Each one now explains the problem clearly and guides you to the fix: what happened, what still works, and what to do next.</p>"),
+   hs_fig(hs_play("error", "Close-up of an error. Before, it only says something went wrong. After, it names the room, says what still works and how to fix it, and the fix works."),
+          "The same fault, before and after. Sample wording, written for this page."),
+   ("STAGE", "Looking back"),
+   ("What did you learn?", "<p>Every word in an alert does the job a video feed normally does. If the words are vague, people fill the gap with worry.</p>"),
+  ])
 
 MOCK_MITRA = """
 <div class="stage stage--mitra" aria-hidden="true"><div class="stage__inner">
@@ -1296,7 +1401,7 @@ TRAVEL_CASE = dict(slug="travel", q="Is it approved? Where's my money?",
 CASES = [
  dict(slug="wardio", q="What if the patient came back tomorrow?",
   dek="Wardio, a virtual hospital ward that helps MBBS students learn by making real decisions",
-  meta="My own product, live on Google Play. Founder and designer, 2026.",
+  meta="My own product. Founder and designer, 2026.",
   facts=[("Role", "Founder, product designer, builder"), ("Platform", "Android, built in Flutter"), ("Rating", f'<a href="{PLAY}" rel="noopener">4.9 on Google Play</a>'), ("Cases", "54 patient cases")],
   mock=MOCK_WARDIO, hero=wardio_stream(), cap="Real screens from the live app.",
   learned=[
@@ -1337,24 +1442,10 @@ CASES = [
   ]),
  MITRA_CASE,
  ILL_CASE,
- dict(slug="homesense", q="How do you trust a sensor you can't see?",
-  dek="HomeSense, a camera-free smart home app for Deutsche Telekom",
-  meta="Deutsche Telekom, through F1 Design Agency. Led UX, 2024 to 2025.",
-  facts=[("Role", "Senior UI/UX designer, UX lead"), ("Client", "Deutsche Telekom"), ("Agency", "F1 Design Agency"), ("Year", "2024 to 2025")],
-  mock=MOCK_HOMESENSE, cap=REC,
-  short=["HomeSense notices movement at home using Wi-Fi signals, not cameras.",
-         "No video means nothing to look at, so trust has to come from clarity.",
-         "I led the UX: simple navigation, plain real-time alerts and a calm visual style."],
-  talk=[
-   ("What is HomeSense?", "<p>A smart home app for Deutsche Telekom that detects movement using the Wi-Fi signals already in your home. No cameras anywhere.</p>"),
-   ("Why is that a design problem?", "<p>With a camera, you can see what happened. Here there's nothing to look at. You get an alert about something invisible, inside your own home.</p><p>That can feel reassuring or deeply unsettling. The difference is mostly design.</p>"),
-   ("What did you go for?", "<p>Calm.</p><ul><li>Alerts say what happened, where and when, in plain words.</li><li>Navigation stays simple, so nobody hunts for settings while they're worried.</li><li>The visual style is quiet on purpose, so a real alert stands out when it matters.</li></ul><p>Privacy came first in every decision, because \"no cameras\" is the reason people would choose it.</p>"),
-   ("PULL", "When the technology is invisible, the interface is the product."),
-   ("What did you learn?", "<p>Every word in an alert does the job a video feed normally does. If the words are vague, people fill the gap with worry.</p>"),
-  ]),
+ HS_CASE,
  ROSTER_CASE,
  TRAVEL_CASE,
- dict(slug="field-it", q="What does a site manager need in the first five seconds?",
+ dict(slug="field-it", script="map.js", q="What does a site manager need in the first five seconds?",
   dek="An IT operations portal for a UN agency's field offices",
   meta="Advance Solutions, portal redesign. 2026.",
   facts=[("Role", "Senior UX designer"), ("Company", "Advance Solutions"), ("Platform", "ServiceNow, web maps"), ("Year", "2026")],
@@ -1404,7 +1495,9 @@ def case_page(c):
     for q, a in c["talk"]:
         if q == "STAGE":
             step += 1
-            talk.append(f'<div class="stage-head" id="step-{step}"><p class="stage-head__n">{c.get("stage_word", "Step")} {step}</p><h2>{a}</h2></div>')
+            word = c.get("stage_word", "Step")
+            label = f'<p class="stage-head__n">{word} {step}</p>' if word else ""
+            talk.append(f'<div class="stage-head" id="step-{step}">{label}<h2>{a}</h2></div>')
         elif q == "FIG":
             talk.append(a)
         elif q == "PULL":
@@ -1412,7 +1505,7 @@ def case_page(c):
         else:
             talk.append(f'<div class="qa"><{qtag} class="q">{q}</{qtag}><div class="a">{a}</div></div>')
     body = f"""
-<article><div class="wrap">
+<article class="case">{light_cord()}<div class="wrap">
  <div class="case-top">
   <a class="back" href="{c.get('back', '/#work')}">All work</a>
   <h1>{c['q']}</h1>
@@ -1421,7 +1514,7 @@ def case_page(c):
   <dl class="facts">{facts}</dl>
  </div>
  <figure class="case-fig">{c.get('hero', c['mock'])}{NDA.format(c['cap'])}</figure>
- <section class="shortv" aria-labelledby="sv"><h2 id="sv">The short version</h2><ul>{short}</ul></section>
+ <section class="shortv" id="story" aria-labelledby="sv"><h2 id="sv">The short version</h2><ul>{short}</ul></section>
  {c.get('after_short', '')}
  <section class="talk" aria-label="The story">{''.join(talk)}</section>
  {learned_block(c.get("learned"))}
@@ -1429,7 +1522,7 @@ def case_page(c):
 </div></article>
 """
     title = f"{c['q']} | Srikanth Gowda"
-    return head(title, c["dek"], map_js=(c["slug"] == "field-it")) + body + CONTACT
+    return head(title, c["dek"], script=c.get("script", "")) + body + CONTACT
 
 
 # ---------------------------------------------------------------- home
@@ -1442,13 +1535,41 @@ UN_CARDS = [
 ]
 
 
+def praise():
+    """The Google Play rating on the Wardio card, with one short review at a time. The full reviews are read out from the strip below the board."""
+    said = {n: t for n, _, t in REVIEWS}
+    lines = []
+    for n, part in (("Akshaya J.", "Absolutely loving this app"), ("Prabhat V.", "A game-changer for viva prep!!!!"), ("Afreed M.", "amazing for learning"),
+                    ("Sanket N.", "very good app for medical students"), ("Ubaidur R.", "fabulous app")):
+        assert part in said[n], n  # Always their own words
+        lines.append(f'<span class="praise__line{"" if lines else " is-on"}"><q>{part}</q> {n}</span>')
+    return f"""<div class="praise">
+     <p class="praise__score" role="img" aria-label="Rated 4.9 out of 5 stars on Google Play"><b>4.9</b><span class="praise__stars">{STAR * 5}</span><span class="praise__src">on Google Play</span></p>
+     <p class="praise__say" aria-hidden="true">{''.join(lines)}</p>
+    </div>"""
+
+
+def pinned(pic, title, text, foot, href="", link=None, soon="", cls="", extra=""):
+    """One case study as a postcard pinned to the board. The title's link covers the whole card."""
+    go = f'<span class="pinned__read">Read the case study</span>' if href else f'<span class="pinned__soon">{soon}</span>'
+    if link:
+        go += f'<a class="pinned__out" href="{link[1]}">{link[0]}{EXT}<span class="sr"> (opens in a new tab)</span></a>'
+    return f"""
+   <article class="pinned {cls}"><i class="pinned__pin" aria-hidden="true"></i>
+    {f'<div class="pinned__pic">{pic}</div>' if pic else ''}
+    <div class="pinned__body"><h3>{f'<a href="{href}">{title}</a>' if href else title}</h3><p>{text}</p></div>
+    {extra}
+    <p class="pinned__go">{go}</p>
+    <p class="pinned__foot">{foot}</p>
+   </article>"""
+
+
 def un_section():
-    cards = []
-    for slug, client, name, text, img, alt, w, h in UN_CARDS:
-        cards.append(f'''<a class="un__card un__card--{slug}" href="/work/{slug}">
-    <span class="un__img"><img src="{img}" alt="{alt}" width="{w}" height="{h}" loading="lazy" decoding="async"></span>
-    <span class="un__body"><span class="un__client">{client}</span><h3>{name}</h3><span class="un__text">{text}</span><span class="un__cta">Read the case study</span></span>
-   </a>''')
+    cards = [pinned(f'<div class="un__img un__img--{slug}"><img src="{img}" alt="{alt}" width="{w}" height="{h}" loading="lazy" decoding="async"></div>',
+                    name, text, client, href=f"/work/{slug}")
+             for slug, client, name, text, img, alt, w, h in UN_CARDS]
+    cards.append(pinned("", "Volunteer Pro", "Volunteering on ServiceNow: find an opportunity, sign up, log the hours, report the impact.",
+                        "UN and nonprofit teams", soon="Case study coming soon", cls="pinned--note"))
     return f"""
 <section class="section un" id="unicef" aria-labelledby="un-h"><div class="wrap">
   <div class="un__head">
@@ -1456,56 +1577,89 @@ def un_section():
    <p class="un__lead">Tools for the people who keep UN programmes moving.</p>
    <p class="un__intro">Built at Advance Solutions on ServiceNow, where policy, budgets and approvals shape every screen. Each one starts with how the work really happens, not with the org chart.</p>
   </div>
-  <div class="un__grid">{''.join(cards)}</div>
-  <div class="un__soon">
-   <div><span class="un__client">UN and nonprofit teams</span><h3>Volunteer Pro</h3><p>Volunteering on ServiceNow: find an opportunity, sign up, log the hours, report the impact.</p></div>
-   <span class="un__tag">Case study coming soon</span>
-  </div>
+  <div class="board board--row"><div class="board__felt">{''.join(cards)}
+  </div></div>
 </div></section>"""
 
 
 FEATURED = ["wardio", "mitra", "illuminaite", "homesense"]
-SOON = {"homesense"}  # shown on the home page, but the full story is not out yet
 UN_WORK = ["experts-roster", "travel"]  # the standalone UNICEF and UN section
-STORY_ORDER = [x for x in FEATURED if x not in SOON] + UN_WORK
+STORY_ORDER = FEATURED + UN_WORK
+
+
+def room_gate(home):
+    """Runs in the head, before the first paint. Sets night by Bangalore's clock (or by the cord, if it was pulled in this tab).
+    On the home page it also covers the page when the window intro is about to play, so nothing flashes up early.
+    The intro plays once per tab, never on a link to a section, and never with reduced motion.
+    Backticks on purpose: the build curls straight quotes in anything between tags, which would break this script."""
+    intro = ('try{if(!location.hash&&!sessionStorage.getItem(`blr`)&&!matchMedia(`(prefers-reduced-motion: reduce)`).matches)p.classList.add(`blr-intro`)}catch(e){}') if home else ""
+    return (
+        '<script>{const p=document.documentElement,t=new Intl.DateTimeFormat(`en-GB`,{timeZone:`Asia/Kolkata`,hour:`2-digit`,minute:`2-digit`,hourCycle:`h23`}).format(new Date());'
+        'let cord;try{cord=sessionStorage.getItem(`blr-night`)}catch(e){}'
+        'if(cord?cord===`1`:t<`06:30`||t>=`18:30`)p.classList.add(`is-night`);' + intro + '}</script>')
+
+
+def light_cord():
+    """The light cord. Pulling it switches the page between day and night (assets/room.js)."""
+    return ('<button class="cord" type="button"><svg class="cord__rope" width="4" height="4" aria-hidden="true"><path/><path/></svg>'
+            '<img class="cord__bob" src="/assets/window/cord.webp" alt="" width="270" height="444">'
+            '<span class="cord__hint">Pull for night</span></button>')
+
+
+# What the markers in the full view of the city say, and where they sit in the picture (0 to 1 from the top left).
+CITY_SPOTS = [
+    ("Vidhana Soudha", "The seat of Karnataka's state government, finished in 1956.", 0.42, 0.235),
+    ("UB City", "Bangalore's own little Empire State Building.", 0.825, 0.225),
+    ("Namma Metro", "The quickest way across town. Wait for the next train.", 0.89, 0.437),
+    ("Cubbon Park", "About 300 acres of old trees in the middle of the city.", 0.875, 0.615),
+    ("Pink trumpet trees", "They turn whole streets pink early in the year.", 0.118, 0.675),
+]
+
+
+def hero_window():
+    """The window on Bangalore above the headline. Behaviour is in assets/window.js, pictures in assets/window/."""
+    alt = "Illustration of the Vidhana Soudha in Bangalore, with pink trumpet trees, a busy road and the city skyline."
+    return f"""
+  <div class="blr">
+    <div class="blr__win">
+      <div class="blr__view">
+        <div class="blr__scene">
+          <noscript><img src="/assets/window/city-day-1000.webp" alt="{alt}"></noscript>
+          <img class="blr__city" data-look="day" alt="{alt}"><img class="blr__city" data-look="cloud" alt="{alt}"><img class="blr__city" data-look="night" alt="{alt}">
+          <canvas class="blr__street" width="1200" height="880" aria-hidden="true"></canvas><canvas class="blr__rain" width="600" height="440" aria-hidden="true"></canvas>
+        </div>
+        <img class="blr__sash blr__sash--top" src="/assets/window/sash-top.webp" alt="" fetchpriority="high"><i class="blr__glass blr__glass--top"></i>
+        <div class="blr__sash blr__sash--low"><i class="blr__glass"></i><img src="/assets/window/sash-low.webp" alt="" fetchpriority="high"><span class="blr__shade"><i></i></span></div>
+      </div>
+      <img class="blr__frame" src="/assets/window/frame.webp" alt="" fetchpriority="high">
+      <button class="blr__hit" type="button" aria-label="Open the window and hear Bangalore"></button><div class="blr__lift" aria-hidden="true"></div>
+      <canvas class="blr__sill" aria-hidden="true"></canvas>
+    </div>
+    <div class="blr__acts"><button class="blr__enter" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2H2v4M10 2h4v4M6 14H2v-4M10 14h4v-4"/></svg>See the full city</button><button class="blr__sound" type="button" hidden>Mute</button></div>
+    <div class="blr-city" role="dialog" aria-modal="true" aria-label="Bangalore, the full view" hidden>
+      <p class="blr-city__now"><b>Bangalore right now</b><span></span></p>
+      {"".join(f'<button class="blr-city__spot" type="button" data-x="{x}" data-y="{y}"><i></i><span><b>{n}</b>{t}</span></button>' for n, t, x, y in CITY_SPOTS)}
+      <p class="blr-city__tip">Look around. Tap an auto and it answers.</p>
+      <span class="blr-city__beep" aria-hidden="true" hidden></span>
+      <div class="blr-city__bar"><button class="blr-city__exit" type="button">Back to the window</button><button class="blr-city__light" type="button">Night</button><button class="blr-city__mute" type="button">Mute</button></div>
+    </div>
+  </div>
+  <script src="/assets/window-street.js" defer></script><script src="/assets/window.js" defer></script><script src="/assets/board.js" defer></script>"""
+
+
+WINDOW_INTRO = """<div class="blr-sheet" aria-hidden="true"></div><div class="blr-hello" aria-hidden="true"><p>Welcome to Bangalore<small></small></p></div>"""
 
 
 def home():
     by = {c["slug"]: c for c in CASES}
     work = []
-    proof = f"""
-  <div class="proof2" aria-label="Google Play reviews of Wardio">
-   <div class="proof2__head">
-    <a class="rating rating--play" href="{PLAY}" target="_blank" rel="noopener" aria-label="Wardio, rated 4.9 out of 5 on Google Play (opens in a new tab)"><span class="rating__num">4.9</span>{STARS5}<img class="rating__badge" src="{BADGE}" alt="" width="646" height="250" decoding="async"></a>
-   </div>
-   {rvm_html()}
-  </div>"""
+    # Each picture on the board is the project's own mock.
     for s in FEATURED:
         c = by[s]
-        if s in SOON:
-            work.append(f"""
-  <div class="work-item"><div class="work work--soon">
-   <h3 class="work__q">{c['q']}</h3>
-   <p class="work__meta"><b>{c['dek']}.</b> {c['meta']}</p>
-   <p class="work__tag">Project details coming soon</p>
-   {c['mock']}
-  </div></div>""")
-            continue
-        if c.get("live"):
-            work.append(f"""
-  <div class="work-item"><a class="work" href="/work/{s}">
-   <h3 class="work__q">{c['q']}</h3>
-   <p class="work__meta"><b>{c['dek']}.</b> {c['meta']}</p>
-  </a>
-  {c['hero']}
-  <div class="work__links"><a class="work__more" href="/work/{s}">Read how Mitra was designed</a>{ext_link("View project", c["project"]) if c.get("project") else ""}</div></div>""")
-            continue
-        work.append(f"""
-  <div class="work-item"><a class="work" href="/work/{s}">
-   <h3 class="work__q">{c['q']}</h3>
-   <p class="work__meta"><b>{c['dek']}.</b> {c['meta']}</p>
-   {c['mock']}
-  </a>{proof if s == 'wardio' else ''}{'<div class="work__links">' + ext_link(c.get("project_label", "View project"), c["project"]) + '</div>' if c.get("project") else ''}</div>""")
+        name, _, rest = c["dek"].partition(",")
+        work.append(pinned(c["mock"], c["q"], f"<b>{name}</b>,{rest}.", c["meta"], href=f"/work/{s}",
+                           link=(c.get("project_label", "View project"), c["project"]) if c.get("project") else None,
+                           cls=f"pinned--{s}", extra=praise() if s == "wardio" else ""))
     small = [
         (by["travel"]["q"], "Travel requests for UN agencies on ServiceNow. The form was asking the wrong person first.", "/work/travel", "Read the story"),
         (by["field-it"]["q"], "An IT operations portal for field offices. A map, an action queue, and the right reading order.", "/work/field-it", "Read the story"),
@@ -1515,106 +1669,25 @@ def home():
         link = f'<a class="mini__link" href="{href}">{cta}<span class="sr"> about {t}</span></a>' if href else '<span class="mini__soon">Case study on request</span>'
         cards.append(f'<div class="mini"><h3>{t}</h3><p>{d}</p>{link}</div>')
 
-    exp = [
-        ("Advance Solutions", "Senior UI/UX designer", "ServiceNow products for UN agencies and nonprofits, including Volunteer Pro, Travel and Expenses, and Mitra. Accessibility compliance is part of the day job.", "2025 to now"),
-        ("Wardio", "Founder and designer", "My own medical learning app, live on Google Play.", "Now"),
-        ("F1 Design Agency", "Senior UI/UX designer", "Led UX for HomeSense, a camera-free smart home app for Deutsche Telekom.", "2024 to 2025"),
-        ("ISEYON Analytics", "Lead UI/UX designer", "Dashboards and prototypes that made data science readable. Mentored junior designers.", "2022 to 2023"),
-        ("Kindred Group", "UI designer", "Redesigned a complex payment page: <em>15% fewer drop-offs</em> and <em>25% more successful payments</em>. Helped build a design system used by several teams.", "2019 to 2021"),
-        ("Numerify, now Digital.ai", "Senior UI/UX designer", "Analytics dashboards on MicroStrategy, and layout guidance for developers.", "2014 to 2019"),
-    ]
-    rows = "".join(f'<div class="earlier__row"><div class="earlier__co">{a}<span>{b}</span></div><p class="earlier__what">{c}</p><div class="earlier__yr">{d}</div></div>' for a, b, c, d in exp)
-
-
     body = f"""
-<section class="hero"><canvas class="hero__bg" aria-hidden="true"></canvas><script src="/assets/herobg.js" defer></script><div class="wrap">
+<section class="hero hero--window">{light_cord()}<div class="wrap">{hero_window()}
   <h1 aria-label="I make complicated work feel calm, simple, clear, fast and human."><span aria-hidden="true">I make complicated work feel <span class="swap"><span class="swap__w is-on">calm.</span><span class="swap__w">simple.</span><span class="swap__w">clear.</span><span class="swap__w">fast.</span><span class="swap__w">human.</span></span></span></h1>
   <script src="/assets/hero.js" defer></script>
   <p class="hero__intro">Senior product designer, <strong>13 years</strong>. I build design systems, in Figma or straight in code, and use AI to turn them into working products fast.</p>
   <p class="hero__status">Open to senior product design roles</p>
-</div></section>
+  {cv("cv-spot--hero")}
+</div>{WINDOW_INTRO}</section>
 
 <section class="section" id="work" aria-labelledby="wk"><div class="wrap">
   <h2 class="section-title" id="wk">Selected work</h2>
-  <div class="work-list">{''.join(work)}</div>
+  <div class="board"><div class="board__felt">{''.join(work)}
+  </div></div>
   <p class="figcap figcap--list">HomeSense screens are recreated for this site, as the real ones are under NDA. All other screens are real.</p>
 </div></section>
 {un_section()}
-
-<section class="section how" aria-labelledby="hw"><div class="wrap">
-  <h2 class="section-title" id="hw">How I work</h2>
-  <div class="how2">
-    <div class="how2__side">
-      <p class="how__lead">Research, define, design, test, ship.</p>
-      <p class="how__intro">The same five steps on every project, from a UN portal to my own app. AI helps inside each step, so I reach people and decisions sooner. It never replaces a step.</p>
-      <p class="how__tools">Figma for design and prototypes. Claude, Claude Code and Cursor for speed.</p>
-    </div>
-    <ol class="how2__list">
-      <li class="how2__row">
-        <span class="how2__n">1</span>
-        <h3>Understand the people</h3>
-        <p>I start with the people who'll use it: talking to them, watching how the work really happens, and reading the data. On Wardio, a survey of MBBS students turned a study planner into a virtual hospital ward.</p>
-        <p class="how2__ai"><b>With AI</b> I summarise interviews, policies and long rulebooks quickly, so more of my time goes to people.</p>
-        <a href="/work/wardio">See the Wardio survey</a>
-      </li>
-      <li class="how2__row">
-        <span class="how2__n">2</span>
-        <h3>Define the problem</h3>
-        <p>I turn what I learn into one clear problem, the journeys that matter, and how we'll know it worked. On Mitra, laying the product over a real ServiceNow project showed the missing step: stakeholder review.</p>
-        <p class="how2__ai"><b>With AI</b> I get first drafts of journey maps and requirements, then I correct them.</p>
-        <a href="/work/mitra">See Mitra</a>
-      </li>
-      <li class="how2__row">
-        <span class="how2__n">3</span>
-        <h3>Design and prototype</h3>
-        <p>Flows before screens, and screens built on a design system. I prototype so people react to something they can click. For UNICEF's Experts Roster, the team clicked through four home page directions before we chose one.</p>
-        <p class="how2__ai"><b>With AI</b> Claude Code and Cursor turn approved designs into working prototypes with real data, in hours instead of weeks.</p>
-      </li>
-      <li class="how2__row">
-        <span class="how2__n">4</span>
-        <h3>Test and improve</h3>
-        <p>Usability sessions, accessibility checks and real use. When people struggle, the design changes. On Wardio, students kept coming back for the patients, not the planner, so the patients moved to the front.</p>
-        <p class="how2__ai"><b>With AI</b> I test AI features the way a user would, with tough cases, and log exactly how they fail.</p>
-        <a href="/work/wardio">See Wardio</a>
-      </li>
-      <li class="how2__row">
-        <span class="how2__n">5</span>
-        <h3>Ship it, and keep it consistent</h3>
-        <p>Clear specs, design review of what gets built, and a design system developers can trust. Mitra's lives in code: tokens, examples and references for 120+ components.</p>
-        <p class="how2__ai"><b>With AI</b> coding agents read my design system rules before they write a line, so what they build stays on brand.</p>
-        <figure class="codecard">
-          <figcaption>AGENTS.md, from Mitra</figcaption>
-<pre><code>Only use these Tailwind classes for colors.
-NEVER use hardcoded hex values, slate-*, zinc-*,
-emerald-*, or any other raw color classes.
-
-<span class="tk">bg-background</span>    Page/viewport background
-<span class="tk">bg-card</span>          Card, panel, modal background
-<span class="tk">bg-brand-green</span>   Primary action button fill
-<span class="tk">text-foreground</span>  Primary text (headings, body, labels)</code></pre>
-        </figure>
-        <a href="/work/mitra">See Mitra</a>
-      </li>
-    </ol>
-  </div>
-</div></section>
-
-
-
-<section class="section" id="about" aria-labelledby="ab"><div class="wrap">
-  <h2 class="section-title" id="ab">About</h2>
-  <div class="about">
-    <p class="about__lead">I'm Srikanth. I've spent 13 years turning heavy, rule-filled products into screens people can actually finish.</p>
-    <div class="about__body">
-      <p>I've designed analytics dashboards, payment flows, a smart home app, enterprise portals for UN agencies, and AI tools. I also build. Wardio is my own app, and I lead both its design and its build in Flutter.</p>
-      <p><strong>Tools:</strong> Figma (component libraries, tokens, variables, auto layout), Claude Code and Cursor for building, React and Flutter.</p><p>I live in Bangalore and have also worked in Sweden. I studied at Jain University and hold a certification from HFI.</p>
-    </div>
-  </div>
-  <div class="earlier" style="margin-top:clamp(48px,7vw,80px)">{rows}</div>
-</div></section>
 """
     return head("Srikanth Gowda, product designer",
-                "Senior product designer with 13 years across consumer apps, AI products and enterprise software.") + body + CONTACT
+                "Senior product designer with 13 years across consumer apps, AI products and enterprise software.", home=True) + body + CONTACT
 
 
 def main():
@@ -1646,7 +1719,8 @@ def main():
     (OUT / "index.html").write_text(ext_tabs(typo(home())), encoding="utf-8")
     for c in CASES:
         (OUT / "work" / f"{c['slug']}.html").write_text(ext_tabs(typo(case_page(c))), encoding="utf-8")
-    (OUT / "vercel.json").write_text('{\n  "cleanUrls": true,\n  "trailingSlash": false\n}\n', encoding="utf-8")
+    (OUT / "vercel.json").write_text(VERCEL, encoding="utf-8")
+    (OUT / "unavailable.html").write_text(UNAVAILABLE, encoding="utf-8")
     print("built", [p.name for p in OUT.rglob("*.html")])
 
 
