@@ -34,7 +34,8 @@ Needs Python 3.11 or newer. Nothing to install.
 - No em dashes, arrows or middle dots in page text.
 - External links open in a new tab. The build adds this.
 - Straight quotes become curly quotes. The build does this too.
-- Pages carry `noindex` until the site goes live for search.
+- Search engines may list every page in `STORY_ORDER` and the home page. `sitemap.xml` and `robots.txt` are made by the build. The CV carries `noindex`, as it has a phone number in it.
+- `assets/share.jpg` is the picture people see when they share a link to the site.
 
 ## Deploy
 

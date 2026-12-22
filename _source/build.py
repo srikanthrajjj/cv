@@ -3,6 +3,7 @@ import sys, pathlib
 
 OUT = pathlib.Path(sys.argv[1])
 EMAIL = "srikanthrajj@gmail.com"
+SITE = "https://srikanthgowda.vercel.app"
 PLAY = "https://play.google.com/store/apps/details?id=in.wardio.app"
 EXT = '<svg class="ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg>'
 BADGE = "https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png"
@@ -12,7 +13,7 @@ FAVICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox
            "%3Ccircle cx='22' cy='10' r='4' fill='%232F48F5'/%3E%3C/svg%3E")
 
 
-def head(title, desc, script="", home=False):
+def head(title, desc, script="", home=False, path="/", listed=True):
     js = f'<script src="/assets/{script}" defer></script>' if script else ""
     # Every page is the same room: a warm wall, and the place, time and weather under the name.
     brand = '<div class="place"><a class="brand" href="/">Srikanth Gowda</a><p>Bangalore, India</p><p class="place__time"></p><p class="place__sky"></p></div>'
@@ -23,9 +24,16 @@ def head(title, desc, script="", home=False):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <meta name="description" content="{desc}">
-<meta name="robots" content="noindex">
+{"" if listed else '<meta name="robots" content="noindex">' + chr(10)}<link rel="canonical" href="{SITE}{path}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{SITE}{path}">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
+<meta property="og:image" content="{SITE}/assets/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A white window on a warm wall, looking out over Bangalore. Srikanth Gowda, senior product designer.">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#EADFC9">
 <link rel="icon" href="{FAVICON}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -56,23 +64,26 @@ def head(title, desc, script="", home=False):
 """
 
 
-# The whole site asks search engines to stay away. A PDF can't say so itself, so the server says it for the CV.
+# Search engines may list every page except the CV, which has a phone number in it. A PDF can't say so itself, so the server says it.
 # Visitors from the countries in BLOCKED are sent to a short notice (unavailable.html) before any page, or the CV, is served.
 # Vercel tells the country from the visitor's internet address, so a VPN gets past it. To open the site to a country again,
 # take it off the list. For more than one, put a | between them, as in "US|CA". For nobody, use "none". Then rebuild and push.
+# The robots in PREVIEWS only fetch the picture and title for a link someone shares, mostly from the US, so they are let through.
+# Google's are not: its rule is that a site which blocks a country must block Google's robots from there too.
 BLOCKED = "US"
+PREVIEWS = "LinkedInBot|Slackbot|Twitterbot|facebookexternalhit|WhatsApp/|TelegramBot|Discordbot|SkypeUriPreview"
 VERCEL = """{
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
-    { "source": "/((?!unavailable$|assets/).*)", "has": [{ "type": "header", "key": "x-vercel-ip-country", "value": "^(BLOCKED)$" }], "destination": "/unavailable", "permanent": false },
+    { "source": "/((?!unavailable$|robots.txt$|sitemap.xml$|assets/).*)", "has": [{ "type": "header", "key": "x-vercel-ip-country", "value": "^(BLOCKED)$" }], "missing": [{ "type": "header", "key": "user-agent", "value": ".*(PREVIEWS).*" }], "destination": "/unavailable", "permanent": false },
     { "source": "/assets/cv/(.*)", "has": [{ "type": "header", "key": "x-vercel-ip-country", "value": "^(BLOCKED)$" }], "destination": "/unavailable", "permanent": false }
   ],
   "headers": [
     { "source": "/assets/cv/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] }
   ]
 }
-""".replace("BLOCKED", BLOCKED)
+""".replace("BLOCKED", BLOCKED).replace("PREVIEWS", PREVIEWS)
 UNAVAILABLE = """<!doctype html>
 <html lang="en">
 <head>
@@ -226,14 +237,12 @@ MOCK_WARDIO = f"""
  {shot("ward-home", "dev--side", lazy=False)}{shot("history-chat", "dev--main", lazy=False)}{shot("discharge", "dev--side", lazy=False)}
 </div></div>"""
 
-# Every written review on Google Play (December 2026), word for word. Rating-only reviews have no text.
+# Written reviews on Google Play (December 2026), word for word. Two one-word ones are left out.
 REVIEWS_TOP = [
  ("Prabhat V.", "Sep 2026", "Wonderful app. It totally replicates the way questions are asked in final prof viva. A game-changer for viva prep!!!! Once you solve a case on this app, you get confident in it."),
  ("Sanket N.", "Oct 2026", "very good app for medical students"),
  ("Omkar D.", "Oct 2026", "great app, i started using it today and I had great experience of learning as real rounds and attending patients"),
  ("Akshaya J.", "Oct 2026", "Absolutely loving this app"),
- ("RLN", "Oct 2026", "super"),
- ("Shiv S.", "Oct 2026", "best"),
 ]
 REVIEWS_BOTTOM = [
  ("Omkar N.", "Sep 2026", "This is what a medical student want ... This app is going to increase my practical knowledge by 10x"),
@@ -315,20 +324,6 @@ def gallery(title, intro, items):
 </figure>"""
 
 
-GAL_TOOLS = gallery("The tools underneath", "The planner and logbook stayed as quiet helpers, next to lessons built on demand.", [
- ("logbook", "Logbook, offline", "Log cases on the ward with no signal. Export a PDF for colleges that still want paper."),
- ("pocket", "Offline Ward Pocket", "Normal values and quick reference cards for rounds, even without a network."),
- ("timer", "Study timer", "Pick a length and it splits into focus blocks with short breaks."),
- ("learn", "Lessons on demand", "Type any topic and Ananya builds a short lesson around it. Recommended topics wait below."),
- ("lesson-doc", "Lesson from your notes", "Upload a PDF or snap your pages. It pulls out the key points into up to 20 cards, and says openly that it's still learning."),
-])
-
-GAL_BACK = gallery("Small reasons to come back", "A record of your patients, and a little friendly competition.", [
- ("discharged", "The discharge file", "Every patient you treated, and how it ended. Famous cases mix in a little history."),
- ("rank", "Points you earn", "Points come only from work on your own ward. The next rank is always in view."),
- ("league", "The league", "Weekly and all-time boards, with your own row always pinned. Other names are blurred here."),
-])
-
 GAL_ASK = gallery("Ask Ananya, the AI tutor", "It shows its work, names its sources and turns every answer into practice.", [
  ("ask-thinking", "Says what it's doing", "While it thinks, it tells you what it's working out. No empty spinner."),
  ("ask-answer", "Built to scan", "Short sections, first steps first. The daily limit sits in the header, so it never surprises."),
@@ -337,14 +332,6 @@ GAL_ASK = gallery("Ask Ananya, the AI tutor", "It shows its work, names its sour
  ("ask-quiz", "One question at a time", "Clinical questions, written the way exams ask them, with progress on top."),
  ("ask-feedback", "Explains straight away", "Answer, and it shows the right option and why, before you move on."),
 ])
-
-GAL_PRACTICE = gallery("Practice when there's no time for a case", "Three doors: full cases, a viva, and games that take a minute.", [
- ("viva", "Choose your examiner", "From calm to strict. The speaker button lets you hear them before you start."),
- ("games", "Short drills", "Most games take under a minute, for the gap between classes."),
- ("wheel", "Mystery Wheel", "One spin, one question. The wheel leans toward what you keep missing."),
- ("mcq", "MCQs by subject", "About 200 questions per subject, all free, and checked by doctors."),
-])
-
 
 # Image stream header for the Wardio page: two rails of real screens flying out of a vanishing point.
 # Adapted from the Image Stream Hero idea on 21st.dev, rebuilt as plain HTML and CSS keyframes.
@@ -529,9 +516,15 @@ ILL_CASE = dict(slug="illuminaite", q="What if you could just ask, and IT got it
   meta="Advance Solutions. A concept our VP asked for, and liked. December 2026.",
   facts=[("Role", "Lead designer: concept, design system, prototype"), ("Company", "Advance Solutions"), ("Timeline", "Under a week, 8 to 11 December 2026"), ("Result", "Liked by the VP. Components ready for production")],
   mock=MOCK_ILL, cap="Real screens from the working prototype. People, requests and systems are sample data.",
-  short=["Our VP asked a big question: what would an AI-first alternative to ServiceNow look like? One that works like Otto, ServiceNow's new AI agent, where you say what you need and the work gets done.",
-         "In under a week I shaped the concept, built the design system in code, and shipped a working prototype for four roles. Ravi, who runs service operations and the admin side, is the main persona. Rahul, Daniel and Aisha are the secondary roles.",
+  short=["Our VP asked a big question: what would an AI-first alternative to ServiceNow look like? One where you say what you need and the work gets done.",
+         "In under a week I shaped the concept, built the design system in code, and shipped a working prototype for four roles.",
          "The VP liked it. The components live in Storybook, tested for accessibility, and are ready to go to production."],
+  decisions=[
+   ("Start in code, not slides.", "An idea that lives in slides dies in slides. I built the system in code from the first day, so every screen would be real and every part reusable."),
+   ("Show the work, not the magic.", "The agent shows what it will do, what it touched and where facts came from."),
+   ("People approve, the system enforces.", "Sensitive actions arrive as previews with a clear approve step."),
+   ("Quiet by default, bright on purpose.", "Green appears only where something is actionable, live or AI, so it always means something."),
+  ],
   after_short=process_nav("How the week went", [
     ("Foundations", "Tokens, theme, Storybook and AI components"),
     ("The main persona", "Ravi: home, AI agents, flows and the 3D map"),
@@ -541,41 +534,32 @@ ILL_CASE = dict(slug="illuminaite", q="What if you could just ask, and IT got it
   staged=True, stage_word="Day",
   talk=[
    ("STAGE", "Foundations"),
-   ("What was the brief?", "<p>Short and open. Our VP wanted to see what an AI-first service desk could look like, one that could stand next to ServiceNow.</p><p>The reference was Otto, ServiceNow's new AI agent. Instead of hunting through menus and forms, you tell it what you need, and it routes the work and gets it done. I had one week to make the idea real enough to judge.</p>"),
-   ("Why start with a design system?", "<p>Because an idea that lives in slides dies in slides. I skipped Figma and built the system in code from the first day, so every screen would be real and every part reusable.</p><ul><li><strong>Design tokens in three layers:</strong> raw values, then meaning, then components. Every colour, radius, motion and layer comes from tokens, so light and dark come from the same components.</li><li><strong>One theme:</strong> neutral surfaces with a bright green for what is live, actionable or AI. Light and dark use the same parts, so the current look runs through the whole product.</li><li><strong>Accessible components</strong> in the <strong>@illuminaite/widgets</strong> package, plus AI parts: a prompt box, streaming answers, a thinking indicator that says what it's doing, plans and approvals.</li></ul>"),
-   ("How does Storybook speed the work up?", "<p>Every component is built once and shared across all four role views. Each component has one Storybook page with the same parts in the same order: docs, a live playground, variants, edge cases and dark mode.</p><p>So a state is tested once and works everywhere. A designer or developer changes any prop in the Controls panel without touching code, and an automated accessibility check runs on every story. The pages for all four roles are in Storybook too, built from those same parts. Every branch publishes its own Storybook link, so reviews happen on real components, not screenshots.</p>"),
+   ("What was the brief?", "<p>Short and open. The reference was Otto, ServiceNow's new AI agent. Instead of hunting through menus and forms, you tell it what you need, and it routes the work and gets it done. I had one week to make the idea real enough to judge.</p>"),
+   ("Why start with a design system?", "<p>So a state is tested once and works everywhere. Every component is built once and shared across all four role views, and light and dark come from the same parts. Every branch publishes its own Storybook link, so reviews happen on real components, not screenshots.</p>"),
    ("FIG", afig(ishot("il-sb"), [
-       (9.0, 80.3, "Every state in one place", "Docs, Playground, Variants, Edge cases and Dark sit side by side on one page. Add a state once and every screen that uses the component gets it."),
-       (60.0, 14.0, "The real component", "The preview runs the shipping component, not a picture of it, so what a reviewer sees is what the product gets."),
-       (21.3, 72.1, "Controls", "Change any prop from the Controls panel and the preview updates at once. No code, no mock file, no rebuild."),
-       (46.6, 72.1, "Accessibility", "Every story runs an automated accessibility check, so a broken state fails before review, not after release."),
-     ], "Storybook, open on the Data grid component. Everything a builder or reviewer needs sits on one page.")),
-   ("What were the design rules?", "<p>I wrote six principles before designing screens. Four did most of the work:</p><ul><li><strong>Quiet by default, bright on purpose.</strong> Green appears only where something is actionable, live or AI, so it always means something.</li><li><strong>Show the work, not the magic.</strong> The agent shows what it will do, what it touched and where facts came from.</li><li><strong>People approve, the system enforces.</strong> Sensitive actions arrive as previews with a clear approve step.</li><li><strong>Precision over decoration.</strong> Flat surfaces and hairlines. No glass, no glow, no gradients.</li></ul>"),
-   ("FIG", ifig(["il-theme", "il-sb-pages"], "Left: Storybook Foundations, colours, the light theme and its tokens. Right: Storybook Pages by persona, with Ravi's nine screens built from the same components.")),
+       (9.0, 80.3, "Every state in one place", "Docs, Playground, Variants, Edge cases and Dark sit side by side on one page."),
+       (60.0, 14.0, "The real component", "The preview runs the shipping component, not a picture of it."),
+       (21.3, 72.1, "Controls", "Change any prop and the preview updates at once. No code, no mock file."),
+       (46.6, 72.1, "Accessibility", "Every story runs an automated check, so a broken state fails before review."),
+     ], "Storybook, open on the Data grid component.")),
    ("STAGE", "The main persona"),
-   ("Who is it for?", "<p><strong>Ravi is the main persona.</strong> He runs service operations and the admin side. The day is his: a major incident, SLAs at risk, a queue to keep moving, and AI agents that act only with his OK. Every screen in the demo is built for the work he has to get through.</p><p>The other three roles are secondary. Each one shows the same record and the same components from another side: Rahul, who fixes the hard cases; Daniel, who sets the rules in the admin console; and Aisha, the employee who asks for help.</p>"),
+   ("Who is it for?", "<p><strong>Ravi is the main persona.</strong> He runs service operations and the admin side. The day is his: a major incident, SLAs at risk, a queue to keep moving, and AI agents that act only with his OK. The other three roles see the same record and the same components from another side.</p>"),
    ("FIG", ill_cast()),
-   ("What does Ravi's home show?", "<p>It opens with a question: <strong>What can I help with today?</strong> Under it, <strong>What's important, Ravi</strong> lists what needs him now in order: the major incident, two breached SLAs, SLAs at risk, unassigned incidents, and the one waiting on his answer. Then five numbers for the day, the open queue, and a sidebar that also opens the admin side. Pick a part to see what it does.</p>"),
+   ("What does Ravi's home show?", "<p>It opens with a question: <strong>What can I help with today?</strong> Under it, what needs him now, in order. Pick a part to see what it does.</p>"),
    ("FIG", ill_tour()),
-   ("How do you keep AI agents in line?", "<p>Ravi can open the admin side from the same sidebar. The AI agents page shows every agent, what gives it work, how many runs it has done, its success rate, and how much it may do alone: <strong>suggest only</strong>, <strong>ask first</strong>, or <strong>act on its own</strong>.</p><p>Guardrails sit above every agent. They check text for instructions that try to change the agent's rules, mask personal data before the model sees it, keep HR and legal records out of reach, and cap steps per run and daily spend. The page also shows how often each rule stepped in.</p>"),
-   ("FIG", ifig(["il-ai-agents", "il-guardrails"], "Left: AI agents, with one clear job, runs, success rate and autonomy level for each. Right: guardrails that apply to every agent, with counts of when they stepped in this week.")),
-   ("Who builds the automations?", "<p>Flow designer lets an admin describe a flow in plain words, or start from a template. Each step is a clear block: find the affected items, check for a pending change, ask the change owner, notify the on-call team, add a work note.</p><p>You can test a flow on a real record before you turn it on. The steps library sits beside the canvas, and every branch shows its condition in words.</p>"),
-   ("FIG", ifig(["il-flow-designer"], "Flow designer: a high-priority incident response built from blocks, with the steps library on the left and a prompt to change it in plain words.")),
-   ("Can you see a whole service in 3D?", "<p>The CMDB map shows everything IT runs, how it connects, and what is broken now. In 3D, every item becomes a small model with a lamp for its health, and the links show what depends on what.</p><p>Pick any item to light its chain. The view switches between map, flow, layers and impact, so Ravi can see what breaks if one gateway fails.</p>"),
-   ("FIG", ifig(["il-cmdb", "il-cmdb3d"], "Left: the CMDB service map. Right: the same map in 3D, with health lamps, incident counts and a service health score.")),
+   ("How do you keep AI agents in line?", "<p>Every agent shows its runs, its success rate, and how much it may do alone: <strong>suggest only</strong>, <strong>ask first</strong>, or <strong>act on its own</strong>.</p><p>Guardrails sit above every agent. They mask personal data before the model sees it, keep HR and legal records out of reach, and cap steps per run and daily spend.</p>"),
+   ("FIG", ifig(["il-ai-agents", "il-guardrails"], "Left: AI agents, each with one clear job and its own autonomy level. Right: guardrails that apply to every agent.")),
+   ("What else is on the admin side?", "<p>Flow designer lets an admin describe a flow in plain words, and test it on a real record before turning it on. The CMDB map shows everything IT runs, how it connects, and what is broken now, so Ravi can see what breaks if one gateway fails.</p>"),
+   ("FIG", ifig(["il-flow-designer", "il-cmdb3d"], "Left: a high-priority incident response built from blocks. Right: the service map in 3D, with health lamps and incident counts.")),
    ("STAGE", "The other roles"),
-   ("What happens when Aisha asks?", "<p>It behaves like a good colleague, not a form. Aisha says the VPN won't connect. It asks three short questions: where she is connecting from, when it started, and whether email still works. Then it runs four checks while she watches, and a side panel shows each step.</p><p>It explains what it found in plain words, and says what it has not confirmed yet. Then it offers a small, reversible fix, Refresh VPN session, and waits for her OK.</p>"),
+   ("What happens when Aisha asks?", "<p>It behaves like a good colleague, not a form. Aisha says the VPN won't connect. It asks three short questions, runs four checks while she watches, and says what it has not confirmed yet. Then it offers a small, reversible fix and waits for her OK.</p><p>If the fix doesn't work, Network support gets the whole conversation, so Aisha never has to explain it twice.</p>"),
    ("FIG", ifig(["il-ask", "il-propose"], "Left: three short questions, with the checks running in the Activity panel. Right: findings in plain words, and a fix that waits for her approval.")),
-   ("And if the fix doesn't work?", "<p>It hands off properly. Network support gets the whole conversation, the checks, what was tried and the key facts, so Aisha never has to explain it twice.</p>"),
-   ("FIG", ifig(["il-handoff"], "The handoff: what was tried, the facts found, and the root cause marked as not confirmed, ready to send to Network support.")),
-   ("What does Rahul see?", "<p>Rahul, in network support, gets a home built around his shift. The same ask bar first, then a banner that 189 VPN requests look related, his queue numbers, the priority requests and what to do next.</p>"),
-   ("FIG", ifig(["il-home-rahul"], "Rahul's home in network support: his queue, the possible major incident, and the requests that need him first.")),
-   ("How does he trust what the AI found?", "<p>Every piece of evidence is labelled: a verified fact, a hypothesis with its confidence, or an action the agent took. The best lead sits at 82%, clearly marked as not confirmed.</p><p>On the case, the next step waits for his approval, with impact, risk, evidence and time shown before he clicks. Every action is written to the audit log.</p>"),
-   ("FIG", ifig(["il-case"], "Case R-2041 for Aisha's VPN: the likely cause at 82%, a fix that waits for approval, the affected path, and the agent's run.")),
-   ("What if it's not one person, but hundreds?", "<p>Then it becomes a major incident, and the same rules hold at scale. Illuminaite spots the pattern and explains it, Rahul confirms. It investigates and shows its evidence, Rahul approves. The fix goes to a pilot first, and everyone affected hears from IT in plain words. Here's the whole flow, step by step, from the live demo.</p>"),
+   ("How does Rahul trust what the AI found?", "<p>Every piece of evidence is labelled: a verified fact, a hypothesis with its confidence, or an action the agent took. The next step waits for his approval, with impact, risk, evidence and time shown before he clicks.</p>"),
+   ("FIG", ifig(["il-case"], "Aisha's VPN case, as Rahul in network support sees it: the likely cause at 82%, and a fix that waits for approval.")),
+   ("What if it's not one person, but hundreds?", "<p>Then it becomes a major incident, and the same rules hold at scale. Here's the whole flow, step by step, from the live demo.</p>"),
    ("FIG", ill_flow()),
    ("STAGE", "Review"),
-   ("How did it land?", "<p>The VP liked it. The prototype runs as a live demo, with four roles to view and a screen for each part of the work. Ravi, the main persona, has the deepest set: his operations home, AI agents and guardrails, the flow designer and the 3D service map.</p><p>The components sit in Storybook, tested and documented, ready to go to production. Under a week, from a question to something real enough to decide on.</p>"),
+   ("How did it land?", "<p>The VP liked it. The prototype runs as a live demo, with four roles to view. Under a week, from a question to something real enough to decide on.</p>"),
   ])
 
 
@@ -1404,13 +1388,15 @@ CASES = [
   meta="My own product. Founder and designer, 2026.",
   facts=[("Role", "Founder, product designer, builder"), ("Platform", "Android, built in Flutter"), ("Rating", f'<a href="{PLAY}" rel="noopener">4.9 on Google Play</a>'), ("Cases", "54 patient cases")],
   mock=MOCK_WARDIO, hero=wardio_stream(), cap="Real screens from the live app.",
+  decisions=[
+   ("Let go of my headline feature.", "The timetable was my headline. Moving it to a quiet tool underneath made the whole product clearer."),
+   ("Bring the patient back.", "Each patient returns, better or worse depending on what you decided. That's the reason to open the app tomorrow, not a streak."),
+   ("Never crush people with a score.", "Mistakes show up as amber quick fixes, never red. An unsafe choice is still called unsafe."),
+   ("Make AI earn trust.", "I tested how it fails, kept doctors in the review loop, and made it name its sources and add safety notes."),
+  ],
   learned=[
    ("What people say isn't what they do.", "Students asked for a study plan. In real use, nobody opened the app at night to read one. They came back for a patient."),
-   ("Let go of your favourite feature.", "The timetable was my headline. Moving it to a quiet tool underneath made the whole product clearer."),
    ("Design for the rules people live with.", "Colleges still sign paper logbooks. A digital copy that can't replace paper is just more work, so I stopped pushing it."),
-   ("Give people a reason, not a reminder.", "Streaks and push notifications are easy to ignore. A patient who depends on your last decision isn't."),
-   ("Make AI earn trust.", "I tested how it fails, kept doctors in the review loop, and made it name its sources and add safety notes."),
-   ("Decide what success means before the data arrives.", "I wrote my four checks first, so the numbers can't talk me into what I want to see."),
   ],
   after_short=reviews_block(),
   short=["Wardio started as a study planner. A student survey and real users showed me that wasn't the problem worth solving.",
@@ -1418,27 +1404,18 @@ CASES = [
          "I designed it and I build it. It's live on Google Play with a 4.9 rating."],
   talk=[
    ("So what is Wardio?", "<p>An Android app for medical students in India. You run a virtual ward. You admit patients, order tests, make calls on the night shift, and discharge them once the consultant agrees.</p><p>It's my own product. I lead the design and the build.</p>"),
-   ("Where did it start?", "<p>As a study planner. Upload your college timetable, get a daily plan, and keep your clinical logbook on your phone. It made sense on paper.</p>"),
-   ("How did you check the idea?", "<p>I asked students before building more. A short survey covered how they study, what they'd want from AI, how they keep their clinical logbook, and what they'd pay for. Nine MBBS students answered, most of them in their clinical years.</p><p>Nine is small, so I treated it as a set of signals, not proof. Two signals were loud.</p>"),
+   ("Where did it start?", "<p>As a study planner with a clinical logbook. Before building more, I asked nine MBBS students how they study and what they'd pay for. Nine is small, so I treated it as a set of signals, not proof. Two signals were loud.</p>"),
    ("FIG", survey_fig()),
-   ("What did the survey tell you?", "<p>First, cases. Eight of nine students were very interested in interactive clinical cases, more than any other feature. That answer is what the whole product stands on today.</p><p>Second, a warning about the logbook. Most students still keep it on paper, every faculty approval they described was a physical signature, and three said their college doesn't allow a digital logbook at all.</p>"),
-   ("What went wrong?", "<p>Two things, and real people confirmed both.</p><p>A doctor testing the beta said what the survey had hinted: most colleges still want the paper logbook. A digital copy doesn't replace it, so it's just more work.</p><p>And the timetable, my headline feature, wasn't landing with students or with the creators I showed it to. In the survey, five of nine said they'd want today's study plan first. In real use, nobody opened the app at night to look at a plan.</p>"),
+   ("What went wrong?", "<p>A doctor testing the beta said what the survey had hinted: most colleges still want the paper logbook. A digital copy doesn't replace it, so it's just more work.</p><p>And the timetable wasn't landing. In the survey, five of nine said they'd want today's study plan first. In real use, nobody opened the app at night to look at a plan.</p>"),
    ("PULL", "Students said they wanted a plan. What kept them coming back was a patient."),
-   ("So what did you change?", "<p>The whole product. Students don't lack plans. They lack practice making real decisions before they're on a real ward.</p><p>So Wardio became a ward. The Play Store page now opens with \"Real patients. Real decisions.\" The planner and logbook still exist, quietly, as tools underneath.</p>"),
-   ("FIG", GAL_TOOLS),
-   ("What does a session feel like?", "<p>Like a real shift. Every case follows the steps a junior doctor takes on the ward: history, examination, tests, treatment, discharge.</p><p>The ward pushes back, too. At night the nurse calls and you triage. A wrong call is flagged as an unsafe choice, with the reason why. The consultant asks follow-up questions, and you can only discharge once they clear it.</p><p>An AI mentor called Ananya walks you through each case, and small lessons sit inside the flow. At the lab, one quiet line reminds you that cultures go before the first dose of antibiotic.</p>"),
+   ("So what did you change?", "<p>The whole product. Students don't lack plans. They lack practice making real decisions before they're on a real ward. So Wardio became a ward, and the planner and logbook became quiet tools underneath.</p>"),
+   ("What does a session feel like?", "<p>Like a real shift. Every case follows the steps a junior doctor takes on the ward.</p><p>The ward pushes back, too. At night the nurse calls and you triage. A wrong call is flagged as an unsafe choice, with the reason why. The consultant asks follow-up questions, and you can only discharge once they clear it.</p>"),
    ("FIG", walk_block()),
-   ("Why does the patient come back?", "<p>That's the retention design. Each patient returns, better or worse depending on what you decided.</p><p>It gives you a reason to open the app tomorrow that isn't a streak or a push notification. It's someone you're responsible for.</p>" + RIYA),
-   ("PULL", "The reason to come back tomorrow isn't a streak. It's a patient."),
-   ("What else brings them back?", "<p>Small things that add up. Leaving in the middle of a case saves your place. Every patient you discharge stays in a file you can reopen. Points come only from real work on your ward, and a league shows where you stand.</p>"),
-   ("FIG", GAL_BACK),
-   ("How do new users start?", "<p>With a case, not a sign-up form. The first screen is a short micro-case, and it quietly works as a check for weak topics too.</p><p>Sign-up comes only after the debrief, framed as saving your ward. After that, the home screen shows one main thing to do, not a grid of every mode.</p>"),
-   ("How do you show a score without crushing people?", "<p>I designed the results screen around one rule: it should never make a student want to quit.</p><ul><li>Finishing a case always earns at least one star.</li><li>No ranking against other students.</li><li>Mistakes show up as amber quick fixes, never red.</li><li>Notes start with what you got right, then the one thing to fix. An unsafe choice is still called unsafe.</li><li>Low scorers are offered a retry for bonus points, not \"challenge a friend\".</li></ul>"),
-   ("And the AI parts?", "<p>In the AI viva you pick your examiner, right down to a strict one. It draws on textbooks and NMC guidelines.</p><p>But medical AI can be confidently wrong, so I test it hard. I stress-tested the AI on tough clinical topics and logged how it fails: invented citations, made-up mechanisms, steps in the wrong order. Content moves through draft, reviewed and published stages, and the MCQs are checked by 20 doctors.</p><p>Ananya, the tutor, is built to earn trust: it says what it's working on, names the textbook it follows, adds a safety note, and turns any answer into a short quiz.</p>"),
+   ("Why does the patient come back?", "<p>That's the retention design. It gives you a reason to open the app tomorrow that isn't a streak or a push notification. It's someone you're responsible for.</p>" + RIYA),
+   ("How do new users start?", "<p>With a case, not a sign-up form. The first screen is a short micro-case. Sign-up comes only after the debrief, framed as saving your ward.</p>"),
+   ("And the AI parts?", "<p>Medical AI can be confidently wrong, so I test it hard. I stress-tested it on tough clinical topics and logged how it fails: invented citations, made-up mechanisms, steps in the wrong order. The MCQs are checked by 20 doctors.</p><p>Ananya, the tutor, says what it's working on, names the textbook it follows, and turns any answer into a short quiz.</p>"),
    ("FIG", GAL_ASK),
-   ("What if there's no time for a full case?", "<p>Then there are quicker doors. A viva with an examiner you choose, games that take under a minute, and MCQs by subject.</p>"),
-   ("FIG", GAL_PRACTICE),
-   ("What's next?", "<p>Proving it works. Before looking at any data, I wrote down four checks: do students come back the next morning, do they finish their first case, are they still here at day 30, and will they pay.</p><p>The survey shaped that last check too. Nobody said no to paying for something that saves time, but most preferred a one-time payment and named a small monthly price. So I'm holding back the paywall until real usage says more than nine answers can.</p>"),
+   ("What's next?", "<p>Proving it works. Before looking at any data, I wrote down four checks: do students come back the next morning, do they finish their first case, are they still here at day 30, and will they pay.</p>"),
   ]),
  MITRA_CASE,
  ILL_CASE,
@@ -1482,6 +1459,13 @@ def learned_block(items):
     return f'''<section class="learned" aria-labelledby="lr"><h2 id="lr">What I learned</h2><ul class="learned__grid">{cells}</ul></section>'''
 
 
+def decisions_block(items):
+    if not items:
+        return ""
+    cells = "".join(f'<li><h3>{t}</h3><p>{d}</p></li>' for t, d in items)
+    return f'''<section class="learned learned--first" aria-labelledby="dc"><h2 id="dc">The decisions that mattered</h2><ul class="learned__grid">{cells}</ul></section>'''
+
+
 def case_page(c):
     i = ORDER.index(c["slug"])
     order = [x for x in STORY_ORDER]
@@ -1515,6 +1499,7 @@ def case_page(c):
  </div>
  <figure class="case-fig">{c.get('hero', c['mock'])}{NDA.format(c['cap'])}</figure>
  <section class="shortv" id="story" aria-labelledby="sv"><h2 id="sv">The short version</h2><ul>{short}</ul></section>
+ {decisions_block(c.get('decisions'))}
  {c.get('after_short', '')}
  <section class="talk" aria-label="The story">{''.join(talk)}</section>
  {learned_block(c.get("learned"))}
@@ -1522,7 +1507,7 @@ def case_page(c):
 </div></article>
 """
     title = f"{c['q']} | Srikanth Gowda"
-    return head(title, c["dek"], script=c.get("script", "")) + body + CONTACT
+    return head(title, c["dek"], script=c.get("script", ""), path=f"/work/{c['slug']}", listed=c["slug"] in STORY_ORDER) + body + CONTACT
 
 
 # ---------------------------------------------------------------- home
@@ -1568,8 +1553,6 @@ def un_section():
     cards = [pinned(f'<div class="un__img un__img--{slug}"><img src="{img}" alt="{alt}" width="{w}" height="{h}" loading="lazy" decoding="async"></div>',
                     name, text, client, href=f"/work/{slug}")
              for slug, client, name, text, img, alt, w, h in UN_CARDS]
-    cards.append(pinned("", "Volunteer Pro", "Volunteering on ServiceNow: find an opportunity, sign up, log the hours, report the impact.",
-                        "UN and nonprofit teams", soon="Case study coming soon", cls="pinned--note"))
     return f"""
 <section class="section un" id="unicef" aria-labelledby="un-h"><div class="wrap">
   <div class="un__head">
@@ -1577,7 +1560,7 @@ def un_section():
    <p class="un__lead">Tools for the people who keep UN programmes moving.</p>
    <p class="un__intro">Built at Advance Solutions on ServiceNow, where policy, budgets and approvals shape every screen. Each one starts with how the work really happens, not with the org chart.</p>
   </div>
-  <div class="board board--row"><div class="board__felt">{''.join(cards)}
+  <div class="board"><div class="board__felt">{''.join(cards)}
   </div></div>
 </div></section>"""
 
@@ -1653,6 +1636,18 @@ def hero_window():
 WINDOW_INTRO = """<div class="blr-sheet" aria-hidden="true"></div><div class="blr-cover" aria-hidden="true"></div>"""
 
 
+# From the CV (Kindred Group, 2019 to 2021) and Google Play.
+PROOF = [
+ ("25%", "more successful payments, after a payment page redesign I worked on at Kindred Group"),
+ ("15%", "less drop-off on that same page"),
+ ("4.9", "on Google Play for Wardio, the app I designed and build myself"),
+]
+
+
+def proof():
+    return '<section class="results" aria-label="Results"><div class="wrap"><ul>' + "".join(f"<li><b>{n}</b><span>{t}</span></li>" for n, t in PROOF) + "</ul></div></section>"
+
+
 def home():
     by = {c["slug"]: c for c in CASES}
     work = []
@@ -1676,11 +1671,11 @@ def home():
 <section class="hero hero--window">{light_cord()}<div class="wrap">{hero_window()}
   <h1 aria-label="I make complicated work feel calm, simple, clear, fast and human."><span aria-hidden="true">I make complicated work feel <span class="swap"><span class="swap__w is-on">calm.</span><span class="swap__w">simple.</span><span class="swap__w">clear.</span><span class="swap__w">fast.</span><span class="swap__w">human.</span></span></span></h1>
   <script src="/assets/hero.js" defer></script>
-  <p class="hero__intro">Senior product designer, <strong>13 years</strong>. I build design systems, in Figma or straight in code, and use AI to turn them into working products fast.</p>
+  <p class="hero__intro">Senior product designer, <strong>12+ years</strong>. I build design systems, in Figma or straight in code, and use AI to turn them into working products fast.</p>
   <p class="hero__status">Open to senior product design roles</p>
   {cv("cv-spot--hero")}
 </div>{WINDOW_INTRO}</section>
-
+{proof()}
 <section class="section" id="work" aria-labelledby="wk"><div class="wrap">
   <h2 class="section-title" id="wk">Selected work</h2>
   <div class="board"><div class="board__felt">{''.join(work)}
@@ -1690,7 +1685,7 @@ def home():
 {un_section()}
 """
     return head("Srikanth Gowda, product designer",
-                "Senior product designer with 13 years across consumer apps, AI products and enterprise software.", home=True) + body + CONTACT
+                "Senior product designer with 12+ years across consumer apps, AI products and enterprise software.", home=True) + body + CONTACT
 
 
 def main():
@@ -1724,6 +1719,10 @@ def main():
         (OUT / "work" / f"{c['slug']}.html").write_text(ext_tabs(typo(case_page(c))), encoding="utf-8")
     (OUT / "vercel.json").write_text(VERCEL, encoding="utf-8")
     (OUT / "unavailable.html").write_text(UNAVAILABLE, encoding="utf-8")
+    pages = ["/"] + [f"/work/{x}" for x in STORY_ORDER]
+    (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                                     + "".join(f"  <url><loc>{SITE}{x}</loc></url>\n" for x in pages) + "</urlset>\n", encoding="utf-8")
+    (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
     print("built", [p.name for p in OUT.rglob("*.html")])
 
 

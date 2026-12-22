@@ -2,7 +2,7 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
-    { "source": "/((?!unavailable$|assets/).*)", "has": [{ "type": "header", "key": "x-vercel-ip-country", "value": "^(US)$" }], "destination": "/unavailable", "permanent": false },
+    { "source": "/((?!unavailable$|robots.txt$|sitemap.xml$|assets/).*)", "has": [{ "type": "header", "key": "x-vercel-ip-country", "value": "^(US)$" }], "missing": [{ "type": "header", "key": "user-agent", "value": ".*(LinkedInBot|Slackbot|Twitterbot|facebookexternalhit|WhatsApp/|TelegramBot|Discordbot|SkypeUriPreview).*" }], "destination": "/unavailable", "permanent": false },
     { "source": "/assets/cv/(.*)", "has": [{ "type": "header", "key": "x-vercel-ip-country", "value": "^(US)$" }], "destination": "/unavailable", "permanent": false }
   ],
   "headers": [

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://srikanthgowda.vercel.app/sitemap.xml

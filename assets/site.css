@@ -5896,6 +5896,54 @@ article .feat__img img {
   }
 }
 
+/* The decisions come before the story, so they sit closer to it and speak a little softer. */
+.learned--first {
+  margin-bottom: clamp(48px, 7vw, 88px);
+}
+.learned--first h2 {
+  font-size: clamp(26px, 3vw, 36px);
+}
+
+/* Three results between the window and the work */
+.results {
+  padding-bottom: clamp(48px, 6vw, 80px);
+}
+.results ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0 clamp(28px, 4vw, 48px);
+}
+.results li {
+  display: grid;
+  grid-template-columns: 4.6em minmax(0, 1fr);
+  align-items: baseline;
+  padding: 18px 0 20px;
+  border-top: 1px solid var(--hairline);
+}
+.results b {
+  font-size: clamp(34px, 3.6vw, 48px);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+.results span {
+  color: var(--graphite);
+  line-height: 1.45;
+}
+@media (min-width: 860px) {
+  .results ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .results li {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 10px;
+  }
+}
+
 /* ---------- Feature tabs (Mitra) ---------- */
 .feat {
   position: relative;
@@ -7498,11 +7546,6 @@ html {
   padding: 50px 44px 56px;
   box-shadow: inset 9px 12px 16px -4px rgba(10, 24, 16, 0.55), inset -2px -2px 5px rgba(10, 24, 16, 0.25);
 }
-.board--row .board__felt {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 40px 28px;
-  padding: 46px 32px 50px;
-}
 /* Cards are paper, so they keep the same colours day and night. The lamp below does the dimming. */
 .pinned {
   --ink: #1b1815;
@@ -7844,20 +7887,13 @@ html {
 .is-night .board {
   box-shadow: 14px 20px 26px -6px rgba(0, 0, 0, 0.5), 3px 4px 6px rgba(0, 0, 0, 0.4);
 }
-@media (max-width: 1099px) {
-  .board--row .board__felt {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
 @media (max-width: 800px) {
-  .board,
-  .board--row {
+  .board {
     margin-inline: calc(var(--gutter) * -0.5);
     border-width: 16px;
     border-image-width: 16px;
   }
-  .board__felt,
-  .board--row .board__felt {
+  .board__felt {
     grid-template-columns: minmax(0, 1fr);
     gap: 36px;
     padding: 34px 14px 32px;
