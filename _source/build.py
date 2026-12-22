@@ -335,19 +335,22 @@ def wardio_stream(cards=7, speed=26, axis=54):
 
 # ---------------------------------------------------------------- Illuminaite
 IALT = {
- "il-home": "Illuminaite home for Aisha, an employee. One question in the middle, What can I help with today, then her open requests, what needs her, and common requests.",
- "il-ask": "Aisha's VPN conversation. Illuminaite asked three short questions, and a side panel shows the checks it is running.",
+ "il-home": "Aisha's home in the employee portal: What can I help with today, then her open requests, what needs her reply and the common requests she can start.",
+ "il-ask": "Aisha's VPN conversation after three short questions. An Activity panel on the right shows the checks Illuminaite is running: network connection, VPN authentication, similar incidents and recent gateway changes.",
  "il-propose": "Findings in plain words, a note that the root cause is not confirmed yet, and a proposed fix, Refresh VPN session, marked low impact and reversible, waiting for her OK.",
- "il-handoff": "The fix did not work, so Illuminaite prepares a handoff to Network support with the timeline, what was tried and the key evidence.",
- "il-agent-home": "Rahul's home in network support: an ask bar, a banner that 189 VPN requests look related, his queue numbers, priority requests, active incidents and recommendations.",
- "il-case": "Decision canvas for request R-2041: summary with likely cause at 82 percent confidence, a recommended next step that needs approval, the affected path and the agent's run.",
- "il-assist": "The Illuminaite assistant docked beside the case. It offers next steps like explaining the evidence or drafting an update, and acts only on steps you approve.",
- "il-mi": "Major incident view. 189 VPN requests grouped, with why Illuminaite grouped them, a confirm button, and who is affected by team, location and device.",
- "il-cmdb": "Infrastructure graph centred on a VPN gateway, showing what it connects to and depends on, with a details panel listing incidents and the last change.",
- "il-dark": "Rahul's home in dark mode, built from the same tokens.",
- "il-sb": "The Illuminaite Storybook: a sidebar of components and a streaming message component with its controls.",
- "il-theme": "Theme Studio in Storybook: pick one colour and the whole interface re-themes, with the generated scale and contrast shown.",
- "il-marks": "Four options for the agent's mark: Monogram, Aperture, Facet and Pair. Facet was chosen.",
+ "il-handoff": "A handoff prepared for Network support after the fix did not work: the conversation, what was tried, key facts such as 8 of 12 reports look related and the 07:40 policy change, and a send button.",
+ "il-home-rahul": "Rahul's home in network support: an ask bar, a banner that 189 VPN requests look related, queue numbers, priority requests, active incidents and recommendations.",
+ "il-case": "Case R-2041 for Aisha's VPN: summary with the likely cause at 82 percent confidence, a recommended fix that needs approval, impact, risk, evidence and time, the affected path and the agent's run.",
+ "il-cmdb": "The CMDB service map: Intranet (SharePoint) and the services it depends on, with service health at 50 percent, incidents and the affected path.",
+ "il-dark": "Ravi's Service Operations home in dark mode, built from the same theme tokens.",
+ "il-sb": "Storybook open on the Data grid component: a sidebar of foundations, components, patterns and pages, a live preview of the component, and a Controls panel with its props.",
+ "il-theme": "Storybook Foundations, colours: the light theme surfaces, text, lines and brand green, each shown with its token name and value.",
+ "il-sb-pages": "Storybook Pages by persona: Service Operations (Ravi) selected, listing nine screens from Home to Data model, with the flow designer shown in the preview.",
+ "il-ops-home": "Ravi's Service Operations home: one ask bar, a What's important feed with a major incident, SLA breaches, SLA risk, unassigned items and items waiting on him, counts for the day, and the open queue.",
+ "il-ai-agents": "The AI agents page in Ravi's admin side: 31 new incidents routed by rule to VPN self-heal, Triage agent or Service desk, and agents that work alongside, each with runs, completion rate and autonomy level.",
+ "il-guardrails": "Agent guardrails: safety rules such as checking caller text for instructions and handing off P1s, privacy rules such as masking personal data, and limits on steps per run and daily spend, each with how often it stepped in this week.",
+ "il-flow-designer": "The flow designer canvas for a high-priority incident response: a start trigger, find affected CMDB items, check for a pending change, ask the change owner, notify the on-call team and add a work note, with a prompt to change the flow in plain words and Test and Turn off buttons.",
+ "il-cmdb3d": "The CMDB service map in 3D: Intranet (SharePoint) selected, with health lamps, incident counts, service health at 50 percent, and Map, Flow, Layers, Impact and 3D view buttons.",
 }
 
 
@@ -364,18 +367,18 @@ def ifig(names, cap):
 
 # A major incident in Illuminaite, end to end, as numbered steps (real screens from the live demo)
 ILL_FLOW = [
- ("il-flow-1", "Spotted", "Illuminaite notices 190 VPN requests share one pattern and says why: same symptom, same start, same device, same gateways. Nothing changes for employees until Rahul confirms.",
-  "Possible major incident: 190 VPN requests look related, with why Illuminaite grouped them, a Confirm as major incident button, and who is affected by team, location and device."),
- ("il-flow-2", "Investigated", "Confirmed as MI-0042. Above 100 people it becomes P1 and the head of IT Ops is told. The summary gives the likely cause with its confidence, and the next step waits for approval.",
-  "Major incident MI-0042: auto-escalated to P1, live counts, a summary with the likely cause at 82% confidence, and a recommended next step that needs approval. The assistant is docked on the right."),
+ ("il-flow-1", "Spotted", "Illuminaite notices 189 VPN requests share one pattern and says why: same symptom, same start, same device, same gateways. Nothing changes for employees until Rahul confirms.",
+  "Possible major incident: 189 VPN requests look related, with why Illuminaite grouped them, a Confirm as major incident button, and who is affected by team, location and device."),
+ ("il-flow-2", "Investigated", "Confirmed as MI-0042. Above 100 people it becomes P1 and the head of IT Ops is told. The summary gives the likely cause at 82% confidence, and the next step waits for approval.",
+  "Major incident MI-0042: auto-escalated to P1, live counts, a summary with the likely cause at 82% confidence, a recommended next step that needs approval, and the assistant docked on the right."),
  ("il-flow-3", "Evidence", "Every claim is labelled as a verified fact or a hypothesis, with its source and time. A timeline shows who did what, person or AI.",
   "Evidence table with five verified facts and two hypotheses, each with a source and time, and a timeline from the 07:40 policy change to the recommended fix."),
  ("il-flow-4", "Approve", "Impact, risk, undo and time, in one place, before anything runs. The AI proposes. A person decides.",
   "Approve fix dialog: restore trust for Device CA 1 on the VPN gateway, with impact, risk, undo and time, and Cancel or Approve and run."),
  ("il-flow-5", "Pilot first", "The fix reaches 20 IT laptops first. Only when they pass, and Rahul says so, does it go to everyone. Undo is always written next to the button.",
   "Rolling out: the pilot of 20 laptops is done with no errors, everyone affected is waiting, with a Continue to everyone button and the undo written beside it."),
- ("il-flow-6", "Fixed, people told", "The working fix confirms the cause. Illuminaite drafts a plain message for all 196 people, and one click resolves every linked request.",
-  "Fixed and verified: resolve all 196 linked requests with a ready message to each person, and an update draft with Send to 196 people."),
+ ("il-flow-6", "Fixed, people told", "The working fix confirms the cause. Illuminaite drafts a plain message for all 194 people, and one click resolves every linked request.",
+  "Fixed and verified: resolve all 194 linked requests with a ready message to each person, and a written update ready to send."),
 ]
 
 
@@ -404,14 +407,13 @@ def afig(img, spots, cap):
 </figure>"""
 
 
-# Rahul's home (network support) as a guided tour. Region = x, y, w, h in % of the screenshot.
+# Ravi's home (service operations and admin) as a guided tour. Region = x, y, w, h in % of the screenshot.
 ILL_TOUR = [
- ((28.5, 10.7, 60.2, 6.9), "Ask first", "He types a question in plain words, instead of building a filter or a report. Past questions stay in the sidebar, like chats.", "8", "past questions, one click away"),
- ((19.2, 22.3, 78.9, 7.3), "Spotted for him", "Illuminaite noticed many VPN requests arriving at once and grouped them as a possible major incident.", "191", "requests grouped at 10:26, and still growing"),
- ((19.2, 30.8, 78.9, 8.0), "The day at a glance", "Five numbers, each with what changed, tell him in one look whether today is normal.", "99.1%", "network availability, down 0.6% today"),
- ((19.2, 40.0, 52.3, 27.6), "What needs him first", "Requests sorted by urgency sit next to live incidents, with who is waiting and for how long.", "24 min", "Aisha has waited, and her request arrives already investigated"),
- ((19.2, 68.9, 78.9, 28.8), "Why it happened", "The chart marks the change right where availability drops, and the list of recent changes sits beside it.", "07:40", "a gateway policy change, at the exact moment of the drop"),
- ((72.3, 40.0, 25.7, 27.6), "What to do next", "Small, specific actions he can take right now. Nothing runs until he picks one and approves it.", "3", "next steps suggested, none run without his OK"),
+ ((33.0, 6.8, 50.0, 11.5), "Ask first", "Ravi types a question in plain words, instead of building a filter or a report. The same bar is on every screen.", "Ask", "one bar, in plain words"),
+ ((26.9, 30.5, 62.2, 42.4), "What's important", "Six things that need him now, in order: the major incident, two breached SLAs, SLAs at risk, unassigned incidents, and one waiting on his answer.", "6", "items sorted by what needs him first"),
+ ((26.9, 75.2, 62.2, 6.0), "The day at a glance", "Five numbers, from open incidents to breaches, tell him in one look whether today is normal.", "31", "open incidents, 2 breached, 7 due within the hour"),
+ ((26.9, 83.4, 62.2, 16.6), "The open queue", "Every open incident in one table, with caller, priority, owner and SLA, so he can move work without opening each record.", "31", "open incidents in one queue"),
+ ((0.0, 5.0, 16.0, 55.0), "The admin side, one click away", "The same sidebar holds the service queues and the ADMIN tools: AI agents, guardrails, the flow designer and the CMDB map, which Ravi also owns.", "3", "admin areas for Ravi: Platform, Administration, AI and Automation"),
 ]
 
 
@@ -424,20 +426,20 @@ def ill_tour():
    <div class="tour__body"><div><p>{d}</p><p class="tour__data"><b>{num}</b><span>{lab}</span></p></div></div>
   </li>''')
     x, y, w, h = ILL_TOUR[0][0]
-    return f'''<figure class="tour" aria-label="A tour of Rahul's home, one part at a time">
+    return f'''<figure class="tour" aria-label="A tour of Ravi's home, one part at a time">
  <ol class="tour__list">{''.join(steps)}</ol>
  <div class="tour__stage"><div class="tour__zoom">
-  <img src="/assets/illuminaite/il-home-rahul.webp" alt="Rahul's home in network support: an ask bar, a banner that VPN requests look related, five numbers for the day, priority requests, active incidents, recommendations, network health, issue categories and recent changes." width="1800" height="1250" loading="lazy" decoding="async">
+  <img src="/assets/illuminaite/il-ops-tour.webp" alt="Ravi's Service Operations home: an ask bar, a What's important feed with a major incident, SLA breaches, SLA risk, unassigned items and items waiting on him, five numbers for the day, the open queue, and a sidebar with service and admin tools." width="1800" height="1250" loading="lazy" decoding="async">
   <div class="tour__spot" aria-hidden="true" style="left:{x}%;top:{y}%;width:{w}%;height:{h}%"></div>
  </div></div>
- <figcaption>Rahul's home, one part at a time. Pick a step, or let it play. <a href="/assets/illuminaite/il-home-rahul.webp">Open full size</a></figcaption>
+ <figcaption>Ravi's home, one part at a time. Pick a step, or let it play. <a href="/assets/illuminaite/il-ops-tour.webp">Open full size</a></figcaption>
  <script src="/assets/tour.js" defer></script>
 </figure>'''
 
 
 MOCK_ILL = f"""<div class="stage stage--ill"><div class="ill-pair">
  <div class="ill-pair__back">{ishot("il-dark", lazy=False)}</div>
- <div class="ill-pair__front">{ishot("il-home", lazy=False)}</div>
+ <div class="ill-pair__front">{ishot("il-ops-home", lazy=False)}</div>
 </div></div>"""
 
 
@@ -446,49 +448,72 @@ def process_nav(title, steps):
         f'<li><a href="#step-{i+1}"><b>{t}</b><span>{d}</span></a></li>' for i, (t, d) in enumerate(steps)) + "</ol></nav>"
 
 
+def ill_cast():
+    people = [
+        ("main", "Main persona", "Ravi Chaurasia", "Service Operations and admin. Runs the service queues, approves what the AI may do, and sets the rules in the admin side."),
+        ("", "Secondary", "Rahul Sharma", "Network support. Fixes the hard cases and leads the major incident."),
+        ("", "Secondary", "Daniel Price", "Admin console. Platform admin who sets rules and checks the audit log."),
+        ("", "Secondary", "Aisha Khan", "Employee portal. Asks for help, approves a fix, and gets a clear hand back."),
+    ]
+    items = "".join(
+        f'<li class="cast__p{" cast__p--main" if k == "main" else ""}"><span class="cast__tag">{tag}</span><b>{name}</b><span class="cast__sub">{sub}</span></li>'
+        for k, tag, name, sub in people)
+    return f'<ul class="cast" aria-label="The four personas">{items}</ul>'
+
+
 ILL_CASE = dict(slug="illuminaite", q="What if you could just ask, and IT got it done?",
-  project="https://illuminaite-demo.vercel.app/", project_note="The live demo. Switch between Aisha and Rahul from the profile menu at the bottom left.",
+  project="https://illuminaite-new.vercel.app/", project_note="The live demo. It opens as Ravi, the main persona. Switch roles with View as in the account menu at the top right.",
   dek="Illuminaite, an AI-first service management concept, from idea to production-ready components in under a week",
   meta="Advance Solutions. A concept our VP asked for, and liked. December 2026.",
   facts=[("Role", "Lead designer: concept, design system, prototype"), ("Company", "Advance Solutions"), ("Timeline", "Under a week, 8 to 11 December 2026"), ("Result", "Liked by the VP. Components ready for production")],
   mock=MOCK_ILL, cap="Real screens from the working prototype. People, requests and systems are sample data.",
   short=["Our VP asked a big question: what would an AI-first alternative to ServiceNow look like? One that works like Otto, ServiceNow's new AI agent, where you say what you need and the work gets done.",
-         "In under a week I shaped the concept, built the design system in code, and shipped a working prototype for two people: an employee who asks, and the engineer who fixes.",
+         "In under a week I shaped the concept, built the design system in code, and shipped a working prototype for four roles. Ravi, who runs service operations and the admin side, is the main persona. Rahul, Daniel and Aisha are the secondary roles.",
          "The VP liked it. The components live in Storybook, tested for accessibility, and are ready to go to production."],
   after_short=process_nav("How the week went", [
-    ("Foundations", "Tokens, theme engine, Storybook and AI components"),
-    ("The employee's side", "Ask, check, propose a fix, hand off"),
-    ("The engineer's side", "Evidence, approvals, major incidents, system map"),
-    ("Review", "VP sign-off, components ready for production"),
+    ("Foundations", "Tokens, theme, Storybook and AI components"),
+    ("The main persona", "Ravi: home, AI agents, flows and the 3D map"),
+    ("The other roles", "Aisha asks, Rahul fixes, Daniel sets the rules"),
+    ("Review", "Four roles, one set of components"),
   ]),
   staged=True, stage_word="Day",
   talk=[
    ("STAGE", "Foundations"),
    ("What was the brief?", "<p>Short and open. Our VP wanted to see what an AI-first service desk could look like, one that could stand next to ServiceNow.</p><p>The reference was Otto, ServiceNow's new AI agent. Instead of hunting through menus and forms, you tell it what you need, and it routes the work and gets it done. I had one week to make the idea real enough to judge.</p>"),
-   ("Why start with a design system?", "<p>Because an idea that lives in slides dies in slides. I skipped Figma and built the system in code from the first day, so every screen would be real and every part reusable.</p><ul><li><strong>Design tokens in three layers:</strong> raw values, then meaning, then components. 199 variables switch brand, light or dark, and density without a rebuild.</li><li><strong>A theme engine:</strong> the whole palette comes from one colour, and text colours are picked by measuring contrast, so any brand stays readable.</li><li><strong>Accessible components</strong> on React Aria, plus AI parts: a prompt box, streaming answers, a thinking indicator that says what it's doing, plans and approvals.</li></ul>"),
-   ("FIG", ifig(["il-sb"], "Storybook is the single source of truth: every component, every state, with live controls.")),
-   ("How do you keep quality up at that speed?", "<p>With rules a computer checks, not reviews people forget. Every change runs an accessibility test on every story, in both brands and both modes. Contrast is checked on key colour pairs. A token check blocks raw colours and pixel values in components. Even the interface words are checked against the brand voice.</p><p>Every branch also publishes its own Storybook link, so the team reviews real components, not screenshots.</p>"),
-   ("FIG", ifig(["il-theme", "il-marks"], "Left: Theme Studio, where one colour re-themes everything. Right: four directions for the agent's mark. Facet was chosen.")),
+   ("Why start with a design system?", "<p>Because an idea that lives in slides dies in slides. I skipped Figma and built the system in code from the first day, so every screen would be real and every part reusable.</p><ul><li><strong>Design tokens in three layers:</strong> raw values, then meaning, then components. Every colour, radius, motion and layer comes from tokens, so light and dark come from the same components.</li><li><strong>One theme:</strong> neutral surfaces with a bright green for what is live, actionable or AI. Light and dark use the same parts, so the current look runs through the whole product.</li><li><strong>Accessible components</strong> in the <strong>@illuminaite/widgets</strong> package, plus AI parts: a prompt box, streaming answers, a thinking indicator that says what it's doing, plans and approvals.</li></ul>"),
+   ("How does Storybook speed the work up?", "<p>Every component is built once and shared across all four role views. Each component has one Storybook page with the same parts in the same order: docs, a live playground, variants, edge cases and dark mode.</p><p>So a state is tested once and works everywhere. A designer or developer changes any prop in the Controls panel without touching code, and an automated accessibility check runs on every story. The pages for all four roles are in Storybook too, built from those same parts. Every branch publishes its own Storybook link, so reviews happen on real components, not screenshots.</p>"),
+   ("FIG", afig(ishot("il-sb"), [
+       (9.0, 80.3, "Every state in one place", "Docs, Playground, Variants, Edge cases and Dark sit side by side on one page. Add a state once and every screen that uses the component gets it."),
+       (60.0, 14.0, "The real component", "The preview runs the shipping component, not a picture of it, so what a reviewer sees is what the product gets."),
+       (21.3, 72.1, "Controls", "Change any prop from the Controls panel and the preview updates at once. No code, no mock file, no rebuild."),
+       (46.6, 72.1, "Accessibility", "Every story runs an automated accessibility check, so a broken state fails before review, not after release."),
+     ], "Storybook, open on the Data grid component. Everything a builder or reviewer needs sits on one page.")),
    ("What were the design rules?", "<p>I wrote six principles before designing screens. Four did most of the work:</p><ul><li><strong>Quiet by default, bright on purpose.</strong> Green appears only where something is actionable, live or AI, so it always means something.</li><li><strong>Show the work, not the magic.</strong> The agent shows what it will do, what it touched and where facts came from.</li><li><strong>People approve, the system enforces.</strong> Sensitive actions arrive as previews with a clear approve step.</li><li><strong>Precision over decoration.</strong> Flat surfaces and hairlines. No glass, no glow, no gradients.</li></ul>"),
-   ("STAGE", "The employee's side"),
-   ("Who is it for?", "<p>Two people sharing one live story. Aisha, a fundraising lead whose VPN won't connect. And Rahul, in network support, who has to fix it. What Aisha does shows up on Rahul's screen, and his updates come back to her.</p>"),
-   ("FIG", ifig(["il-home"], "Aisha's home: one question first, then her open requests and what needs her.")),
-   ("What happens when Aisha asks?", "<p>It behaves like a good colleague, not a form. It asks three short questions, then runs four checks while she watches: her network, her sign-in, similar reports, and recent changes.</p><p>It explains what it found in plain words, and it says what it hasn't confirmed yet. Then it suggests a small, reversible fix, and waits for her OK.</p>"),
-   ("FIG", ifig(["il-ask", "il-propose"], "Left: three questions, with the checks running in a side panel. Right: the findings in plain words, and a fix that waits for her approval.")),
-   ("PULL", "It never acts first and reports later. It proposes, you approve."),
-   ("And if the fix doesn't work?", "<p>It hands off properly. Network support gets the whole conversation, the checks, what was tried and the key evidence, so Aisha never has to explain it twice.</p>"),
-   ("FIG", ifig(["il-handoff"], "The handoff: timeline, what was tried, the evidence, and the root cause marked as not confirmed.")),
-   ("STAGE", "The engineer's side"),
-   ("What does Rahul see?", "<p>A home that starts with a question too. Everything under it answers one of his real questions during a shift: what needs me, what's broken, why, and what should I do next. Here is what each part is for, one at a time.</p>"),
+   ("FIG", ifig(["il-theme", "il-sb-pages"], "Left: Storybook Foundations, colours, the light theme and its tokens. Right: Storybook Pages by persona, with Ravi's nine screens built from the same components.")),
+   ("STAGE", "The main persona"),
+   ("Who is it for?", "<p><strong>Ravi is the main persona.</strong> He runs service operations and the admin side. The day is his: a major incident, SLAs at risk, a queue to keep moving, and AI agents that act only with his OK. Every screen in the demo is built for the work he has to get through.</p><p>The other three roles are secondary. Each one shows the same record and the same components from another side: Rahul, who fixes the hard cases; Daniel, who sets the rules in the admin console; and Aisha, the employee who asks for help.</p>"),
+   ("FIG", ill_cast()),
+   ("What does Ravi's home show?", "<p>It opens with a question: <strong>What can I help with today?</strong> Under it, <strong>What's important, Ravi</strong> lists what needs him now in order: the major incident, two breached SLAs, SLAs at risk, unassigned incidents, and the one waiting on his answer. Then five numbers for the day, the open queue, and a sidebar that also opens the admin side. Pick a part to see what it does.</p>"),
    ("FIG", ill_tour()),
-   ("How does he trust what the AI found?", "<p>Every piece of evidence is labelled: a verified fact, a hypothesis with its confidence, or an action the agent took. The best lead sits at 82%, clearly marked as not confirmed.</p><p>The next step waits for his approval, with its impact, risk and time shown before he clicks. Every action is logged.</p>"),
-   ("FIG", ifig(["il-assist"], "The assistant sits one shortcut away, beside the case. It explains, drafts and checks, and acts only on steps you approve.")),
+   ("How do you keep AI agents in line?", "<p>Ravi can open the admin side from the same sidebar. The AI agents page shows every agent, what gives it work, how many runs it has done, its success rate, and how much it may do alone: <strong>suggest only</strong>, <strong>ask first</strong>, or <strong>act on its own</strong>.</p><p>Guardrails sit above every agent. They check text for instructions that try to change the agent's rules, mask personal data before the model sees it, keep HR and legal records out of reach, and cap steps per run and daily spend. The page also shows how often each rule stepped in.</p>"),
+   ("FIG", ifig(["il-ai-agents", "il-guardrails"], "Left: AI agents, with one clear job, runs, success rate and autonomy level for each. Right: guardrails that apply to every agent, with counts of when they stepped in this week.")),
+   ("Who builds the automations?", "<p>Flow designer lets an admin describe a flow in plain words, or start from a template. Each step is a clear block: find the affected items, check for a pending change, ask the change owner, notify the on-call team, add a work note.</p><p>You can test a flow on a real record before you turn it on. The steps library sits beside the canvas, and every branch shows its condition in words.</p>"),
+   ("FIG", ifig(["il-flow-designer"], "Flow designer: a high-priority incident response built from blocks, with the steps library on the left and a prompt to change it in plain words.")),
+   ("Can you see a whole service in 3D?", "<p>The CMDB map shows everything IT runs, how it connects, and what is broken now. In 3D, every item becomes a small model with a lamp for its health, and the links show what depends on what.</p><p>Pick any item to light its chain. The view switches between map, flow, layers and impact, so Ravi can see what breaks if one gateway fails.</p>"),
+   ("FIG", ifig(["il-cmdb", "il-cmdb3d"], "Left: the CMDB service map. Right: the same map in 3D, with health lamps, incident counts and a service health score.")),
+   ("STAGE", "The other roles"),
+   ("What happens when Aisha asks?", "<p>It behaves like a good colleague, not a form. Aisha says the VPN won't connect. It asks three short questions: where she is connecting from, when it started, and whether email still works. Then it runs four checks while she watches, and a side panel shows each step.</p><p>It explains what it found in plain words, and says what it has not confirmed yet. Then it offers a small, reversible fix, Refresh VPN session, and waits for her OK.</p>"),
+   ("FIG", ifig(["il-ask", "il-propose"], "Left: three short questions, with the checks running in the Activity panel. Right: findings in plain words, and a fix that waits for her approval.")),
+   ("And if the fix doesn't work?", "<p>It hands off properly. Network support gets the whole conversation, the checks, what was tried and the key facts, so Aisha never has to explain it twice.</p>"),
+   ("FIG", ifig(["il-handoff"], "The handoff: what was tried, the facts found, and the root cause marked as not confirmed, ready to send to Network support.")),
+   ("What does Rahul see?", "<p>Rahul, in network support, gets a home built around his shift. The same ask bar first, then a banner that 189 VPN requests look related, his queue numbers, the priority requests and what to do next.</p>"),
+   ("FIG", ifig(["il-home-rahul"], "Rahul's home in network support: his queue, the possible major incident, and the requests that need him first.")),
+   ("How does he trust what the AI found?", "<p>Every piece of evidence is labelled: a verified fact, a hypothesis with its confidence, or an action the agent took. The best lead sits at 82%, clearly marked as not confirmed.</p><p>On the case, the next step waits for his approval, with impact, risk, evidence and time shown before he clicks. Every action is written to the audit log.</p>"),
+   ("FIG", ifig(["il-case"], "Case R-2041 for Aisha's VPN: the likely cause at 82%, a fix that waits for approval, the affected path, and the agent's run.")),
    ("What if it's not one person, but hundreds?", "<p>Then it becomes a major incident, and the same rules hold at scale. Illuminaite spots the pattern and explains it, Rahul confirms. It investigates and shows its evidence, Rahul approves. The fix goes to a pilot first, and everyone affected hears from IT in plain words. Here's the whole flow, step by step, from the live demo.</p>"),
    ("FIG", ill_flow()),
-   ("Where does the cause come from?", "<p>A map of the systems sits behind every incident. Pick the VPN gateway and you see what depends on it, its incidents and the change that hit it.</p>"),
-   ("FIG", ifig(["il-cmdb"], "The infrastructure graph around one VPN gateway, with its incidents and the last change.")),
    ("STAGE", "Review"),
-   ("How did it land?", "<p>The VP liked it. The prototype runs as a live demo, with a link for each person and screen. The components sit in Storybook, tested and documented, ready to go to production.</p><p>Under a week, from a question to something real enough to decide on.</p>"),
+   ("How did it land?", "<p>The VP liked it. The prototype runs as a live demo, with four roles to view and a screen for each part of the work. Ravi, the main persona, has the deepest set: his operations home, AI agents and guardrails, the flow designer and the 3D service map.</p><p>The components sit in Storybook, tested and documented, ready to go to production. Under a week, from a question to something real enough to decide on.</p>"),
   ])
 
 

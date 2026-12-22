@@ -8,6 +8,7 @@ Live at https://srikanthgowda.vercel.app
 - `_source/build.py` holds all page text and HTML: the home page and every case study. To change words or sections, edit this file, then rebuild.
 - `index.html` and `work/*.html` are made by the build. Don't edit them by hand, the next build overwrites them.
 - `api/geo.js` a small Vercel function that tells the visitor counter which country a visit came from.
+- `tools/browserless/` a small Node check that opens a page in a Browserless managed browser. Setup notes are in its README. It is not published, see `.vercelignore`.
 - `_source/` and this README are not published, see `.vercelignore`.
 
 ## Rebuild the pages
