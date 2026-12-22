@@ -137,7 +137,7 @@ CONTACT = f"""
       <div class="post__plate"><small>Next collection</small><b>When you post</b></div>
     </div>
     <div class="post__layer" aria-hidden="true"></div>
-    <div class="post__bird" aria-hidden="true" hidden><div class="post__catch" hidden></div></div>
+    <div class="post__bird" aria-hidden="true" hidden></div>
     <div class="post__address" hidden><span class="post__by">By parakeet post</span><b>Srikanth Gowda</b><span>Bangalore, India</span><img src="/assets/letter/stamp.webp" alt="" width="150" height="184" loading="lazy"></div>
   </div>
   <p class="post__hint"><span class="post__hint-drag">Write a line, then drag the letter to the box.</span><span class="post__hint-tap">Write a line, then post it.</span> The parakeet takes it from there.</p>
@@ -1590,9 +1590,12 @@ STORY_ORDER = FEATURED + UN_WORK
 def room_gate(home):
     """Runs in the head, before the first paint. Sets night by Bangalore's clock (or by the cord, if it was pulled in this tab).
     On the home page it also covers the page when the window intro is about to play, so nothing flashes up early.
-    The intro plays once per tab, never on a link to a section, and never with reduced motion.
+    The intro plays once per tab, never on a link to a section, and never with reduced motion. It starts with the city,
+    so the city and its traffic are fetched right here, ahead of the scripts (window.js then asks for the same files).
     Backticks on purpose: the build curls straight quotes in anything between tags, which would break this script."""
-    intro = ('try{if(!location.hash&&!sessionStorage.getItem(`blr`)&&!matchMedia(`(prefers-reduced-motion: reduce)`).matches)p.classList.add(`blr-intro`)}catch(e){}') if home else ""
+    intro = ('try{if(!location.hash&&!sessionStorage.getItem(`blr`)&&!matchMedia(`(prefers-reduced-motion: reduce)`).matches){p.classList.add(`blr-intro`);'
+             'const n=p.classList.contains(`is-night`)?`night`:`day`,d=`/assets/window/`,get=(href,more)=>document.head.append(Object.assign(document.createElement(`link`),{rel:`preload`,as:`image`,fetchPriority:`high`,href},more));'
+             'get(d+`city-`+n+`.webp`,{imageSrcset:d+`city-`+n+`-1000.webp 1000w, `+d+`city-`+n+`.webp 2000w`,imageSizes:`100vw`});get(d+`cars-`+n+`.webp`)}}catch(e){}') if home else ""
     return (
         '<script>{const p=document.documentElement,t=new Intl.DateTimeFormat(`en-GB`,{timeZone:`Asia/Kolkata`,hour:`2-digit`,minute:`2-digit`,hourCycle:`h23`}).format(new Date());'
         'let cord;try{cord=sessionStorage.getItem(`blr-night`)}catch(e){}'
@@ -1647,7 +1650,7 @@ def hero_window():
   <script src="/assets/window-street.js" defer></script><script src="/assets/window.js" defer></script><script src="/assets/board.js" defer></script>"""
 
 
-WINDOW_INTRO = """<div class="blr-sheet" aria-hidden="true"></div><div class="blr-hello" aria-hidden="true"><p>Welcome to Bangalore<small></small></p></div>"""
+WINDOW_INTRO = """<div class="blr-sheet" aria-hidden="true"></div><div class="blr-cover" aria-hidden="true"></div>"""
 
 
 def home():

@@ -695,7 +695,11 @@ p {
   /* Ruled lines that move with the words. */
   background: repeating-linear-gradient(transparent 0 31px, rgba(43, 74, 92, 0.24) 31px 32px) local;
 }
+.post__text--copy.is-empty {
+  color: #4d5f68;
+}
 .post__text--copy {
+  flex: none;
   overflow: hidden;
   white-space: pre-wrap;
   overflow-wrap: break-word;
@@ -842,35 +846,22 @@ p {
 .is-night .post__plate {
   opacity: 0.86;
 }
-.is-night :is(.post__letter > .post__sheet, .post__fold) {
+.is-night :is(.post__letter > .post__sheet, .post__face, .post__back) {
   filter: brightness(0.86);
 }
 
-/* The parakeet, one picture out of sixteen at a time. */
+/* The parakeet, one picture out of 48 at a time, over the soft shadow of its feet. */
 .post__bird {
   position: absolute;
   z-index: 7;
   left: 0;
   top: 0;
-  background: url(/assets/window/bird.webp) 0 0 / 400% 400% no-repeat;
-  transform-origin: 37.5% 61.9%;
+  background:
+    url(/assets/letter/bird.webp) var(--at, 0 0) / 800% 600% no-repeat,
+    radial-gradient(closest-side, rgba(52, 10, 6, var(--ground, 0)), transparent) 40% 65% / 44% 7% no-repeat;
+  transform-origin: 0 0;
   pointer-events: none;
   will-change: transform;
-}
-.post__bird.is-behind {
-  z-index: 0;
-}
-/* The letter in its beak. */
-.post__catch {
-  position: absolute;
-  left: -13%;
-  top: 53%;
-  width: 40%;
-  aspect-ratio: 2.8;
-  border-radius: 1.5px;
-  transform-origin: 48% 4%;
-  background: linear-gradient(90deg, transparent 80%, #f4b9c2 80% 93%, transparent 93%) 0 50% / 100% 62% no-repeat, linear-gradient(#d8e8ec, #b9d0d7);
-  box-shadow: 0 1px 2px rgba(40, 26, 10, 0.3);
 }
 
 /* The letter in the hand: three panels, folded by letter.js. */
@@ -892,6 +883,13 @@ p {
   transform-style: preserve-3d;
   will-change: transform;
 }
+.post__shade {
+  position: absolute;
+  inset: calc(var(--up) * -1) 0 calc(var(--down) * -1);
+  border-radius: 3px;
+  box-shadow: 0 1px 1px rgba(52, 40, 20, 0.14), calc(11px + var(--lift) * 12px) calc(17px + var(--lift) * 19px) calc(27px + var(--lift) * 18px) -8px rgba(70, 46, 20, calc(0.35 - var(--lift) * 0.08));
+  transform: translateZ(-1px);
+}
 .post__panel {
   position: absolute;
   left: 0;
@@ -901,7 +899,6 @@ p {
 }
 .post__panel--mid {
   top: 0;
-  box-shadow: 14px 22px 30px -8px rgba(60, 40, 16, 0.4);
 }
 .post__panel--low {
   top: 100%;
@@ -7923,7 +7920,15 @@ html {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
+/* The city in a kilobyte, blurred: what you see until the real picture has loaded. */
+.hero {
+  --soft-city: url(data:image/webp;base64,UklGRu4DAABXRUJQVlA4IOIDAAAwJgCdASqgAHUAPrVMnUm8LCKkMfRLa4AWiWMtgAncmU3CZg+VQhbI/8wHj3T9iwfw/mfhC9Ky83Oz9HSzGh1+6g46+/gBiCzcjBcKmJ0YRe3rt4a6l7eBgK9gJ9Veeh6QmBoKwbVuMqxNTW+I0aBzs7qG08tTBhCDypmabo2vk+zlhsxniYEzUqfXCHg0dXwQdI2C7q1O2RM1vGlgV4fImLWqn2FRMNc0Npck+nBAChZF5rj0L2IQP9yycJWI1ZjqvcvZy7qepfSvTYYIqZvFaOkn5UBUHk9JeW8qgTFfFlJOX6nKH3XG3coe0ySSCFKrkyVlDYU1lWMMD55g5CJ9ul1mmlupPVsdcHl+BqKt8r12FzGHpvEH2RHIeSQZyt1K5RCwylxvOQsoaH3QCeg0SK/SU6d7XLQOgAD+7fbfWznl/gFUncMxPX+RKRkXIJtbJ0c3HtTzVR2y178TFj3+GVdlJ8Uu0Jv+FfDRGEVAvGBASD8jJ2BnTPLAv/NSsiOvYbK+PH1JrVEpLkhBBIulhLkAcfJcv3hwwSvNnama9RmsOUavKOfBFynbExqyTJdWz/dUpQI3otrSl/AbqUcaw9qzzw5zH6SdYeLSnvlxuAVx0O+OX5eAOXBMyZJbGnDwmeQhRm+5h09UZorKE6uJXdcgKdJ0lQ/sld4mD+DeToimAaS4QK/+bcFfORbUIErQrVR5Gpgfa2B1N+zMM30R7Yo5voLmXEg/KSP6mW1otDHBLZ1BGjWcWmHodObiiJYhaZGd4p+ZzUkDIeCMoCaga8xiMSBDWlO3CFDJ0V+QE9gKZVuvZdi8sdCDOajMEXhZxUhOsEdfwsTmEWmVRw8bLz+5WmxbJ+JAf6e1ziaL13VUdZWj0tW1IVVAjIFgt5b4JRl+mbQkeGn9tKrQQTYZecvD943uNPcx20b+W1hu2xmaIn/9m9lqH6jWUE1LaQqGuxa8I0jAXQIY/liGdjNhlhQiLGFnsC6kcWZCQvU1EYYt5k6JYME+EZw0CX8OxUC+Swzt5KW6imLGnwvYloRbZ7gMSMhSAug9V3jlm1xCO8rdopX4OHcTbRUKRuMNwndGy2rocOW2VaTS1CG16/SbCo6VsL4GWWcT4x56zp7X5J38FwW8GOtbPxyF7pkZ8bHq3Ceut/Hh0cd1mpM1ZTKZ2eQbvfqbqsR+3eHcUp/eTVv4/nFysrBPKDTTAqFj/fq0P1Z/pnvEfRbt8vQWNIUmu++9EUhr8Sf8jf3Ihz1X3vjX0f2/a7kU6lnMmRjqYxTsVk3ZvEyrqspceH1PQJjiv1g5BDn0m4xfZovhy5KgIAAA);
+}
+.is-night .hero {
+  --soft-city: url(data:image/webp;base64,UklGRuYDAABXRUJQVlA4INoDAACwJQCdASqgAHUAPrFMnEmypKkosfYL4lAWCWNt/IAsAKxM5JopXFFrrRi26tyYDyRp+yDQwmvRWOkQG23HwE/NeP/taqCD+kzx08vY3ae7kz+yKFPORY3r2/hdPQgT7u8KKCRAIWOogkxRV83ZVH+Cv31y+vMApEZvziRZiRwJaCAkFHPylaDp2/Ne3ELSgKBdWyvq5cmjOd32cmjcjGrIr8vM1Ltw1KpZXE1xqfGDJHn900SwylLJbcHA+p3vVKTFg9P3IyYsk22sRvXEuPgpy/wNSOTcsNjo9QdndRvvOh0wuppwzpSW4UvtQzCRVxbtkVDKLnVyIZSZ9BGbEyh+4h4sqWihcieAgbc2DOduprxJ6IMPCShrDANxq+P61Pmjya/TWh6YL6lmyzHq49Aikc9TsjDAAP7wPL5UYEVxXAbI7CCfoHSoAaEgm86GAtL5xfEcTM/kDqctVfv8bwNHk2yhqLTZfro+Pr2Mf31PfRcAdim1lDrhnjjaAQx28JOiQC7nc7Oshjg1TXTw7UaG0wijqvknGPbKSORFxNXRKybGTBpgesZds2q/kaSYqE1DuC3WlkRTfMR5A2ZLYeBqkqkCg1yLV+zZRNeGfi7sHZm23DCk37giUsF8ewsFlMtmt6iZLq9mQOmCgHOVbj3b4DsZ9Rrl1CkTClNzC8TlcQhljO2z097fKlSZ06i56kfoogsJUeHJ6EMz03M73FRX9ofbk5kxcOs/wvADfX7OLeQcj8ysAi9awO3+Z742HQ7KAFJoK5nSkJFvU2HGnmPVz2QsggwZ9vvKSeTxdTzcVrO4JO7z7S/dwuzw7nmndASDWxsbW2jidojbwstyWl2U8EQCGBLpdWwbiDBs+WrYOgBTvRAgS1hNFVm49gXuUC7+Fw+KMILk0FSk6rRo+pP5chixV53Hv0qNP0mXZmdegz/3e6+yAzhg+It0o/CgKPIlkkNiXVMcAxer62BhOtYGAOJCjSlC34AFywsbZeOFW70okloXfhUYH48W0sIP9SvxCX+cYArTNtNlEX1fvSvuHre0/WI4AbX+JE/O0hBnz+Rx+FiXjKKzK927vfsRpPZnBfGLzRw3/Lq7q2p0RY9NfYV/xb9jFkCJfJkxzvUvjo9Gn5sGzNRCbyMFldvzGf+WYp7pAeLO2VzwP3w37dd89RWOKWTVunq8KMY3nW9DAV6sr1nYXrteGVW14fWrtWjPhyaX51sdq/33AVoM+LD8Z0rb+P2Fd08pu21FkDLPGifkpV3GAta/7Rox4Bg4ceTYdXOo3l51Yn9lSL/IW4Ooi/1U5GP5IoAAAA==);
+}
 .blr__scene {
+  background: var(--soft-city) center / 100% 100%;
   position: absolute;
   top: -1%;
   left: 50%;
@@ -8390,8 +8395,9 @@ html:not(.blr-intro) .blr__win.is-idle.is-near :is(.blr__sash--low, .blr__shade 
   filter: brightness(0.8);
 }
 
-/* The intro. A sheet of the wall hides the page while the window flies into place, then fades. */
-.blr-hello,
+/* The intro. A soft, tiny copy of the city covers the screen until the real one has loaded.
+   A sheet of the wall hides the page while the window flies into place, then fades. */
+.blr-cover,
 .blr-sheet {
   position: fixed;
   inset: 0;
@@ -8403,49 +8409,14 @@ html:not(.blr-intro) .blr__win.is-idle.is-near :is(.blr__sash--low, .blr__shade 
   background-blend-mode: multiply;
   transition: opacity 0.7s ease;
 }
-.blr-hello {
+.blr-cover {
   z-index: 5;
-  place-items: center;
-  padding: 0 20px;
-  text-align: center;
-  color: #fff;
-  background: linear-gradient(rgba(20, 16, 40, 0.16), rgba(20, 16, 40, 0.44));
+  background: var(--soft-city) center / cover;
   cursor: pointer;
-  transition: opacity 0.45s ease;
-}
-.blr-hello::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(#5fa0d8, #a9cdea 55%, #eadfce);
   transition: opacity 0.6s ease;
 }
-.is-night .blr-hello::before {
-  background: linear-gradient(#070b22, #1c1c44 60%, #4a2c3c);
-}
-.blr-hello p {
-  margin: 0;
-  font-size: clamp(44px, 7.4vw, 100px);
-  font-weight: 600;
-  line-height: 1.04;
-  letter-spacing: -0.035em;
-  text-shadow: 0 2px 24px rgba(15, 10, 35, 0.55);
-}
-.blr-hello small {
-  display: block;
-  margin-top: 20px;
-  font-size: clamp(18px, 2vw, 22px);
-  font-weight: 500;
-  line-height: 1.4;
-  letter-spacing: 0;
-}
-.blr-hello.is-clear::before,
-.blr-hello.is-off {
+.blr-cover.is-clear {
   opacity: 0;
-}
-.blr-hello.is-off {
-  pointer-events: none;
 }
 .blr-intro .hero {
   z-index: 100;
@@ -8453,7 +8424,7 @@ html:not(.blr-intro) .blr__win.is-idle.is-near :is(.blr__sash--low, .blr__shade 
 .blr-intro .blr {
   z-index: 4;
 }
-.blr-intro .blr-hello {
+.blr-intro .blr-cover {
   display: grid;
 }
 .blr-intro .blr-sheet {
@@ -8462,14 +8433,22 @@ html:not(.blr-intro) .blr__win.is-idle.is-near :is(.blr__sash--low, .blr__shade 
 .blr-intro .blr__city {
   transition: none;
 }
+.blr-intro .blr__acts {
+  transition: opacity 0.5s ease;
+}
+.blr-intro:not(.blr-landed) .blr__acts {
+  opacity: 0;
+}
 .blr-landed .blr-sheet {
   opacity: 0;
+}
+.blr-landed :is(.blr-cover, .blr-sheet) {
   pointer-events: none;
 }
-/* If the script never arrives, the cover clears itself. */
+/* On a slow connection the cover clears itself, and the page is there without the intro. */
 @media (prefers-reduced-motion: no-preference) {
-  .blr-intro :is(.blr-hello, .blr-sheet) {
-    animation: blr-clear 0s 8s forwards;
+  .blr-intro:not(.blr-going) :is(.blr-cover, .blr-sheet) {
+    animation: blr-clear 0s 3s forwards;
   }
 }
 @keyframes blr-clear {

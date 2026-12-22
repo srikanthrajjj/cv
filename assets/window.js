@@ -9,7 +9,7 @@
   if (!root || !room) return;
   function el(name) { return document.querySelector('.blr' + name); }
   var page = document.documentElement, win = el('__win'), scene = el('__scene'), hit = el('__hit'), lift = el('__lift');
-  var soundBtn = el('__sound'), hello = el('-hello'), helloNow = el('-hello small');
+  var soundBtn = el('__sound'), cover = el('-cover');
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var PATH = '/assets/window/';
 
@@ -34,7 +34,6 @@
   // Shows the right city picture. Each one is only downloaded when it is first needed.
   function dress() {
     var name = look(), pic = scene.querySelector('[data-look="' + name + '"]');
-    helloNow.textContent = 'My home, and India\u2019s garden city. It\u2019s ' + room.clock() + (room.weather && ', ' + room.weather) + '.';
     if (!pic.src) {
       pic.fetchPriority = 'high';
       pic.sizes = page.classList.contains('blr-intro') ? '100vw' : '(min-width: 1000px) 480px, 80vw';
@@ -640,16 +639,18 @@
 
   // ---------- The intro, once per visit: you start out over the city, then the camera backs in through the open window.
   // The page adds .blr-intro before its first paint (see room_gate in _source/build.py).
-  var HOLD = 1100, MOVE = 2100;
-  function leaveIntro() { page.classList.remove('blr-intro', 'blr-landed'); room.dropIn(); }
+  // A soft copy of the city covers the screen until the real one has loaded. After 3 seconds it clears itself (blr-clear in site.css) and there is no intro.
+  var HOLD = 300, MOVE = 2100;
+  function leaveIntro() { page.classList.remove('blr-intro', 'blr-going', 'blr-landed'); room.dropIn(); }
   function intro(pic) {
-    var done = false, moves = [], timers = [];
+    var done = false, moves = [];
     win.classList.add('is-still', 'is-open');
     function end() {
       if (done) return;
       done = true; flying = false;
-      timers.forEach(clearTimeout);
       moves.forEach(function (m) { m.cancel(); });
+      // Skipped before it began: the window is simply shut, with nothing sliding.
+      if (!isOpen && !page.classList.contains('blr-going')) { win.classList.remove('is-open'); void win.offsetWidth; }
       leaveIntro();
       win.classList.remove('is-still');
       if (!isOpen) win.classList.remove('is-open');
@@ -657,22 +658,23 @@
     }
     // Any key, scroll, swipe or click goes straight to the page.
     addEventListener('keydown', end); addEventListener('wheel', end, { passive: true }); addEventListener('touchmove', end, { passive: true }); addEventListener('resize', end);
-    hello.addEventListener('click', end, { once: true });
+    cover.addEventListener('click', end);
+    cover.addEventListener('animationend', end);
+    if (getComputedStyle(cover).visibility === 'hidden') { end(); return; }
 
-    var ready = Promise.all([pic, el('__frame'), el('__sash--low img'), el('__sash--top'), cars[look()], maskNear, maskFar].map(whenReady));
-    var late = new Promise(function (r) { timers.push(setTimeout(r, 2500)); });
-    Promise.race([ready, late]).then(function () {
+    Promise.all([pic, el('__frame'), el('__sash--low img'), el('__sash--top'), cars[look()], maskNear, maskFar].map(whenReady)).then(function () {
       if (done) return;
       var shot = camera(page.clientWidth), r = shot.r;
-      // Too slow to load, or the window sits too far down a small screen: skip it.
+      // The city didn't load, or the window sits too far down a small screen: skip it.
       if (!loaded(pic) || scrollY > 4 || r.top + r.height * 0.55 > innerHeight) { end(); return; }
+      page.classList.add('blr-going');
       traffic(time);
       var timing = { duration: MOVE, delay: HOLD, fill: 'both' };
       moves.push(win.animate(shot.frames, timing), scene.animate(shot.inner, timing));
       moves[0].onfinish = end;
       // Each step waits for the camera itself, not a timer, so a slow device stays in step.
       var steps = [
-        [HOLD - 50, function () { flying = true; hello.classList.add('is-off'); }],
+        [HOLD - 50, function () { flying = true; }],
         [HOLD + MOVE * 0.66, function () { page.classList.add('blr-landed'); room.dropIn(); }],
         // The sash slides shut as the camera settles.
         [HOLD + MOVE * 0.72, function () { flying = false; win.classList.remove('is-still'); void win.offsetWidth; if (!isOpen) win.classList.remove('is-open'); }]
@@ -686,7 +688,7 @@
       moves.forEach(function (m) { m.pause(); m.currentTime = 0; });
       requestAnimationFrame(function () { requestAnimationFrame(function () { requestAnimationFrame(function () {
         if (done) return;
-        hello.classList.add('is-clear');
+        cover.classList.add('is-clear');
         moves.forEach(function (m) { m.play(); });
         follow();
       }); }); });

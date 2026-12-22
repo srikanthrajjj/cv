@@ -22,7 +22,7 @@
 <script src="/assets/window-sound.js" defer></script>
 <script src="/assets/room.js" defer></script>
 <script src="/assets/letter.js" defer></script>
-<script>{const p=document.documentElement,t=new Intl.DateTimeFormat(`en-GB`,{timeZone:`Asia/Kolkata`,hour:`2-digit`,minute:`2-digit`,hourCycle:`h23`}).format(new Date());let cord;try{cord=sessionStorage.getItem(`blr-night`)}catch(e){}if(cord?cord===`1`:t<`06:30`||t>=`18:30`)p.classList.add(`is-night`);try{if(!location.hash&&!sessionStorage.getItem(`blr`)&&!matchMedia(`(prefers-reduced-motion: reduce)`).matches)p.classList.add(`blr-intro`)}catch(e){}}</script>
+<script>{const p=document.documentElement,t=new Intl.DateTimeFormat(`en-GB`,{timeZone:`Asia/Kolkata`,hour:`2-digit`,minute:`2-digit`,hourCycle:`h23`}).format(new Date());let cord;try{cord=sessionStorage.getItem(`blr-night`)}catch(e){}if(cord?cord===`1`:t<`06:30`||t>=`18:30`)p.classList.add(`is-night`);try{if(!location.hash&&!sessionStorage.getItem(`blr`)&&!matchMedia(`(prefers-reduced-motion: reduce)`).matches){p.classList.add(`blr-intro`);const n=p.classList.contains(`is-night`)?`night`:`day`,d=`/assets/window/`,get=(href,more)=>document.head.append(Object.assign(document.createElement(`link`),{rel:`preload`,as:`image`,fetchPriority:`high`,href},more));get(d+`city-`+n+`.webp`,{imageSrcset:d+`city-`+n+`-1000.webp 1000w, `+d+`city-`+n+`.webp 2000w`,imageSizes:`100vw`});get(d+`cars-`+n+`.webp`)}}catch(e){}}</script>
 </head>
 <body class="room">
 <a class="skip" href="#main">Skip to content</a>
@@ -73,7 +73,7 @@
     <span class="cv__sheet"><img src="/assets/cv/page.webp" alt="" width="330" height="467" decoding="async"></span>
     <span class="cv__pocket"><b class="cv__name">Download my CV</b><small>PDF, 2 pages</small></span>
    </a><span class="cv__said sr" role="status"></span></div>
-</div><div class="blr-sheet" aria-hidden="true"></div><div class="blr-hello" aria-hidden="true"><p>Welcome to Bangalore<small></small></p></div></section>
+</div><div class="blr-sheet" aria-hidden="true"></div><div class="blr-cover" aria-hidden="true"></div></section>
 
 <section class="section" id="work" aria-labelledby="wk"><div class="wrap">
   <h2 class="section-title" id="wk">Selected work</h2>
@@ -187,7 +187,7 @@
       <div class="post__plate"><small>Next collection</small><b>When you post</b></div>
     </div>
     <div class="post__layer" aria-hidden="true"></div>
-    <div class="post__bird" aria-hidden="true" hidden><div class="post__catch" hidden></div></div>
+    <div class="post__bird" aria-hidden="true" hidden></div>
     <div class="post__address" hidden><span class="post__by">By parakeet post</span><b>Srikanth Gowda</b><span>Bangalore, India</span><img src="/assets/letter/stamp.webp" alt="" width="150" height="184" loading="lazy"></div>
   </div>
   <p class="post__hint"><span class="post__hint-drag">Write a line, then drag the letter to the box.</span><span class="post__hint-tap">Write a line, then post it.</span> The parakeet takes it from there.</p>

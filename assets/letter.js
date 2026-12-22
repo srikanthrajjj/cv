@@ -1,13 +1,13 @@
-// The end of every page: write a letter, put it in the red letter box, and the parakeet flies off with it.
+// The end of every page: write a letter, put it in the red letter box, and the parakeet pulls it out again and flies off with it.
 // Drag the letter to the box with a mouse, or press Post it. Either way the visitor's own email app opens with the letter in it.
-// Without this file the letter is a plain form that opens the same email. Pictures are in assets/letter/, the bird is the one from the window.
+// Without this file the letter is a plain form that opens the same email. Pictures are in assets/letter/.
 (function () {
   var stage = document.querySelector('.post__stage');
   if (!stage || !stage.animate) return;
   function el(name) { return stage.querySelector('.post__' + name); }
-  var form = el('letter'), sheet = el('sheet'), text = el('text'), box = el('box'), flap = el('flap'), layer = el('layer'), bird = el('bird'), catchEl = el('catch'), sent = el('sent'), starts = stage.querySelectorAll('[data-start]');
+  var form = el('letter'), sheet = el('sheet'), text = el('text'), box = el('box'), flap = el('flap'), layer = el('layer'), bird = el('bird'), sent = el('sent'), starts = stage.querySelectorAll('[data-start]');
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var TO = form.getAttribute('action').slice(7), SUBJECT = form.elements.subject.value, FOLD = 440;
+  var TO = form.getAttribute('action').slice(7), SUBJECT = form.elements.subject.value;
 
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function lerp(a, b, t) { return a + (b - a) * t; }
@@ -21,69 +21,134 @@
   var at = {};
   function measure() {
     var k = box.offsetWidth / 360, x = box.offsetLeft, y = box.offsetTop;
-    at = { k: k, left: x + 29 * k, right: x + 291 * k, mouth: { x: x + 160 * k, y: y + 178 * k }, lip: y + 158 * k, perch: { x: x + 156 * k, y: y + 29 * k }, bird: 176 * k };
+    at = { k: k, left: x + 29 * k, right: x + 291 * k, mouth: { x: x + 160 * k, y: y + 178 * k }, lip: y + 158 * k, perch: { x: x + 160 * k, y: y + 27 * k }, bird: 176 * k, line: text.clientWidth, font: getComputedStyle(text).font };
     bird.style.width = bird.style.height = at.bird + 'px';
   }
 
-  // ---------- The parakeet. The sheet is 4 by 4: pictures 0 to 7 turn its head, 8 to 15 are one wing beat. It always faces left.
-  var me = { state: 'away', t: 0, head: 0, want: 0, look: 0, nod: 0, from: null }, back = 0;
-  // x, y is where its feet are. In the air its body is drawn lower in the picture, so the picture is lifted.
-  function pose(cell, x, y, size, alpha, squash) {
-    var flying = cell > 7;
-    bird.style.backgroundPosition = cell % 4 * 33.3333 + '% ' + Math.floor(cell / 4) * 33.3333 + '%';
-    bird.style.opacity = alpha;
-    bird.style.transform = 'translate(' + (x - at.bird * 0.375).toFixed(2) + 'px,' + (y - at.bird * (flying ? 0.788 : 0.619)).toFixed(2) + 'px) scale(' + size.toFixed(4) + ',' + (size * (squash || 1)).toFixed(4) + ')';
+  // ---------- The parakeet. bird.webp is 8 across and 6 down, and it always faces left.
+  // The rows: turning its head, reading along a line, bending down over an edge, habits, one wing beat, and one steep wing beat for close to the box.
+  var LOOK = 0, READ = 8, BEND = 16, COCK = 24, BLINK = 27, BLINK_READ = 28, FLUFF = 29, FLY = 32, STEEP = 40;
+  var pic = new Image();
+  var me = { state: 'away', t: 0, side: 0, head: 0, want: 0, look: 0, lean: 0, line: 0, mode: 'look', since: 0, until: 0, blink: 2, dip: 0, dv: 0, beat: 0, x: 0, y: 0, tilt: 0 }, back = 0, job = false;
+  // The point of each row that x, y stands for: its feet, or where its feet would be under its body in the air.
+  function anchor(cell) { return cell >= STEEP ? [0.381, 0.673] : cell >= FLY ? [0.335, 0.81] : [0.375, 0.619]; }
+  function pose(cell, x, y, size, tilt, squash, alpha) {
+    var a = anchor(cell);
+    me.x = x; me.y = y; me.tilt = tilt || 0; me.cell = cell; me.size = size;
+    bird.style.setProperty('--at', cell % 8 / 7 * 100 + '% ' + Math.floor(cell / 8) * 20 + '%');
+    bird.style.setProperty('--ground', cell < FLY ? 0.4 : 0);
+    bird.style.opacity = alpha === undefined ? 1 : alpha;
+    bird.style.transform = 'translate(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px) rotate(' + me.tilt.toFixed(2) + 'deg) scale(' + size.toFixed(4) + ',' + (size * (squash || 1)).toFixed(4) + ') translate(' + -a[0] * at.bird + 'px,' + -a[1] * at.bird + 'px)';
   }
-  function wings(t) { return 8 + Math.floor(t * 92) % 8; }
-  function turn(state) { me.state = state; me.t = 0; bird.hidden = state === 'away' || state === 'hidden'; }
-  function behind(on) { bird.classList.toggle('is-behind', on); }
+  // Where the tip of its beak is, in the air.
+  function beak() {
+    var a = anchor(me.cell), wave = Math.sin(me.cell % 8 / 8 * 6.2832), steep = me.cell >= STEEP, s = at.bird * me.size, r = me.tilt * Math.PI / 180;
+    var x = ((steep ? 0.166 : 0.057) - a[0]) * s, y = ((steep ? 0.331 + 0.021 * wave : 0.561 + 0.034 * wave) - a[1]) * s;
+    return { x: me.x + x * Math.cos(r) - y * Math.sin(r), y: me.y + x * Math.sin(r) + y * Math.cos(r) };
+  }
+  function wings(dt, row, perSecond) { me.beat = (me.beat + dt * perSecond) % 8; return row + Math.floor(me.beat); }
+  function turn(state) { me.state = state; me.t = 0; bird.hidden = state === 'away'; }
+  // The roof curves down on both sides.
+  function roof(side) { return at.perch.y + 36 * at.k * Math.pow(Math.min(1, Math.abs(side / at.k) / 127), 2.4); }
+
+  // On the roof. A bird holds its head still, then flicks it to the next thing, so nothing here ever starts over halfway.
+  function mind(mode, forSeconds) { if (me.mode !== mode) { me.mode = mode; me.since = 0; } me.until = forSeconds; }
+  function nod(size) { me.dv += size; }
+  function walk(side) {
+    side *= at.k;
+    if (reduce || Math.abs(side - (me.path ? me.path.to : me.side)) < 5 * at.k) return;
+    me.path = { from: me.side, to: side, t: 0, hops: Math.max(1, Math.round(Math.abs(side - me.side) / (15 * at.k))) };
+  }
+  function sit(t, dt) {
+    var cell, tilt = 0.5 * Math.sin(t * 0.9) + 0.3 * Math.sin(t * 2.3), up = 0, w = me.path, u;
+    me.since += dt; me.until -= dt; me.blink -= dt;
+    me.dv += (-250 * me.dip - 16 * me.dv) * dt; me.dip += me.dv * dt;
+    if (w) {
+      // Sideways in small hops, as parakeets do.
+      w.t += dt; u = Math.min(w.hops, w.t / 0.125);
+      me.side = lerp(w.from, w.to, Math.min(1, (Math.floor(u) + smooth(u % 1)) / w.hops));
+      up = Math.abs(Math.sin(u * Math.PI)) * 5 * at.k; tilt += Math.sin(u * Math.PI) * 2;
+      if (u >= w.hops) { me.side = w.to; me.path = null; }
+    }
+    if (me.until < 0) {
+      // Left alone, it finds something to do.
+      u = Math.random();
+      if (me.mode === 'look' && u < 0.2) mind('cock', 0.8 + Math.random());
+      else if (me.mode === 'look' && u < 0.3) mind('fluff', 0.62);
+      else { if (me.mode === 'look' && u > 0.8) walk(-40 + Math.random() * 60); mind('look', 0.9 + Math.random() * 2.6); me.want = Math.random() < 0.4 ? 3 + Math.random() * 3 : Math.random() * 2; }
+    }
+    me.lean = clamp(me.lean + (me.mode === 'read' ? 11 : -11) * dt, 0, 1);
+    if (me.lean > 0) {
+      // Reading: its beak follows the writing along the line, and flicks back when the next line starts.
+      u = me.mode === 'read' ? 0.4 + caret() * 6.6 : me.line;
+      me.line += clamp(u - me.line, -dt * 46, dt * 13);
+      cell = me.lean < 1 ? BEND : READ + clamp(Math.round(me.line), 0, 7);
+    } else if (me.mode === 'cock') cell = COCK + clamp(Math.floor(Math.min(me.since, me.until + 0.1) / 0.05), 0, 2);
+    else if (me.mode === 'fluff') { u = Math.floor(me.since / 0.062); cell = FLUFF + [0, 1, 2, 1, 2, 1, 2, 1, 0, 0][clamp(u, 0, 9)]; tilt += (u % 2 ? 1.6 : -1.6) * (u > 0 && u < 8 ? 1 : 0); }
+    else { me.head += clamp(me.want - me.head, -dt * 26, dt * 26); cell = LOOK + clamp(Math.round(me.head), 0, 7); }
+    if (me.blink < 0) {
+      if (cell < 2) cell = BLINK; else if (cell > READ + 2 && cell < READ + 7) cell = BLINK_READ;
+      if (me.blink < -0.11) me.blink = 1.8 + Math.random() * 3.4;
+    }
+    // Breathing, and a nod that swings down and settles by itself.
+    pose(cell, at.perch.x + me.side, roof(me.side) - up, 1, tilt - me.dip * 62, 1 + 0.008 * Math.sin(t * 5.2) - me.dip * 0.34);
+  }
+
   function fly(t, dt) {
-    var p = at.perch, u, e, x, y;
+    var u, e, x, y, p, q, m;
     me.t += dt;
     if (me.state === 'in') {
-      // Out of the distance, growing until it lands on the roof.
-      u = clamp(me.t / 1.5, 0, 1); e = 1 - Math.pow(1 - u, 2.2);
-      x = Math.min(p.x + 330, stage.offsetWidth + stage.getBoundingClientRect().left - 60);
-      pose(wings(me.t), lerp(x, p.x, e) - Math.sin(e * Math.PI) * 60, lerp(p.y - 230, p.y, e) + Math.sin(e * Math.PI) * 30, lerp(0.1, 1, Math.pow(e, 1.7)), clamp(u * 8, 0, 1));
-      if (u === 1) { turn('sit'); nudge(1.2); }
+      // Out of the distance on the right. It brakes with its wings just before it lands.
+      u = clamp(me.t / 1.7, 0, 1); e = 1 - Math.pow(1 - u, 2.2); me.side = 0;
+      x = Math.min(at.perch.x + 330, stage.offsetWidth + stage.getBoundingClientRect().left - 60);
+      pose(u < 0.74 ? wings(dt, FLY, 62) : wings(dt, STEEP, 74), lerp(x, at.perch.x, e) - Math.sin(e * Math.PI) * 60, lerp(at.perch.y - 230, at.perch.y, e) + Math.sin(e * Math.PI) * 30 - Math.sin(clamp((u - 0.7) / 0.3, 0, 1) * Math.PI) * 9, lerp(0.1, 1, Math.pow(e, 1.7)), u < 0.74 ? lerp(-13, 4, u / 0.74) : lerp(4, 0, (u - 0.74) / 0.26), 1, clamp(u * 8, 0, 1));
+      if (u === 1) { turn('sit'); nudge(1.2); nod(2.6); me.want = me.head = 1; mind(job ? 'look' : 'fluff', 0.62); }
     } else if (me.state === 'sit') {
-      me.head += clamp(me.want - me.head, -dt * 16, dt * 16);
-      me.nod = Math.max(0, me.nod - dt * 7);
-      // Now and then it looks somewhere else by itself.
-      if (t > me.look) { me.want = Math.random() < 0.4 ? 4 + Math.random() * 3 : Math.random() * 2; me.look = t + 1.2 + Math.random() * 2.6; }
-      pose(clamp(Math.round(me.head), 0, 7), p.x, p.y, 1, 1, 1 - 0.05 * Math.sin(me.nod * Math.PI) - 0.09 * Math.max(0, 1 - me.t * 6));
-    } else if (me.state === 'hop') {
-      u = clamp(me.t / 0.4, 0, 1);
-      pose(wings(me.t), p.x, p.y - Math.sin(u * Math.PI) * 34, 1, 1);
-      if (u === 1) { turn('peer'); }
-    } else if (me.state === 'peer') {
-      // Back on the roof, it looks down at the mouth of the box.
-      pose(0, p.x, p.y, 1, 1, 1 - 0.12 * smooth(me.t / 0.12));
-      if (me.t > 0.26) { turn('dive'); sound('wings'); }
-    } else if (me.state === 'dive') {
-      // Up a little, then down behind the box.
-      u = clamp(me.t / 0.42, 0, 1); behind(u > 0.4);
-      pose(wings(me.t), p.x + 8 * u, p.y + (u < 0.4 ? -46 * Math.sin(u / 0.4 * Math.PI / 2) : lerp(-46, 200, Math.pow((u - 0.4) / 0.6, 1.5))) * at.k, 1, 1);
-      if (u === 1) turn('hidden');
-    } else if (me.state === 'hidden') {
-      if (me.t > 0.36) { catchEl.hidden = false; turn('carry'); }
+      if (job && me.t > 0.12) { job = false; me.path = null; turn('peek'); nod(2.4); }
+      else sit(t, dt);
+    } else if (me.state === 'peek') {
+      // The thud makes it jump. Then it leans over the edge of the roof to see what came.
+      me.dv += (-250 * me.dip - 16 * me.dv) * dt; me.dip += me.dv * dt;
+      u = smooth((me.t - 0.1) / 0.17);
+      pose(u ? BEND + Math.round(u * 5) : LOOK + 1, at.perch.x + me.side, roof(me.side) - Math.sin(clamp(me.t / 0.12, 0, 1) * Math.PI) * 7 * at.k, 1, -me.dip * 40);
+      if (me.t > 0.4) { me.from = { x: me.x, y: me.y }; turn('drop'); sound('wings'); }
+    } else if (me.state === 'drop') {
+      // Off the roof, round to the right, and down to the end of the letter that sticks out of the box.
+      u = clamp(me.t / 0.54, 0, 1); e = smooth(u); m = 1 - e; p = grabPoint(0); q = me.from;
+      x = m * m * q.x + 2 * m * e * (at.mouth.x + 172 * at.k) + e * e * p.x; y = m * m * q.y + 2 * m * e * (at.perch.y - 34 * at.k) + e * e * p.y;
+      pose(wings(dt, STEEP, 74), x, y, 1, 7 * Math.sin(e * Math.PI));
+      if (u === 1) turn('tug');
+    } else if (me.state === 'tug') {
+      // It takes the letter in its beak and pulls. It slips back twice, then the letter comes free.
+      u = me.t; m = 0;
+      if (u < 0.08) m = 0;
+      else if (u < 0.28) m = 10 * Math.sin((u - 0.08) / 0.2 * Math.PI * 0.72);
+      else if (u < 0.5) m = 6 + 10 * Math.sin((u - 0.28) / 0.22 * Math.PI * 0.72);
+      else m = 13 + 30 * Math.pow((u - 0.5) / 0.13, 1.8);
+      if (u >= 0.08 && !me.tugs) { me.tugs = 1; nudge(1); } else if (u >= 0.3 && me.tugs === 1) { me.tugs = 2; nudge(1.5); }
+      p = grabPoint(m * at.k);
+      pose(wings(dt, STEEP, 96), p.x, p.y, 1, m * 0.5 + (u > 0.12 && u < 0.5 ? Math.sin(u * 95) * 0.8 : 0));
+      if (note) note.out = OUT * at.k + m * at.k;
+      if (u >= 0.63) { me.tugs = 0; nudge(2.2); sound('paper'); if (note) free(); me.from = { x: me.x, y: me.y, tilt: me.tilt }; turn('carry'); }
     } else if (me.state === 'carry') {
-      // Out from behind the box with the letter, and away over the top left of the page, coming nearer as it goes.
-      u = clamp(me.t / 1.9, 0, 1); e = lerp(u, u * u, 0.45);
-      var ax = p.x, ay = p.y + 215 * at.k, bx = at.left - 210, by = ay + 40, cx = -stage.getBoundingClientRect().left - at.bird * 1.6, cy = p.y - 300, m = 1 - e;
-      x = m * m * ax + 2 * m * e * bx + e * e * cx; y = m * m * ay + 2 * m * e * by + e * e * cy;
-      if (x + at.bird * 0.6 < at.left) behind(false);
-      pose(wings(me.t), x, y + Math.sin(me.t * 21) * 3, lerp(1, 1.25, e), 1);
-      catchEl.style.transform = 'translateY(' + (-Math.sin((Math.floor(me.t * 92) % 8) / 8 * 6.2832) * 0.037 * at.bird).toFixed(1) + 'px) rotate(' + (8 + 9 * Math.sin(me.t * 13)).toFixed(1) + 'deg)';
-      if (u === 1) { catchEl.hidden = true; turn('away'); back = t + 5; }
+      // It falls back a little when the letter lets go, feels the weight, and flies off over the top left of the page, coming nearer as it goes.
+      u = clamp(me.t / 1.75, 0, 1); e = lerp(u, u * u, 0.35); m = 1 - e; q = me.from;
+      var c1 = { x: q.x + 90 * at.k, y: q.y + 74 * at.k }, c2 = { x: at.left - 190, y: q.y + 60 }, end = { x: -stage.getBoundingClientRect().left - at.bird * 1.7, y: at.perch.y - 330 };
+      var ox = me.x, oy = me.y;
+      x = m * m * m * q.x + 3 * m * m * e * c1.x + 3 * m * e * e * c2.x + e * e * e * end.x; y = m * m * m * q.y + 3 * m * m * e * c1.y + 3 * m * e * e * c2.y + e * e * e * end.y;
+      // Nose up while it climbs. The first beats are steep, to stop the fall.
+      p = clamp((oy - y) / Math.max(1, Math.hypot(x - ox, y - oy)) * 16, -9, 16);
+      pose(e < 0.2 ? wings(dt, STEEP, 88) : wings(dt, FLY, 64), x, y, lerp(1, 1.25, e), lerp(me.tilt, e < 0.2 ? 5 : p, 1 - Math.exp(-dt * 9)));
+      if (u === 1) { if (note) note.root.remove(); note = null; turn('away'); back = t + 5; }
     }
   }
-  // It reads along: it looks at the letter while someone writes, and otherwise at the mouse.
-  function lookAt(want, forSeconds) { me.want = want; me.look = performance.now() / 1000 + forSeconds; }
+
+  // Looking at the mouse, but only when it has moved far enough to be worth a turn of the head.
   document.addEventListener('pointermove', function (e) {
-    if (me.state !== 'sit' || e.pointerType === 'touch' || document.activeElement === text) return;
-    var r = stage.getBoundingClientRect(), dx = e.clientX - r.left - at.perch.x;
-    lookAt(clamp(2.6 + dx / 70, 0, 7), 2.5);
+    if (me.state !== 'sit' || me.mode === 'read' || me.mode === 'fluff' || e.pointerType === 'touch') return;
+    var r = stage.getBoundingClientRect(), to = clamp(2.6 + (e.clientX - r.left - at.perch.x - me.side) / 70, 0, 7);
+    if (Math.abs(to - me.want) > 1.3 || me.mode !== 'look') me.want = to;
+    mind('look', 2.5);
   }, { passive: true });
 
   // ---------- The clock for all of it. Runs only while there is something to see.
@@ -91,11 +156,12 @@
   function tick(ms) {
     var t = ms / 1000, dt = Math.min(0.05, t - last);
     last = t;
-    if (!seen && !hand && me.state !== 'carry') { running = false; return; }
+    if (!seen && !hand && !note) { running = false; return; }
     requestAnimationFrame(tick);
     if (back && t > back && seen && me.state === 'away') { back = 0; turn('in'); }
     if (me.state !== 'away') fly(t, dt);
     if (hand) carry(dt);
+    if (note) hang(dt);
   }
   function run() { if (!running && !reduce) { running = true; last = performance.now() / 1000; requestAnimationFrame(tick); } }
 
@@ -109,104 +175,182 @@
 
   // ---------- The letter in the hand. An Indian inland letter is one sheet that folds in three and becomes its own envelope.
   // So the sheet is copied into three panels: the bottom one folds up, then the top one folds down and shows the address on its back.
-  var hand = null;
+  // hand is the letter you hold or that is on its way to the box, note is the one that is in the box or in the beak.
+  var hand = null, note = null, OUT = 13;
   function copyOfSheet() {
     var c = sheet.cloneNode(true), words = document.createElement('div'), t = c.querySelector('.post__text');
-    words.className = 'post__text post__text--copy'; words.textContent = text.value;
+    words.className = 'post__text post__text--copy'; words.textContent = text.value || text.placeholder;
+    if (!text.value) words.classList.add('is-empty');
     t.parentNode.replaceChild(words, t);
+    words.style.height = text.offsetHeight + 'px';
     c.removeAttribute('id');
     c.querySelectorAll('[id],[for]').forEach(function (n) { n.removeAttribute('id'); n.removeAttribute('for'); });
     c.querySelectorAll('button').forEach(function (n) { n.tabIndex = -1; });
     return c;
   }
+  // x, y: where you took hold of it.
   function pickUp(x, y) {
     measure();
-    var w = sheet.offsetWidth, h = sheet.offsetHeight / 3, left = form.offsetLeft, top = form.offsetTop + h;
-    var root = document.createElement('div'), copy = copyOfSheet();
+    var w = sheet.offsetWidth, h = sheet.offsetHeight / 3, root = document.createElement('div'), copy = copyOfSheet();
     root.className = 'post__fold'; root.setAttribute('aria-hidden', 'true');
     root.style.cssText = 'width:' + w + 'px;height:' + h + 'px;--w:' + w + 'px;--h:' + h + 'px';
-    root.innerHTML = ['mid', 'low', 'top'].map(function (n, i) {
+    root.innerHTML = '<div class="post__shade"></div>' + ['mid', 'low', 'top'].map(function (n, i) {
       return '<div class="post__panel post__panel--' + n + '"><div class="post__face"></div>' + (i ? '<div class="post__back"></div>' : '') + '</div>';
     }).join('');
     root.querySelectorAll('.post__face').forEach(function (f, i) { var c = copy.cloneNode(true); c.style.top = -h * [1, 2, 0][i] + 'px'; f.appendChild(c); });
     root.querySelector('.post__panel--top .post__back').innerHTML = el('address').innerHTML;
-    layer.appendChild(root);
-    form.classList.add('is-lifted');
-    var cx = left + w / 2, cy = top + h / 2;
-    hand = { root: root, low: root.children[1], top: root.children[2], w: w, h: h, home: { x: cx, y: cy }, x: cx, y: cy, tx: cx, ty: cy, grab: { x: (x === undefined ? cx : x) - cx, y: (y === undefined ? cy : y) - cy }, fold: 0, want: 1, size: 1, tilt: -1.6, lean: 0, vx: 0, mode: 'hold' };
-    draw(); sound('paper'); run();
+    // It starts exactly as the sheet lies there now, also halfway through a hover.
+    var now = new DOMMatrix(getComputedStyle(sheet).transform), cx = form.offsetLeft + w / 2, cy = form.offsetTop + h * 1.5, tilt = Math.atan2(now.b, now.a) * 180 / Math.PI;
+    hand = {
+      root: root, low: root.children[2], top: root.children[3], w: w, h: h, home: { x: cx, y: cy }, x: cx + now.e, y: cy + now.f, px: x, py: y, gx: x === undefined ? 0 : x - cx - now.e, gy: y === undefined ? 0 : y - cy - now.f,
+      fold: 0, size: 1, tilt: tilt, tv: 0, lean: 0, lv: 0, bend: 0, bv: 0, vx: 0, vy: 0, lift: 0, t: 0, mode: x === undefined ? 'auto' : 'hold', wait: 2
+    };
+    hand.far = x === undefined ? 0 : Math.max(220, Math.hypot(x - at.mouth.x, y - at.mouth.y));
+    draw(hand); layer.appendChild(root); sound('paper'); run();
   }
-  function draw() {
-    var h = hand, a = 179.9 * smooth(h.fold / 0.58), b = 178.4 * smooth((h.fold - 0.4) / 0.6);
-    h.low.style.transform = 'translateZ(0.4px) rotateX(' + a.toFixed(2) + 'deg)';
-    h.top.style.transform = 'translateZ(1.6px) rotateX(' + (-b).toFixed(2) + 'deg)';
-    h.root.style.setProperty('--dim', (0.22 * Math.sin(h.fold * Math.PI)).toFixed(3));
-    h.root.style.transform = 'translate(' + (h.x - h.w / 2).toFixed(2) + 'px,' + (h.y - h.h / 2).toFixed(2) + 'px) perspective(1100px) rotateZ(' + h.tilt.toFixed(2) + 'deg) scale(' + h.size.toFixed(4) + ') rotateX(' + h.lean.toFixed(2) + 'deg)';
+  function draw(h) {
+    var a = 179.9 * smooth(h.fold / 0.58), b = 178.4 * smooth((h.fold - 0.4) / 0.6), rad = Math.PI / 180, s = h.root.style;
+    var low = Math.min(179.9, a + h.bend * (1 - h.fold)), top = Math.min(178.4, b + h.bend * 0.7 * (1 - h.fold));
+    h.low.style.transform = 'translateZ(0.4px) rotateX(' + low.toFixed(2) + 'deg)';
+    h.top.style.transform = 'translateZ(1.6px) rotateX(' + (-top).toFixed(2) + 'deg)';
+    s.setProperty('--dim', (0.2 * Math.sin(h.fold * Math.PI)).toFixed(3));
+    // The shadow is as big as what is unfolded, and falls further away the higher the letter is held.
+    s.setProperty('--down', (h.h * Math.max(0, Math.cos(low * rad))).toFixed(1) + 'px'); s.setProperty('--up', (h.h * Math.max(0, Math.cos(top * rad))).toFixed(1) + 'px');
+    s.setProperty('--lift', h.lift.toFixed(3));
+    s.transform = 'translate(' + (h.x - h.w / 2).toFixed(2) + 'px,' + (h.y - h.h / 2).toFixed(2) + 'px) perspective(1100px) rotateZ(' + h.tilt.toFixed(2) + 'deg) scale(' + h.size.toFixed(4) + ') rotateX(' + h.lean.toFixed(2) + 'deg)';
   }
   // How big the folded letter is in the hand, and in the mouth of the box.
   function small() { return 206 * at.k / hand.w; }
-  function tiny() { return 150 * at.k / hand.w; }
+  function tiny(h) { return 150 * at.k / h.w; }
   function near() { return 1 - clamp((Math.hypot(hand.x - at.mouth.x, hand.y - at.mouth.y) - 40) / 150, 0, 1); }
+  function spring(h, at, speed, to, pull, drag, dt) { h[speed] += ((to - h[at]) * pull - h[speed] * drag) * dt; h[at] += h[speed] * dt; }
   function carry(dt) {
-    var h = hand, k = 1 - Math.exp(-dt * 20), ox = h.x;
-    h.fold = clamp(h.fold + (h.want ? 1 : -1.25) * dt * 1000 / FOLD, 0, 1);
+    var h = hand, ox = h.x, oy = h.y;
+    // The copy is on the page for two frames before the sheet under it goes, so there is never a gap.
+    if (h.wait > 0) { h.wait -= 1; return; }
+    if (!h.wait) { h.wait = -1; form.classList.add('is-lifted'); }
+    h.t += dt;
     if (h.mode === 'hold' || h.mode === 'home') {
-      h.x = lerp(h.x, h.tx, k); h.y = lerp(h.y, h.ty, k);
-      h.vx = lerp(h.vx, (h.x - ox) / Math.max(dt, 0.001), 0.2);
-      h.size = lerp(h.size, h.want ? lerp(1, small(), smooth(h.fold)) : 1, k * 0.7);
-      h.tilt = lerp(h.tilt, h.mode === 'home' ? -1.6 : clamp(h.vx * 0.012, -14, 14), k * 0.6);
-      openFlap(h.mode === 'hold' ? near() : 0);
-      if (h.mode === 'home' && h.fold === 0 && Math.hypot(h.x - h.tx, h.y - h.ty) < 0.6) { putDown(); return; }
+      var held = h.mode === 'hold', want = 0, k, soft, gx, gy, r, tx = h.home.x, ty = h.home.y;
+      h.lift = lerp(h.lift, held ? 1 : 0, 1 - Math.exp(-dt * (held ? 13 : 8)));
+      // Flat when you take it, folded by the time it is halfway to the box, and flat again if you go back.
+      if (held) want = clamp((h.far - 50 - Math.hypot(h.px - at.mouth.x, h.py - at.mouth.y)) / (h.far * 0.5), 0, 1);
+      h.fold += clamp((want - h.fold) * (1 - Math.exp(-dt * 13)), -dt * 3.4, dt * 3.4);
+      if (!held && h.fold < 0.002) h.fold = 0;
+      soft = smooth(h.fold);
+      h.size = lerp(1 + 0.03 * h.lift, small(), soft);
+      if (held) {
+        // The spot you took hold of stays under your hand. As the letter folds away, that spot moves to its middle.
+        r = h.tilt * Math.PI / 180; gx = h.gx * h.size * (1 - 0.7 * soft); gy = h.gy * h.size * (1 - soft);
+        tx = h.px - (gx * Math.cos(r) - gy * Math.sin(r)); ty = h.py - (gx * Math.sin(r) + gy * Math.cos(r));
+      }
+      k = 1 - Math.exp(-dt * (held ? 34 : 9));
+      h.x = lerp(h.x, tx, k); h.y = lerp(h.y, ty, k);
+      h.vx = lerp(h.vx, (h.x - ox) / Math.max(dt, 0.001), 0.25); h.vy = lerp(h.vy, (h.y - oy) / Math.max(dt, 0.001), 0.25);
+      // It hangs from the hand, so the heavy side drops and the whole sheet swings. The creases give a little when it moves.
+      spring(h, 'tilt', 'tv', held ? clamp(-h.gx * 0.024, -4.5, 4.5) * (1 - 0.7 * soft) + clamp(h.vx * 0.011, -13, 13) : -1.6, held ? 120 : 90, held ? 12 : 17, dt);
+      spring(h, 'lean', 'lv', held ? clamp(-h.vy * 0.013, -17, 17) : 0, 130, 14, dt);
+      spring(h, 'bend', 'bv', held ? 7 + clamp(h.vy * 0.03, -20, 26) + Math.abs(clamp(h.vx * 0.012, -10, 10)) : 0, 150, held ? 9 : 16, dt);
+      openFlap(held ? near() : 0);
+      if (!held && h.fold === 0 && h.lift < 0.01 && Math.hypot(h.x - tx, h.y - ty) < 0.4 && Math.abs(h.tilt + 1.6) < 0.05 && Math.abs(h.bend) < 0.3) { putDown(); return; }
+    } else if (h.mode === 'auto') {
+      // Post it: the letter comes up off the page, folds itself, and is already on its way when the last fold closes.
+      h.lift = smooth(h.t / 0.2); h.fold = clamp((h.t - 0.1) / 0.46, 0, 1);
+      h.y -= 60 * dt * (1 - h.fold); h.size = lerp(1 + 0.03 * h.lift, small(), smooth(h.fold));
+      spring(h, 'tilt', 'tv', 2.4, 60, 11, dt); spring(h, 'bend', 'bv', h.fold ? 0 : 16, 150, 10, dt);
+      if (h.t > 0.5 && !h.hold) send();
     } else {
-      // Posting: over to the mouth in an arc, then up and in under the hood.
-      h.t += dt;
-      var u = smooth(h.t / 0.52), v = clamp((h.t - 0.5) / 0.34, 0, 1), below = at.lip + h.h * tiny() * 0.36;
-      h.x = lerp(h.from.x, at.mouth.x, u); h.y = lerp(h.from.y, below, u) - Math.sin(u * Math.PI) * h.arc;
-      h.size = lerp(h.from.size, tiny(), u); h.tilt = lerp(h.from.tilt, 0, u); h.lean = 52 * smooth((h.t - 0.3) / 0.25);
+      // Over to the mouth in an arc, then up and in under the hood. The last bit doesn't go in.
+      var u = smooth(h.t / 0.5), v = smooth((h.t - 0.45) / 0.26), s = tiny(h), below = at.lip + h.h * s * 0.36;
+      h.fold = clamp(h.fold + dt * 3.4, 0, 1);
+      h.lift = 1 - 0.75 * u; h.x = lerp(h.from.x, at.mouth.x, u); h.y = lerp(h.from.y, below, u) - Math.sin(u * Math.PI) * h.arc;
+      h.size = lerp(h.from.size, s, u); h.tilt = lerp(h.from.tilt, 0, u) + 5 * Math.sin(u * Math.PI); h.lean = lerp(h.from.lean, 52, smooth((h.t - 0.26) / 0.25)); h.bend *= 1 - u;
       openFlap(u * 1.2);
-      if (v > 0) { layer.classList.add('is-in'); layer.style.setProperty('--lip', at.lip + 'px'); h.y -= h.h * tiny() * 1.05 * v * v; }
-      if (v === 1) { posted(); return; }
+      if (v > 0) { layer.classList.add('is-in'); layer.style.setProperty('--lip', at.lip + 'px'); h.lift = 0; h.y = lerp(below, slotted(h, 5 * at.k), v); }
+      if (h.t >= 0.71) { posted(); return; }
     }
-    draw();
+    draw(h);
   }
+  // Where the middle of the letter is when its end sticks this far out of the box.
+  function slotted(h, out) { return at.lip + out - h.h * h.size * 0.5 * Math.cos(h.lean * Math.PI / 180); }
   function putDown() {
     if (hand) hand.root.remove();
     hand = null;
-    layer.classList.remove('is-in');
     form.classList.remove('is-lifted');
     openFlap(0);
   }
 
+  // ---------- The letter in the box, and then in the beak. GRIP is where the beak takes it: on its lower edge, right of the middle.
+  var GRIP = 0.25;
+  // Where the bird has to be to hold the letter there, when it has been pulled this far.
+  function grabPoint(pulled) {
+    var w = 150 * at.k, x = at.mouth.x + GRIP * w + pulled * 0.35, y = at.lip + OUT * at.k + pulled;
+    return { x: x + (0.381 - 0.166) * at.bird, y: y + (0.673 - 0.331) * at.bird };
+  }
+  function free() {
+    var b = beak(), h = note, s = h.size;
+    h.free = true; layer.classList.remove('is-in'); openFlap(0);
+    h.long = Math.hypot(GRIP * h.w, h.h / 2) * s;
+    h.weight = { x: b.x - GRIP * h.w * s, y: b.y - h.h / 2 * s, vx: 0, vy: 0 };
+    h.hold = b; h.grown = 1; h.lift = 0.5;
+  }
+  function hang(dt) {
+    var h = note, b, n, i, d, w = h.weight, rest;
+    if (!h.free) {
+      // In the box: it bounces back out a little after the thud, and comes further when it is pulled.
+      if (me.state !== 'tug') spring(h, 'out', 'ov', h.in ? -60 * at.k : OUT * at.k, h.in ? 60 : 420, h.in ? 14 : 17, dt);
+      h.lean = lerp(52, 22, smooth((h.out - OUT * at.k) / (44 * at.k)));
+      h.x = at.mouth.x + Math.max(0, h.out - OUT * at.k) * 0.35; h.y = slotted(h, h.out);
+      if (h.in && h.out < -40 * at.k) { h.root.remove(); note = null; layer.classList.remove('is-in'); openFlap(0); return; }
+      draw(h); return;
+    }
+    // In the beak: it hangs from the corner and swings with everything the bird does, like any weight on a string.
+    b = beak(); n = 1 - Math.exp(-dt * 26); h.hold = { x: lerp(h.hold.x, b.x, n), y: lerp(h.hold.y, b.y, n) };
+    if (me.state === 'carry') h.grown = me.size;
+    for (i = 0; i < 4; i++) {
+      d = dt / 4; w.vy += 2500 * at.k * d; w.vx *= 1 - 5 * d; w.vy *= 1 - 5 * d;
+      var px = w.x, py = w.y; w.x += w.vx * d; w.y += w.vy * d;
+      var dx = w.x - h.hold.x, dy = w.y - h.hold.y, l = Math.hypot(dx, dy) || 1; w.x = h.hold.x + dx / l * h.long * h.grown; w.y = h.hold.y + dy / l * h.long * h.grown;
+      if (d > 0) { w.vx = (w.x - px) / d; w.vy = (w.y - py) / d; }
+    }
+    rest = Math.atan2(-h.h / 2, -GRIP * h.w);
+    h.tilt = (Math.atan2(w.y - h.hold.y, w.x - h.hold.x) - rest) * 180 / Math.PI;
+    h.lean = lerp(h.lean, 0, 1 - Math.exp(-dt * 12)); h.size = tiny(h) * h.grown; h.x = w.x; h.y = w.y;
+    draw(h);
+  }
+
   // ---------- Posting
   var done = false;
+  function send() {
+    hand.from = { x: hand.x, y: hand.y, size: hand.size, tilt: hand.tilt, lean: hand.lean }; hand.arc = Math.min(120, Math.abs(hand.x - at.mouth.x) * 0.3); hand.t = 0; hand.mode = 'post';
+  }
   function post() {
     if (done) return;
     done = true;
-    text.blur();
-    if (reduce) { form.classList.add('is-gone'); thank(); mail(); return; }
+    finish(); text.blur();
+    var words = text.value.trim();
+    if (reduce) { form.classList.add('is-gone'); thank(); mail(words); return; }
     // On a phone the box may be above the screen.
     var up = box.getBoundingClientRect().top < 40;
     if (up) scrollBy({ top: box.getBoundingClientRect().top - 90, behavior: 'smooth' });
-    if (!hand) pickUp();
-    hand.want = 1; hand.mode = 'hold';
-    setTimeout(function () {
-      if (!hand) return;
-      hand.from = { x: hand.x, y: hand.y, size: hand.size, tilt: hand.tilt }; hand.arc = Math.min(120, Math.abs(hand.x - at.mouth.x) * 0.3); hand.t = 0; hand.mode = 'post';
-    }, Math.max((1 - hand.fold) * FOLD + 40, up ? 420 : 0));
+    if (hand) send(); else { pickUp(); hand.hold = up; if (up) setTimeout(function () { if (hand) { hand.hold = false; } }, 650); }
     // Browsers only open another app shortly after a click, so this doesn't wait for a tab that has gone quiet.
-    setTimeout(mail, 3700);
+    setTimeout(function () { mail(words); }, 4000);
   }
   function posted() {
-    putDown();
-    form.classList.add('is-gone');
+    if (note) note.root.remove();
+    note = hand; hand = null;
+    note.out = 5 * at.k; note.ov = 0; note.lift = 0;
+    form.classList.remove('is-lifted'); form.classList.add('is-gone');
     sound('drop'); nudge(3.2);
-    if (me.state === 'sit' || me.state === 'in') turn('hop');
-    setTimeout(function () { nudge(1.6); }, 1150);
-    setTimeout(thank, 1500);
+    // If the bird is out, it comes back for the letter.
+    job = true;
+    if (me.state === 'away' && pic.complete && pic.naturalWidth) { back = 0; turn('in'); } else if (me.state === 'away') { job = false; note.in = true; }
+    setTimeout(thank, 1900);
   }
-  function mail() {
+  function mail(words) {
     var a = document.createElement('a');
-    a.href = 'mailto:' + TO + '?subject=' + encodeURIComponent(SUBJECT) + '&body=' + encodeURIComponent('Dear Srikanth,\n\n' + text.value.trim() + '\n');
+    a.href = 'mailto:' + TO + '?subject=' + encodeURIComponent(SUBJECT) + '&body=' + encodeURIComponent('Dear Srikanth,\n\n' + words + '\n');
     document.body.appendChild(a); a.click(); a.remove();
   }
   function thank() {
@@ -214,7 +358,10 @@
     el('mark-day').textContent = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' }).format(now).toUpperCase();
     el('mark-time').textContent = clock.toUpperCase();
     el('plate').innerHTML = '<small>Last collected</small><b>' + clock + ' IST</b>';
+    var tall = form.offsetHeight + 'px';
     form.hidden = true; sent.hidden = false;
+    // On a phone or a tablet the letter's space closes slowly after the bird has gone, so the page doesn't jump under it.
+    if (!reduce && getComputedStyle(stage).flexDirection !== 'row') sent.animate([{ minHeight: tall }, { minHeight: tall, offset: 0.75, easing: 'ease-in-out' }, { minHeight: 0 }], 3200);
     if (!reduce) {
       el('mark').animate([{ transform: 'rotate(-4deg) scale(1.9)', opacity: 0 }, { transform: 'rotate(-9deg) scale(0.96)', opacity: 1, offset: 0.7 }, { transform: 'rotate(-9deg) scale(1)', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(0.5, 0, 0.9, 0.5)' });
       setTimeout(function () { sound('stamp'); }, 175);
@@ -229,60 +376,90 @@
     text.focus();
   });
 
-  // ---------- Dragging, with a mouse or a pen. A finger scrolls the page instead, and uses the button.
+  // ---------- Dragging, with a mouse or a pen, from anywhere on the letter. A finger scrolls the page instead, and uses the button.
+  // While you are writing, the lines are for the cursor.
+  // Starting the sound takes the browser a tenth of a second, so that happens on the press, before anything moves.
+  stage.addEventListener('pointerdown', function () { if (!reduce && window.BLR_ROOM) window.BLR_ROOM.speaker(); }, { capture: true, once: true });
   var press = null;
   sheet.addEventListener('pointerdown', function (e) {
-    if (e.pointerType === 'touch' || e.button || done || reduce || hand || e.target.closest('textarea, button')) return;
+    if (e.pointerType === 'touch' || e.button || done || reduce || hand || note || e.target.closest('button') || (e.target === text && document.activeElement === text)) return;
     e.preventDefault(); // or the label would put the cursor in the letter
-    var r = stage.getBoundingClientRect();
-    press = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, ox: r.left, oy: r.top };
+    press = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
     sheet.setPointerCapture(e.pointerId);
   });
   sheet.addEventListener('pointermove', function (e) {
     if (!press || e.pointerId !== press.id) return;
     if (!press.moved && Math.hypot(e.clientX - press.x, e.clientY - press.y) < 5) return;
-    var r = stage.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-    if (!press.moved) { press.moved = true; pickUp(press.x - r.left, press.y - r.top); stage.classList.add('is-dragging'); }
-    if (!hand) return;
-    // As it folds and shrinks, the letter gathers under the hand.
-    hand.tx = x - hand.grab.x * 0.3 * (1 - hand.fold); hand.ty = y - hand.grab.y * 0.3 * (1 - hand.fold);
+    var r = stage.getBoundingClientRect();
+    if (!press.moved) { press.moved = true; finish(); pickUp(press.x - r.left, press.y - r.top); stage.classList.add('is-dragging'); if (me.state === 'sit') { me.want = 0; mind('look', 1.5); } }
+    if (hand) { hand.px = e.clientX - r.left; hand.py = e.clientY - r.top; }
   });
   function release(e) {
     if (!press || e.pointerId !== press.id) return;
     var p = press;
     press = null;
     stage.classList.remove('is-dragging');
-    if (!p.moved) { if (e.type === 'pointerup') text.focus(); return; }
+    if (!p.moved) { if (e.type === 'pointerup') { text.focus(); text.setSelectionRange(text.value.length, text.value.length); } return; }
     if (!hand) return;
-    var over = hand.tx > at.left - 30 && hand.tx < at.right + 30 && hand.ty > at.perch.y - 60 && hand.ty < at.mouth.y + 230 * at.k;
-    if (e.type === 'pointerup' && over) post();
-    else { hand.mode = 'home'; hand.want = 0; hand.tx = hand.home.x; hand.ty = hand.home.y; }
+    var over = hand.px > at.left - 30 && hand.px < at.right + 30 && hand.py > at.perch.y - 60 && hand.py < at.mouth.y + 230 * at.k;
+    if (e.type === 'pointerup' && over) post(); else hand.mode = 'home';
   }
   sheet.addEventListener('pointerup', release);
   sheet.addEventListener('pointercancel', release);
 
-  // ---------- Writing. The three starters type a first line. They go once someone has written their own.
-  var typing = 0, starter = '';
+  // ---------- Writing. The three starters write a first line. They go once someone has written their own.
+  var typing = 0, starter = '', whole = '', ruler = document.createElement('canvas').getContext('2d');
   function grow() { form.classList.toggle('is-own', !!text.value && text.value !== starter); }
-  text.addEventListener('input', function () {
-    clearInterval(typing); starter = ''; grow();
-    if (me.state === 'sit') { lookAt(text.value.length % 9 > 6 ? 1.4 : 0, 2.5); me.nod = 1; }
-  });
-  text.addEventListener('focus', function () { lookAt(0, 4); });
-  starts.forEach(function (b) {
-    b.addEventListener('click', function () {
-      var line = b.getAttribute('data-start'), n = 0;
-      clearInterval(typing);
-      starter = line;
-      if (reduce) { text.value = line; return; }
-      text.value = '';
-      typing = setInterval(function () {
-        n += 1; text.value = starter = line.slice(0, n);
-        if (n % 5 === 1) { lookAt(0, 2); me.nod = 1; }
-        if (n >= line.length) clearInterval(typing);
-      }, 18);
+  // How far along its line the writing is, from 0 to 1.
+  function caret() {
+    var x = 0;
+    ruler.font = at.font;
+    text.value.split('\n').pop().split(' ').forEach(function (w, i) {
+      var wide = ruler.measureText(w).width;
+      if (i) x += ruler.measureText(' ').width;
+      if (x + wide > at.line && x) x = 0;
+      x += wide;
     });
+    return clamp(x / Math.max(1, at.line), 0, 1);
+  }
+  // The bird comes to the near end of the roof to read along, nods now and then, and cocks its head at a comma.
+  function readAlong(letter) {
+    if (me.state !== 'sit') return;
+    if (me.mode !== 'read' && !(me.mode === 'cock' && me.until > 0.2)) walk(-46);
+    if (letter === ',' || letter === '?') { mind('cock', 0.42); return; }
+    if (me.mode === 'cock' && me.until > 0.1) return;
+    mind('read', 2.2);
+    if (letter === ' ' && Math.random() < 0.45) nod(1.1);
+  }
+  function finish() {
+    if (!typing) return;
+    clearTimeout(typing); typing = 0;
+    text.value = starter = whole; grow();
+  }
+  function write(line) {
+    var n = 0;
+    clearTimeout(typing);
+    whole = starter = line;
+    if (reduce) { text.value = line; return; }
+    text.value = starter = ''; grow();
+    typing = setTimeout(function next() {
+      n += 1; text.value = starter = line.slice(0, n);
+      var c = line[n - 1];
+      readAlong(c);
+      // Not a machine: some letters come quicker than others, and there is a breath after a comma.
+      if (n < line.length) { typing = setTimeout(next, 16 + Math.random() * 24 + (c === ' ' ? 14 : c === ',' ? 260 : 0)); return; }
+      typing = 0;
+      // It looks up at you, nods, and shakes its feathers.
+      if (me.state === 'sit') { mind('look', 1.1); me.want = 4.4; nod(2); setTimeout(function () { nod(1.7); }, 330); setTimeout(function () { if (me.state === 'sit' && me.mode === 'look') mind('fluff', 0.62); }, 900); }
+    }, me.state === 'sit' ? 180 : 0);
+    if (me.state === 'sit') { mind('read', 2.2); walk(-46); }
+  }
+  text.addEventListener('input', function () {
+    clearTimeout(typing); typing = 0; starter = ''; grow();
+    readAlong(text.value.slice(-1));
   });
+  text.addEventListener('focus', function () { if (me.state === 'sit') { mind('read', 4); walk(-46); } });
+  starts.forEach(function (b) { b.addEventListener('click', function () { write(b.getAttribute('data-start')); }); });
   // A copy button for anyone without an email app.
   document.querySelectorAll('[data-copy]').forEach(function (b) {
     var label = b.textContent;
@@ -293,11 +470,13 @@
     });
   });
 
-  // ---------- The bird comes when the box is on screen
+  // ---------- The bird comes when the box is on screen, and its pictures a little before that
   measure();
   addEventListener('resize', measure);
   if (window.ResizeObserver) new ResizeObserver(measure).observe(stage);
-  if (reduce) { turn('sit'); pose(0, at.perch.x, at.perch.y, 1, 1); return; }
+  function fetchBird() { if (!pic.src) pic.src = '/assets/letter/bird.webp'; return pic.decode ? pic.decode().catch(function () {}) : Promise.resolve(); }
+  new IntersectionObserver(function (es, watch) { if (es[es.length - 1].isIntersecting) { watch.disconnect(); fetchBird(); } }, { rootMargin: '1200px' }).observe(stage);
+  if (reduce) { turn('sit'); pose(LOOK, at.perch.x, at.perch.y, 1); return; }
   new IntersectionObserver(function (es) {
     seen = es[es.length - 1].isIntersecting;
     if (seen) { measure(); run(); }
@@ -305,6 +484,6 @@
   new IntersectionObserver(function (es, watch) {
     if (!es[es.length - 1].isIntersecting) return;
     watch.disconnect();
-    turn('in'); run();
+    fetchBird().then(function () { if (me.state === 'away') { turn('in'); run(); } });
   }, { threshold: 0.45 }).observe(box);
 })();
