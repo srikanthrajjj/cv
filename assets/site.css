@@ -864,8 +864,17 @@ p {
   will-change: transform;
 }
 
-/* ---------- The way down the home page (trip.js) ----------
-   Branches grow in from both sides behind the page, and the parakeet flies in front of it. Only where the page leaves enough wall. */
+/* On its way down to the box, it has a shadow on the wall. */
+.post__bird.is-coming {
+  filter: drop-shadow(var(--sx, 0) var(--sy, 0) var(--sb, 0) rgba(58, 38, 16, var(--sa, 0)));
+}
+.is-night .post__bird.is-coming {
+  filter: brightness(0.78) drop-shadow(var(--sx, 0) var(--sy, 0) var(--sb, 0) rgba(0, 0, 0, var(--sa, 0)));
+}
+
+/* ---------- Beside the page on the home page (trip.js) ----------
+   A few thin branches at the sides and a small tree by the letter box, behind the page. The parakeet by the window is in front of it.
+   Only where the page leaves enough wall. */
 .trip-trees,
 .trip {
   display: none;
@@ -905,6 +914,9 @@ p {
   right: 0;
   transform-origin: 100% 53%;
 }
+.trip-tree--whole {
+  transform-origin: 38% 100%;
+}
 .trip-tree img {
   display: block;
   width: 100%;
@@ -912,7 +924,7 @@ p {
   transform-origin: inherit;
 }
 .is-night .trip-tree img {
-  filter: brightness(0.62) saturate(0.92);
+  filter: brightness(0.8) saturate(0.92);
 }
 @media (prefers-reduced-motion: no-preference) {
   .trip-tree {
@@ -922,6 +934,9 @@ p {
   }
   .trip-tree--right {
     transform: translateX(46px) rotate(-5deg);
+  }
+  .trip-tree--whole {
+    transform: translateY(24px) scale(0.96);
   }
   .trip-tree.is-in {
     opacity: 1;
@@ -936,9 +951,6 @@ p {
   filter: drop-shadow(var(--sx, 2px) var(--sy, 3px) var(--sb, 2px) rgba(58, 38, 16, 0.3));
   transform-origin: 0 0;
   will-change: transform;
-}
-.trip__bird.is-flying {
-  position: fixed;
 }
 .trip__bird[hidden] {
   display: none;
