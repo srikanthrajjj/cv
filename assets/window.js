@@ -1,4 +1,4 @@
-// The window in the hero: a Bangalore bungalow window that slides open onto the city.
+// The window in the hero: a white sliding window that opens onto the city.
 // One number, --open (0 shut, 1 open), moves the sash. Traffic, sound and the parakeet follow it.
 // Day, night and the weather come from room.js, which every page shares.
 // See the full city takes you up to the open window, to look around and back.
@@ -56,11 +56,14 @@
   var layer = document.createElement('canvas'), lx = layer.getContext('2d');
   // Everything below is in units of a 1200 x 880 street. Up close it is drawn with more pixels than that.
   function detail(on) {
-    var k = on ? 1.6 : 1;
+    var k = on ? clamp(out.shot.w * (window.devicePixelRatio || 1) / W, 1.3, 2.2) : 1;
     [street, layer].forEach(function (c) { c.width = W * k; c.height = H * k; c.getContext('2d').setTransform(k, 0, 0, k, 0, 0); });
     fine = k; traffic(time);
   }
   var fine = 1;
+  // Pictures at twice the size, by name, once they have been fetched for the full view. They replace the small ones out there.
+  var up = {};
+  function art(name, small) { var big = up[name + '-2x']; return out && out.state !== 'going' && big && big.ready ? big : small; }
   layer.width = W; layer.height = H;
   var train = picture('train'), maskTrain = picture('mask-train'), maskFar = picture('mask-far', true), maskNear = picture('mask-near', true);
   var MAP = window.BLR_STREET, LOOP = 156;
@@ -92,7 +95,8 @@
       seenCars[id] = { x: x, y: y, w: type.w * k, h: type.h * k, t: time, who: who };
       if (honked && honked.id === id) y -= 5 * Math.abs(Math.sin((now() - honked.t) * 11)) * Math.max(0, 1 - (now() - honked.t) * 2);
     }
-    lx.drawImage(cars[look()], view * type.w, type.y + row * type.h, type.w, type.h, x, y, type.w * k, type.h * k);
+    var small = cars[look()], sheet = art('cars-' + look(), small), n = sheet === small ? 1 : 2;
+    lx.drawImage(sheet, view * type.w * n, (type.y + row * type.h) * n, type.w * n, type.h * n, x, y, type.w * k, type.h * k);
   }
   function drive(lane, t) {
     lane.who.forEach(function (who, i) {
@@ -101,13 +105,14 @@
     });
   }
   // Draw one group on its own layer, rub out whatever stands in front of it, then add it to the street.
-  function behind(mask, top, bottom, draw) {
-    var h = bottom - top;
+  function behind(name, mask, top, bottom, draw) {
+    var h = bottom - top, n;
+    mask = art(name, mask); n = (mask.naturalWidth || mask.width) / W;
     lx.globalCompositeOperation = 'source-over';
     lx.clearRect(0, top, W, h);
     draw();
     lx.globalCompositeOperation = 'destination-out';
-    lx.drawImage(mask, 0, top, W, h, 0, top, W, h);
+    lx.drawImage(mask, 0, top * n, W * n, h * n, 0, top, W, h);
     sx.drawImage(layer, 0, top * fine, W * fine, h * fine, 0, top, W, h);
   }
   function traffic(t) {
@@ -115,14 +120,14 @@
     sx.clearRect(0, 0, W, H);
     var turn = Math.floor(t / 34), u = (t % 34) / 21, T = MAP.train;
     if (u < 1 && loaded(train) && loaded(maskTrain)) {
-      behind(maskTrain, 330, 420, function () {
-        var h = train.naturalHeight / 3, row = { day: 0, cloud: 1, night: 2 }[look()], left = -T.w - 0.02;
+      behind('mask-train', maskTrain, 330, 420, function () {
+        var metro = art('train', train), h = (metro.naturalHeight || metro.height) / 3, row = { day: 0, cloud: 1, night: 2 }[look()], left = -T.w - 0.02;
         var x = turn % 2 ? lerp(1.02, left, u) : lerp(left, 1.02, u);
-        lx.drawImage(train, 0, h * row, train.naturalWidth, h, x * W, T.y * H, T.w * W, T.h * H);
+        lx.drawImage(metro, 0, h * row, metro.naturalWidth || metro.width, h, x * W, T.y * H, T.w * W, T.h * H);
       });
     }
-    behind(maskFar, 620, 880, function () { drive(lanes[0], t); drive(lanes[1], t); });
-    behind(maskNear, 620, 880, function () { drive(lanes[2], t); drive(lanes[3], t); });
+    behind('mask-far', maskFar, 620, 880, function () { drive(lanes[0], t); drive(lanes[1], t); });
+    behind('mask-near', maskNear, 620, 880, function () { drive(lanes[2], t); drive(lanes[3], t); });
   }
 
   // Rain, only when it is raining there.
@@ -222,22 +227,41 @@
   function callBird() {
     if (reduce) { bird.state = 'sit'; return; }
     if (bird.state === 'out') bird.again = true; // It comes back once it has got away.
-    else if (bird.state === 'away') { bird.state = 'in'; bird.t = -0.75; }
+    else if (bird.state === 'away' && !(window.BLR_TRIP && window.BLR_TRIP.visit())) { bird.state = 'in'; bird.t = -0.75; }
   }
   // Frighten it off the sill. True while there is still a bird to wait for.
   function scareBird() {
     bird.again = false;
+    if (window.BLR_TRIP) window.BLR_TRIP.shoo();
     if (bird.state === 'away' || bird.state === 'out') return bird.state === 'out';
-    if (reduce || !loaded(birdPic) || (bird.state === 'in' && bird.t < 0.3)) { bird.state = 'away'; return false; }
+    if (reduce || !loaded(birdPic) || (bird.state === 'in' && bird.t < 0.3)) { bird.state = 'away'; if (window.BLR_TRIP) window.BLR_TRIP.back(); return false; }
     bird.state = 'out'; bird.t = 0;
     if (sound && !muted) sound.flee();
     return true;
   }
   function gone() {
     bird.state = 'away'; bird.from = null;
-    if (bird.again) callBird();
+    if (bird.again) callBird(); else if (window.BLR_TRIP) window.BLR_TRIP.back();
     if (waiting) shut();
   }
+  // On wide screens the parakeet beside the window (trip.js) is the one that comes to the sill, so there is only ever one.
+  window.BLR_SILL = {
+    // Where its feet go, on the screen, and how big it is there.
+    seat: function () {
+      var r = sill.getBoundingClientRect();
+      return { x: r.left + (SEAT.x + 2.5 - LEFT) / WIDE * r.width, y: r.top + (TOP - SEAT.y + 1) / TALL * r.height, size: 260 * SEAT.size * r.width / WIDE };
+    },
+    wants: function () { return isOpen && bird.state === 'away' && loaded(birdPic); },
+    busy: function () { return bird.state !== 'away'; },
+    take: function () {
+      if (!this.wants()) return false;
+      bird.state = 'sit'; bird.t = 0; bird.next = 0.5; bird.head = bird.want = 1; bird.from = null;
+      parakeet(0, 0);
+      if (sound && !muted) sound.squawk(0.15);
+      return true;
+    },
+    give: function () { if (bird.state !== 'sit') return null; bird.state = 'away'; return this.seat(); }
+  };
   function sillFrame(t, dt) {
     var open = +getComputedStyle(win).getPropertyValue('--open') || 0;
     bx.clearRect(0, 0, sill.width, sill.height);
@@ -252,17 +276,19 @@
   function volume(open, seconds) {
     if (sound) sound.level(muted || document.hidden ? 0 : open, seconds);
   }
+  // Opening the speaker and making the sounds takes half a second. Before the trip to the full city it is done as soon as a hand comes
+  // near the button, so it doesn't hold up the flight. Nothing can be heard until startSound.
+  var made = null;
+  function makeSound() { if (!made && speaker()) made = window.BLR_SOUND.street(audio, room.night); }
   function startSound() {
     if (sound || !speaker()) return;
-    sound = window.BLR_SOUND.street(audio, room.night);
+    makeSound();
+    sound = made; sound.night = room.night;
     sound.fill();
     setInterval(function () { if (isOpen && !muted && !document.hidden) sound.fill(); }, 2500);
   }
-  soundBtn.addEventListener('click', function () {
-    muted = !muted;
-    soundBtn.textContent = muted ? 'Unmute' : 'Mute';
-    volume(isOpen ? 1 : 0, 0.5);
-  });
+  // Under the window there is no mute: lowering the window is what makes it quiet.
+  soundBtn.addEventListener('click', function () { hit.focus({ preventScroll: true }); set(false); });
   document.addEventListener('visibilitychange', function () { volume(isOpen ? 1 : 0, 0.4); });
 
   // ---------- Opening and closing: click the window, press Enter on it, or drag the handle.
@@ -331,7 +357,7 @@
   lift.addEventListener('pointerdown', function (e) {
     e.preventDefault();
     lift.setPointerCapture(e.pointerId);
-    drag = { y: e.clientY, from: isOpen ? 1 : 0, at: isOpen ? 1 : 0, reach: win.offsetHeight * 272.5 / 1130, moved: false, lastT: e.timeStamp, lastY: e.clientY, speed: 0 };
+    drag = { y: e.clientY, from: isOpen ? 1 : 0, at: isOpen ? 1 : 0, reach: win.offsetHeight * 272.5 / 930, moved: false, lastT: e.timeStamp, lastY: e.clientY, speed: 0 };
   });
   lift.addEventListener('pointermove', function (e) {
     if (!drag || (!drag.moved && Math.abs(e.clientY - drag.y) < 4)) return;
@@ -382,31 +408,34 @@
 
   // ---------- The camera. It moves between the window on the wall (the last frame) and a closer view (the first).
   // For the intro the closer view is through the open gap, with the city filling the screen.
-  // With `stand` it is right in front of the window: the city is `stand` times as big as it would need to be to fill the screen,
-  // and the frame is still around it. winX, winY, cityX, cityY: where the middle of each is on the screen then.
-  function camera(vw, stand, winX, winY, cityX, cityY) {
+  // With `through` it has gone out through the window: the frame is past the edges of the screen, and the city is `through` times
+  // as big as it needs to be to fill it. winX, winY, cityX, cityY: where the middle of each is on the screen then.
+  function camera(vw, through, winX, winY, cityX, cityY) {
     var r = win.getBoundingClientRect(), vh = innerHeight;
-    // Boxes on screen for parts of the artwork, given in its own units (1360 wide, sill at y 0).
-    var u = r.width / 1360;
-    function box(x0, x1, y0, y1) { return { cx: r.left + ((x0 + x1) / 2 + 680) * u, cy: r.top + (900 - (y0 + y1) / 2) * u, w: (x1 - x0) * u, h: (y1 - y0) * u }; }
+    // Boxes on screen for parts of the artwork, given in its own units (1200 x 930, sill at y 0).
+    var u = r.width / 1200;
+    function box(x0, x1, y0, y1) { return { cx: r.left + ((x0 + x1) / 2 + 600) * u, cy: r.top + (740 - (y0 + y1) / 2) * u, w: (x1 - x0) * u, h: (y1 - y0) * u }; }
     var gap = box(-396, 396, -6, 258), view = box(-402, 402, -12, 590), city = { w: view.h * 1.02 * 2000 / 1466, h: view.h * 1.02 };
     var cover = Math.max(vw / city.w, vh / city.h), mx = vw / 2, my = vh / 2;
-    var near = stand ? cover * stand : cover * 1.03;
-    var k0 = stand ? near / DEPTH : Math.max(vw / gap.w, vh / gap.h) * 1.03, from = stand ? view : gap;
+    var near = cover * (through || 1.03), from = through ? view : gap;
+    var k0 = through ? Math.max(vw / view.w, vh / view.h) * PAST : Math.max(vw / gap.w, vh / gap.h) * 1.03;
     // The window grows and shrinks about the one point that never moves.
-    var fx = ((stand ? winX : mx) - k0 * from.cx) / (1 - k0), fy = ((stand ? winY : my) - k0 * from.cy) / (1 - k0);
-    if (!stand) { cityX = mx; cityY = my; }
+    var fx = ((through ? winX : mx) - k0 * from.cx) / (1 - k0), fy = ((through ? winY : my) - k0 * from.cy) / (1 - k0);
+    if (!through) { cityX = mx; cityY = my; }
     function hold(want, a, b, half) { return b - a > 2 * half ? (a + b) / 2 : clamp(want, b - half, a + half); }
     // How the scene sits inside the window when the window is k times its size and the city size times its own, around cx, cy.
     function inside(k, cx, cy, size) {
       var vx = fx + k * (view.cx - fx), vy = fy + k * (view.cy - fy);
       return 'translate(' + (cx - vx) / k + 'px,' + (cy - vy) / k + 'px) scale(' + size / k + ')';
     }
+    // Going through, the city grows with the window at first. It slows down as the frame nears the edges of the screen, and the frame goes on past.
+    var end = Math.log(k0), slow = Math.max(0, 2 * Math.log(near) - end);
+    function trail(k) { var d = Math.log(k) - slow; return d <= 0 ? k : Math.exp(slow + d - d * d / (2 * (end - slow))); }
     // The window shrinks evenly into place. In the intro the city keeps its size until the glass has caught up with it, which makes it feel far away.
     var frames = [], inner = [], N = 60;
     for (var i = 0; i <= N; i++) {
       var q = i / N, p = q * q * q * (q * (q * 6 - 15) + 10), k = Math.pow(k0, 1 - p), z = smooth(p / 0.85);
-      var size = i === N ? 1 : stand ? k * lerp(DEPTH, 1, p) : Math.min(k, lerp(near, Math.min(near, k), smooth(p * 1.15 - 0.15)));
+      var size = i === N ? 1 : through ? trail(k) : Math.min(k, lerp(near, Math.min(near, k), smooth(p * 1.15 - 0.15)));
       var vx = fx + k * (view.cx - fx), vy = fy + k * (view.cy - fy), hw = k * view.w / 2, hh = k * view.h / 2;
       var cx = hold(lerp(cityX, vx, z), Math.max(0, vx - hw), Math.min(vw, vx + hw), city.w * size / 2);
       var cy = hold(lerp(cityY, vy, z), Math.max(0, vy - hh), Math.min(vh, vy + hh), city.h * size / 2);
@@ -415,21 +444,21 @@
     }
     return {
       r: r, vw: vw, vh: vh, w: city.w * near, h: city.h * near, openW: view.w * k0, openH: view.h * k0, frames: frames, inner: inner,
-      // Standing at the window with its middle at x, y and the city moved dx, dy from there.
+      // Out in the city: the window with its middle at x, y, and the city moved dx, dy from there.
       window: function (x, y) { return 'translate(' + (x - r.left - k0 * (view.cx - r.left)) + 'px,' + (y - r.top - k0 * (view.cy - r.top)) + 'px) scale(' + k0 + ')'; },
-      city: function (dx, dy) { return 'translate(' + dx / k0 + 'px,' + dy / k0 + 'px) scale(' + DEPTH + ')'; }
+      city: function (dx, dy) { return 'translate(' + dx / k0 + 'px,' + dy / k0 + 'px) scale(' + near / k0 + ')'; }
     };
   }
 
-  // ---------- See the full city: both sashes go up out of the way, the camera walks up to the window, and you can look around.
+  // ---------- See the full city: both sashes go up out of the way, the camera goes out through the window, and you can look around.
   // out.x and out.y are which way you are looking, from -1 to 1. The markers and the honking autos are in .blr-city, on top of the picture.
-  var city = document.querySelector('.blr-city'), enterBtn = el('__enter'), DEPTH = 1.06, STAND = 0.68, OUT = 1700, out = null;
+  var city = document.querySelector('.blr-city'), enterBtn = el('__enter'), THROUGH = 1.12, PAST = 1.4, OUT = 1900, out = null;
   function part(name) { return city.querySelector('.blr-city__' + name); }
   var beep = part('beep'), tip = part('tip'), spots = [].slice.call(city.querySelectorAll('.blr-city__spot'));
-  // How far each thing can move to a side: the window itself when it is wider than the screen, and the city behind it.
+  // How far each thing can move to a side. The window is nearer, so it moves more, but its frame never comes back into view.
   function reach() {
     var s = out.shot;
-    function side(open, city, screen) { return [open > screen ? (open - screen) / 2 + 28 : 0, (city - open) / 2 - 1.5]; }
+    function side(open, city, screen) { var all = Math.max(1, (city - screen) / 2 - 1.5), frame = clamp(all * 1.3, 0, (open - screen) / 2 - 2); return [frame, all - frame]; }
     var x = side(s.openW, s.w, s.vw), y = side(s.openH, s.h, s.vh);
     return { winX: x[0], cityX: x[1], winY: y[0], cityY: y[1], x: x[0] + x[1], y: y[0] + y[1] };
   }
@@ -439,9 +468,9 @@
     return { x: x, y: y, dx: dx, dy: dy, cityX: x + dx, cityY: y + dy };
   }
   function shoot() { // measured with the window back in its place
-    out.shot = camera(innerWidth, STAND, innerWidth / 2, innerHeight / 2, innerWidth / 2, innerHeight / 2);
+    out.shot = camera(innerWidth, THROUGH, innerWidth / 2, innerHeight / 2, innerWidth / 2, innerHeight / 2);
     var g = gaze();
-    return camera(innerWidth, STAND, g.x, g.y, g.cityX, g.cityY);
+    return camera(innerWidth, THROUGH, g.x, g.y, g.cityX, g.cityY);
   }
   function lookFrom() { // the first look: at the dome on a tall screen, straight ahead on a wide one
     return { x: innerWidth < innerHeight ? -0.25 : 0, y: 0 };
@@ -456,14 +485,40 @@
     win.style.transform = scene.style.transform = '';
     out.shot = shoot();
   }
-  // The picture in the window may be the small one. The large one is fetched when a hand comes near the button.
+  // The window has small pictures. Larger ones are fetched when a hand comes near the button: the city first, then, once you mean to go,
+  // the sharpest city and the vehicles, metro and cut-outs at twice the size (see `closer`).
   var sharp = false;
-  function resize() { if (sharp) scene.querySelectorAll('.blr__city').forEach(function (c) { c.sizes = '150vw'; }); }
+  function resize() {
+    if (!sharp) return;
+    scene.querySelectorAll('.blr__city').forEach(function (c) {
+      var big = up['city-' + c.dataset.look + '-3000'], want = big && big.ready ? 3000 : 2000;
+      if (want === 3000 && c.srcset.indexOf('3000w') < 0) c.srcset += ', ' + big.src + ' 3000w';
+      c.sizes = Math.floor(want / (window.devicePixelRatio || 1)) + 'px';
+    });
+  }
   function sharpen() {
     var pic = scene.querySelector('[data-look="' + look() + '"]'), big = new Image();
     if (sharp || !pic.src) return;
     big.src = pic.src;
     whenReady(big).then(function () { if (!out) { sharp = true; resize(); } });
+  }
+  function closer() {
+    var name = look(), dots = window.devicePixelRatio || 1, wide = Math.max(innerWidth, innerHeight * 2000 / 1466) * THROUGH * dots;
+    var list = ['cars-' + name + '-2x', 'mask-near-2x', 'mask-far-2x', 'mask-train-2x', 'train-2x'];
+    if (wide > 2050) list.unshift('city-' + name + '-3000');
+    list.forEach(function (n) {
+      if (up[n]) return;
+      if (n.indexOf('city-') < 0 && window.createImageBitmap) {
+        // These are drawn on the canvas, so they are unpacked in the background first. A drawing would have to wait for it.
+        up[n] = {};
+        fetch(PATH + n + '.webp').then(function (r) { return r.blob(); }).then(function (b) { return createImageBitmap(b); })
+          .then(function (b) { b.ready = true; up[n] = b; }, function () {});
+        return;
+      }
+      var i = up[n] = picture(n);
+      // Not in the middle of the flight: a new picture there would make it stutter.
+      whenReady(i).then(function () { i.ready = loaded(i); if (out && out.state === 'there') resize(); });
+    });
   }
   // The first time the window grows, the browser has to unpack its pictures at each new size, and the zoom freezes while it does.
   // So a copy too small and faint to see is drawn at those sizes first, for a moment.
@@ -476,7 +531,7 @@
     box.inert = true;
     box.setAttribute('aria-hidden', 'true');
     box.style.cssText = 'position:fixed;left:0;top:0;width:3px;height:3px;overflow:hidden;opacity:0.01;pointer-events:none';
-    [1.5, 2.3].forEach(function (k) {
+    [1.5, 2.6, 4].forEach(function (k) {
       var copy = win.cloneNode(true);
       copy.style.cssText = 'position:absolute;left:' + -w * k / 2 + 'px;top:' + -h * k / 2 + 'px;width:' + w + 'px;height:' + h + 'px;transform-origin:0 0;transform:scale(' + k + ')';
       box.appendChild(copy);
@@ -484,14 +539,15 @@
     document.body.appendChild(box);
     setTimeout(function () { box.remove(); }, 700);
   }
-  enterBtn.addEventListener('pointerenter', warm);
-  enterBtn.addEventListener('focus', warm);
+  function hand() { if (out) return; closer(); warm(); if (!muted) setTimeout(makeSound, 30); }
+  enterBtn.addEventListener('pointerenter', hand);
+  enterBtn.addEventListener('focus', hand);
   win.addEventListener('pointerenter', warm);
   if (matchMedia('(hover: none)').matches) setTimeout(warm, 3500); // a finger gives no warning
   function goOut() {
     if (out) return;
     var at = lookFrom();
-    sharpen(); warmed = performance.now();
+    sharpen(); closer(); warmed = performance.now();
     out = { state: 'going', wasOpen: isOpen, x: at.x, y: at.y, wantX: at.x, wantY: at.y, shot: null };
     lock(true);
     page.classList.add('blr-zoom');
@@ -531,7 +587,9 @@
       detail(false);
       page.classList.remove('blr-zoom', 'blr-return');
       lock(false);
-      if (stay) callBird(); else set(false);
+      // Muted out there means quiet back here too, so the window comes down.
+      if (stay && !muted) callBird(); else set(false);
+      muted = false;
       enterBtn.focus({ preventScroll: true });
     });
   }
@@ -636,8 +694,8 @@
   enterBtn.addEventListener('click', goOut);
   part('exit').addEventListener('click', comeBack);
   part('light').addEventListener('click', function () { document.querySelector('.cord').click(); }); // the same switch as the cord
-  part('mute').addEventListener('click', function () { soundBtn.click(); caption(); });
-  room.onChange(function () { if (out) caption(); resize(); });
+  part('mute').addEventListener('click', function () { muted = !muted; volume(isOpen ? 1 : 0, 0.5); caption(); });
+  room.onChange(function () { if (out) { caption(); closer(); } resize(); });
   addEventListener('resize', function () { if (out && out.state === 'there') { measureOut(); view(0); } });
 
   // ---------- The intro, once per visit: you start out over the city, then the camera backs in through the open window.

@@ -864,6 +864,100 @@ p {
   will-change: transform;
 }
 
+/* ---------- The way down the home page (trip.js) ----------
+   Branches grow in from both sides behind the page, and the parakeet flies in front of it. Only where the page leaves enough wall. */
+.trip-trees,
+.trip {
+  display: none;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 0;
+  overflow-x: clip; /* a branch waits a little outside the page before it grows in */
+  pointer-events: none;
+}
+.trip-trees {
+  z-index: -1;
+}
+.trip {
+  z-index: 30;
+}
+@media (min-width: 1360px) {
+  .trip-trees,
+  .trip {
+    display: block;
+  }
+}
+@media print {
+  .trip-trees,
+  .trip {
+    display: none;
+  }
+}
+.trip-tree {
+  position: absolute;
+  left: 0;
+  transform-origin: 0 53%;
+}
+.trip-tree--right {
+  left: auto;
+  right: 0;
+  transform-origin: 100% 53%;
+}
+.trip-tree img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: inherit;
+}
+.is-night .trip-tree img {
+  filter: brightness(0.62) saturate(0.92);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .trip-tree {
+    opacity: 0;
+    transform: translateX(-46px) rotate(5deg);
+    transition: opacity 0.6s ease, transform 1.3s cubic-bezier(0.2, 1.25, 0.4, 1);
+  }
+  .trip-tree--right {
+    transform: translateX(46px) rotate(-5deg);
+  }
+  .trip-tree.is-in {
+    opacity: 1;
+    transform: none;
+  }
+}
+.trip__bird {
+  position: absolute;
+  left: 0;
+  top: 0;
+  background: url(/assets/letter/bird.webp) var(--at, 0 0) / 800% 600% no-repeat;
+  filter: drop-shadow(var(--sx, 2px) var(--sy, 3px) var(--sb, 2px) rgba(58, 38, 16, 0.3));
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.trip__bird.is-flying {
+  position: fixed;
+}
+.trip__bird[hidden] {
+  display: none;
+}
+.is-night .trip__bird {
+  filter: brightness(0.78) drop-shadow(var(--sx, 2px) var(--sy, 3px) var(--sb, 2px) rgba(0, 0, 0, 0.4));
+}
+.trip__petal {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 9px;
+  height: 7px;
+  border-radius: 70% 10% 70% 30%;
+}
+.is-night .trip__petal {
+  filter: brightness(0.7);
+}
+
 /* The letter in the hand: three panels, folded by letter.js. */
 .post__layer {
   position: absolute;
@@ -7122,7 +7216,7 @@ article .feat__img img {
 }
 
 /* ---------- Every page is the same room ----------
-   A warm plaster wall and a light cord, with a carved teak window on the home page.
+   A warm plaster wall and a light cord, with a white sliding window on the home page. You are inside, looking out.
    Pulling the cord sets .is-night on <html> (room.js). Every page has <body class="room">. */
 html {
   scroll-padding: 40px 0 84px;
@@ -7413,7 +7507,7 @@ html {
 
 /* The hero: the window, then the headline, all on one centre line. */
 .hero--window {
-  --win: clamp(400px, min(53vw, (100svh - 250px) * 1.2), 744px);
+  --win: clamp(420px, min(57vw, (100svh - 250px) * 1.29), 798px);
   padding: 28px 0 clamp(64px, 8vw, 112px);
   text-align: center;
 }
@@ -7442,7 +7536,7 @@ html {
 @media (max-width: 999px) {
   .hero--window {
     /* Never wider than the page, and on a phone held sideways never taller than the screen. */
-    --win: min(640px, 100%, max(300px, (100svh - 150px) * 1.2));
+    --win: min(640px, 100%, max(300px, (100svh - 150px) * 1.29));
     padding-top: 128px;
   }
 }
@@ -7939,11 +8033,11 @@ html {
 }
 
 /* ---------- The window (window.js) ----------
-   The artwork is 1360 x 1130 units and every part is placed in % of it. --open (0 shut, 1 open) moves the sash. */
+   The artwork is 1200 x 930 units and every part is placed in % of it. --open (0 shut, 1 open) moves the sash. */
 .blr__win {
   --open: 0;
   position: relative;
-  aspect-ratio: 1360 / 1130;
+  aspect-ratio: 1200 / 930;
   transform-origin: 0 0;
   -webkit-user-select: none;
   user-select: none;
@@ -7959,10 +8053,10 @@ html {
 .blr__view,
 .blr__hit {
   position: absolute;
-  left: 20.44%;
-  top: 27.43%;
-  width: 59.12%;
-  height: 53.27%;
+  left: 16.5%;
+  top: 16.13%;
+  width: 67%;
+  height: 64.73%;
 }
 .blr__view {
   overflow: hidden;
@@ -8068,10 +8162,10 @@ html {
 }
 .blr__lift {
   position: absolute;
-  left: 34%;
-  bottom: 19.4%;
-  width: 32%;
-  height: 7.5%;
+  left: 31.87%;
+  bottom: 19.27%;
+  width: 36.27%;
+  height: 9.11%;
   cursor: grab;
   touch-action: none;
   --travel: -321.6%;
@@ -8087,10 +8181,10 @@ html {
 }
 .blr__sill {
   position: absolute;
-  left: 15%;
-  top: 42%;
-  width: 70%;
-  height: 58%;
+  left: 10.33%;
+  top: 33.83%;
+  width: 79.33%;
+  height: 70.47%;
   pointer-events: none;
 }
 /* A hint that the window slides: the sash lifts a little by itself, drops, and settles. Under a mouse it waits slightly open. */
@@ -8128,13 +8222,13 @@ html {
 html:not(.blr-intro) .blr__win.is-idle.is-near :is(.blr__sash--low, .blr__shade i, .blr__lift) {
   animation: none;
 }
-/* Under the sill. Mute takes the place of the words on the left while the window is open, so nothing moves. */
+/* Under the sill. While the window is open, the words on the left are about closing it. */
 .blr__acts {
   display: grid;
   grid-template-columns: auto auto;
   position: absolute;
   z-index: 1;
-  top: calc(100% - 5.2%);
+  top: calc(100% - 4%);
   left: 50%;
   transform: translateX(-50%);
 }
@@ -8184,7 +8278,7 @@ html:not(.blr-intro) .blr__win.is-idle.is-near :is(.blr__sash--low, .blr__shade 
     font-size: 14px;
   }
 }
-:is(.blr__enter, .blr__hear) svg {
+:is(.blr__enter, .blr__hear, .blr__sound) svg {
   width: 14px;
   height: 14px;
   fill: none;
@@ -8230,7 +8324,7 @@ html:not(.blr-intro) .blr__win.is-idle.is-near :is(.blr__sash--low, .blr__shade 
   visibility: visible;
 }
 /* Both sashes slide up out of the opening, and come back down on the way home. The view hides whatever is above it. */
-.blr-zoom .blr__sash--top {
+.blr-zoom .blr__win .blr__sash--top {
   transition: translate 1s cubic-bezier(0.6, 0, 0.25, 1);
 }
 .blr-zoom .blr__sash--low {
@@ -8242,13 +8336,23 @@ html:not(.blr-intro) .blr__win.is-idle.is-near :is(.blr__sash--low, .blr__shade 
 .blr-zoom:not(.blr-return) :is(.blr__glass, .blr__shade) {
   opacity: 0;
 }
-.blr-zoom:not(.blr-return) .blr__sash--top {
+.blr-zoom:not(.blr-return) .blr__win .blr__sash--top {
   translate: 0 -106%;
-  transition-delay: 0.75s;
+  transition-delay: 0.5s;
 }
 .blr-zoom:not(.blr-return) .blr__sash--low {
   translate: 0 -112%;
-  transition-delay: 0s, 0.6s;
+  transition-delay: 0s, 0.4s;
+}
+/* On the way home they wait until the frame is back in view. */
+.blr-return .blr__win .blr__sash--top {
+  transition-delay: 0.8s;
+}
+.blr-return .blr__sash--low {
+  transition-delay: 0s, 0.7s;
+}
+.blr-return :is(.blr__glass, .blr__shade) {
+  transition-delay: 1.2s;
 }
 /* The petals are drawn for the window, and too coarse this close. */
 .blr-there .blr__sill {
@@ -8460,12 +8564,12 @@ html:not(.blr-intro) .blr__win.is-idle.is-near :is(.blr__sash--low, .blr__shade 
   }
 }
 
-/* At night the lamp is behind you, so the wood dims a little and the city glows. */
+/* At night the lamp is low, so the white dims and warms, and the city glows. */
 .blr :is(.blr__frame, .blr__sash--top, .blr__sash--low img, .blr__sill) {
   transition: filter 0.35s ease;
 }
 .is-night .blr :is(.blr__frame, .blr__sash--top, .blr__sash--low img) {
-  filter: brightness(0.95) saturate(0.88);
+  filter: brightness(0.7) sepia(0.2);
 }
 .is-night .blr__sill {
   filter: brightness(0.8);

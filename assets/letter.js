@@ -158,12 +158,35 @@
     last = t;
     if (!seen && !hand && !note) { running = false; return; }
     requestAnimationFrame(tick);
-    if (back && t > back && seen && me.state === 'away') { back = 0; turn('in'); }
+    if (back && t > back && seen && me.state === 'away' && !along()) { back = 0; turn('in'); }
     if (me.state !== 'away') fly(t, dt);
     if (hand) carry(dt);
     if (note) hang(dt);
   }
   function run() { if (!running && !reduce) { running = true; last = performance.now() / 1000; requestAnimationFrame(tick); } }
+
+  // ---------- On the home page the bird may still be on its way down with you (trip.js). Then the box waits until it lands here.
+  function along() { return !!window.BLR_TRIP && window.BLR_TRIP.out(); }
+  window.BLR_POST = {
+    // Where its feet go, on the screen, and how big it is.
+    perch: function () { var r = stage.getBoundingClientRect(); return { x: r.left + at.perch.x, y: r.top + at.perch.y, size: at.bird }; },
+    ready: function () { return me.state === 'away'; },
+    take: function () {
+      back = 0; me.side = 0; me.path = null; me.head = me.want = 1; me.lean = me.dip = me.dv = 0;
+      turn('sit'); nudge(1.2); nod(2.6); mind(job ? 'look' : 'fluff', 0.62); pose(LOOK + 1, at.perch.x, roof(0), 1); run();
+    },
+    // Lets the bird go up the page again, unless it is busy with a letter. Gives the place it leaves from.
+    give: function () {
+      var r = stage.getBoundingClientRect(), p = null;
+      if (hand || note || job || typing) return p;
+      if (me.state === 'sit' || me.state === 'in') p = { x: r.left + me.x, y: r.top + me.y };
+      else if (me.state === 'away' && back) p = { x: -150, y: 160 };
+      if (p) { back = 0; turn('away'); }
+      return p;
+    },
+    // It isn't travelling any more, so it comes by itself the next time the box is on screen.
+    come: function () { if (me.state === 'away') { back = 0.001; if (seen) run(); } }
+  };
 
   // ---------- The flap and the box itself
   function openFlap(v) { flap.style.backgroundPosition = '0 ' + Math.round(clamp(v, 0, 1) * 4) * 25 + '%'; }
@@ -345,7 +368,8 @@
     sound('drop'); nudge(3.2);
     // If the bird is out, it comes back for the letter.
     job = true;
-    if (me.state === 'away' && pic.complete && pic.naturalWidth) { back = 0; turn('in'); } else if (me.state === 'away') { job = false; note.in = true; }
+    if (me.state === 'away' && along()) { /* it is about to land, and sees the letter then */ }
+    else if (me.state === 'away' && pic.complete && pic.naturalWidth) { back = 0; turn('in'); } else if (me.state === 'away') { job = false; note.in = true; }
     setTimeout(thank, 1900);
   }
   function mail(words) {
@@ -484,6 +508,6 @@
   new IntersectionObserver(function (es, watch) {
     if (!es[es.length - 1].isIntersecting) return;
     watch.disconnect();
-    fetchBird().then(function () { if (me.state === 'away') { turn('in'); run(); } });
+    fetchBird().then(function () { if (me.state === 'away' && !along()) { turn('in'); run(); } });
   }, { threshold: 0.45 }).observe(box);
 })();
