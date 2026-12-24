@@ -1,8 +1,9 @@
 // What a camera adds: light that spills over around bright things, and slightly darker corners. plain (0 to 1) takes all of it away again,
 // so that a picture that fills the screen looks like the same picture on a page.
 import { THREE } from './kit.js';
-export function glass(r) {
-  var LEVELS = 5, H = THREE.HalfFloatType, main = new THREE.WebGLRenderTarget(4, 4, { type: H, samples: 4 }), chain = [], i;
+// smooth: how often each edge is looked at, to draw it without steps.
+export function glass(r, smooth) {
+  var LEVELS = 5, H = THREE.HalfFloatType, main = new THREE.WebGLRenderTarget(4, 4, { type: H, samples: smooth }), chain = [], i;
   for (i = 0; i < LEVELS; i++) chain.push(new THREE.WebGLRenderTarget(4, 4, { type: H, depthBuffer: false }));
   var tri = new THREE.BufferGeometry(); tri.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
   var eye = new THREE.Camera(), scene = new THREE.Scene(), quad = new THREE.Mesh(tri); quad.frustumCulled = false; scene.add(quad);

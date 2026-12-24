@@ -1,6 +1,7 @@
 // Plays the day on the About page. It goes by itself; scrolling, swiping or the arrow keys make it go faster, or back.
 var day = document.querySelector('.day'), one = function (s) { return day.querySelector(s); }, all = function (s) { return [].slice.call(day.querySelectorAll(s)); };
 var canvas = one('.day__view'), lines = all('.day__line'), stop = one('.day__stop'), again = one('.day__again'), loud = one('.day__sound'), hint = one('.day__hint'), img = one('.day__still img'), wall = one('.day__wall'), clock = one('.day__clock'), parts = all('.day__parts button'), score = one('[data-score]'), turn = score.previousElementSibling, yours = turn.textContent, move = score.textContent, paint = document.querySelector('.day-paint');
+var HERE = new URL('.', import.meta.url).pathname; // where the film's files are; the address changes with every version (build.py)
 var still = matchMedia('(prefers-reduced-motion: reduce)').matches, touch = matchMedia('(pointer: coarse)').matches, scene = null, PARTS = [], LENGTH = 1, clockAt = null, t = 0, life = 0, push = 0, playing = false, last = 0, frame = 0, hop = null, audio = null, waiting = 0, gone = false, fetched = false;
 
 // Only the line that is shown can be reached with the Tab key.
@@ -8,18 +9,23 @@ function say(at) { lines.forEach(function (l) { var on = at >= +l.dataset.from &
 // Without the film: the picture where he waves, and the first line.
 function rest() { day.classList.remove('is-live'); if (!still) { day.querySelectorAll('source').forEach(function (s) { if (/start-tall/.test(s.srcset)) s.srcset = s.srcset.replace('start', 'wave'); }); img.src = img.src.replace('/start.', '/wave.'); } say(2); [stop, again, loud].forEach(function (b) { b.hidden = true; }); hint.remove(); }
 
-// ---------- As sharp as the machine can manage. If frames take too long, it draws fewer pixels.
-var changed = false, awful = 0, sharp = [Math.min(devicePixelRatio || 1, touch ? 1.75 : 2), 1.25, 1, 0.8].filter(function (v, i, a) { return !i || v < a[0]; }), level = 0, slow = 0, seen = 0, beat = 16;
+// ---------- As sharp as the machine can manage. A phone starts with a little less: its screen is small, and it has to stay cool.
+var changed = false, awful = 0, sharp = [Math.min(devicePixelRatio || 1, touch ? 1.5 : 2), 1.25, 1, 0.8].filter(function (v, i, a) { return !i || v < a[0]; }), level = 0, slow = 0, seen = 0, beat = 16, work = 0, eased = touch, half = false;
 function fit() { changed = false; if (scene) scene.size(innerWidth, innerHeight, sharp[level]); }
 function giveUp() { cancelAnimationFrame(frame); if (scene) scene.end(); scene = null; if (audio) audio.set(false); slideWall(-1); paint.classList.remove('is-on'); rest(); }
 // How often this browser draws at all: some phones and laptops go down to 30 times a second to save power, and fewer pixels wouldn't change that.
 function pulse() { var gaps = [], was = 0, id = requestAnimationFrame(function f(n) { if (was) gaps.push(n - was); was = n; id = requestAnimationFrame(f); }); return function () { cancelAnimationFrame(id); gaps.sort(function (a, b) { return a - b; }); if (gaps.length > 14) beat = Math.min(40, gaps[Math.floor(gaps.length * 0.2)]); }; }
-function watch(ms) {
+// If frames take too long, it draws fewer pixels, unless it is the thinking that takes long and not the drawing. Next, shadows move every other frame (on a phone they
+// always do). Then 30 pictures a second, all equally long: that looks smoother than 45 that come unevenly.
+function watch(ms, spent) {
   if (ms > 250) { if (++awful > 12) giveUp(); return; } awful = Math.max(0, awful - 0.03); seen++; if (seen < 12) return; // the first ones are never fair
-  slow = slow * 0.93 + ms * 0.07; if (seen < 40 || slow < Math.max(scene.busy ? 34 : 23, beat * 1.3)) return; // while the next scene is being built a frame may take a little longer
-  if (level < sharp.length - 1) { level += slow > 45 && level < sharp.length - 2 ? 2 : 1; changed = true; seen = 0; slow = 16; }
-  else if (slow > 110) giveUp();
-  else scene.easy(true); // shadows every other frame
+  slow = slow * 0.93 + ms * 0.07; work = work * 0.93 + spent * 0.07; if (seen < 40 || slow < Math.max(half ? 42 : scene.busy ? 34 : 23, beat * 1.3)) return; // while the next scene is being built a frame may take a little longer
+  var least = sharp.length - 1;
+  if (slow > 110 && level === least) { giveUp(); return; }
+  if (level < least && (half || level < least - (touch ? 1 : 0) && work < slow * 0.5)) { level += slow > 45 && level < least - 1 ? 2 : 1; changed = true; }
+  else if (!eased) { eased = true; scene.easy(true); }
+  else half = true;
+  seen = 0; slow = half ? 33 : 16;
 }
 
 // ---------- The clock: always in the same place. The sun goes over the arc by day, the moon by night.
@@ -39,7 +45,7 @@ var wide = 1.7, shownWall = null, inFront = false, body = day.closest('.room'); 
 
 function show(real, dt) {
   if (changed) fit(); // right before drawing, or the screen would be empty for a moment
-  var i = part(t), k = pass(t), ok = scene.draw(t, life, dt); if (ok) canvas.style.visibility = ''; slideWall(ok || k !== -1 ? k : 0); tell(clockAt(t)); say(k > -0.8 && k < 0.8 ? -1 : t); watch(real); if (!scene) return;
+  var i = part(t), k = pass(t), was = performance.now(), ok = scene.draw(t, life, dt), spent = performance.now() - was; if (ok) canvas.style.visibility = ''; slideWall(ok || k !== -1 ? k : 0); tell(clockAt(t)); say(k > -0.8 && k < 0.8 ? -1 : t); watch(real, spent); if (!scene) return;
   parts.forEach(function (b, n) { var p = PARTS[n], f = Math.min(1, Math.max(0, (t - p.from) / (p.to - p.from))); b.style.setProperty('--done', f.toFixed(3)); if (n === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
   var g = i === 3 && ok ? scene.part().game : null, words = !g || !g.done && !g.count ? move : !g.done ? 'Rally ' + g.count : g.count ? 'A rally of ' + g.count + '. Good game.' : 'Good try.', head = g && g.done ? g.won ? 'You win.' : 'My point.' : yours; if (score.textContent !== words) score.textContent = words; if (turn.textContent !== head) turn.textContent = head; day.classList.toggle('is-game', i === 3 && t > PARTS[3].from + 4);
   if (i === 4 && !fetched) ahead(); paint.classList.toggle('is-on', t > LENGTH - 0.42 && !hop);
@@ -64,7 +70,7 @@ addEventListener('pageshow', function (e) {
   gone = false; try { sessionStorage.removeItem('blr-paint'); } catch (x) {} t = PARTS[4].from + 23; push = 0; hop = null; show(16, 0); again.hidden = stop.hidden = false; if (wanted) sound(true); frame = requestAnimationFrame(tick);
 });
 function tick(now) {
-  frame = requestAnimationFrame(tick); var real = now - last, dt = Math.min(0.05, real / 1000); last = now; if (document.hidden) return;
+  frame = requestAnimationFrame(tick); if (half && now - last < 28) return; var real = now - last, dt = Math.min(0.05, real / 1000); last = now; if (document.hidden) return;
   // Somebody chose another part of the day: the wall comes first, then the place changes.
   if (hop) { hop.k += dt / HALF * 1.3; if (hop.k >= 0) { if (scene.ready(hop.to)) { t = hop.to; back = !t; hop = null; push = 0; } else hop.k = 0; } }
   push *= Math.exp(-2.6 * dt); if (Math.abs(push) < 0.01) push = 0;
@@ -80,7 +86,7 @@ function tick(now) {
 function play(on) { playing = on; stop.textContent = on ? 'Pause' : 'Play'; if (audio && scene) audio.mood(part(t), t - PARTS[part(t)].from, on); }
 // The sound is on from the start, unless somebody turned it off here before, or saves data. Where a browser first wants a click or a key, the first one anywhere turns it on.
 var wanted = !(navigator.connection && navigator.connection.saveData), scrolls = hint.textContent; try { if (localStorage.getItem('day-quiet')) wanted = false; } catch (e) {}
-async function listen() { if (audio) return; try { var made = await import('./sound.js'); if (!audio) { audio = made.sound('/assets/about/'); audio.change(heard); } } catch (e) {} }
+async function listen() { if (audio) return; try { var made = await import('./sound.js'); if (!audio) { audio = made.sound(HERE); audio.change(heard); } } catch (e) {} }
 function heard() { var is = !!audio && audio.heard, asks = !!audio && audio.on && !is; loud.textContent = is ? 'Sound off' : 'Sound on'; hint.textContent = (asks ? touch ? 'Tap for sound. ' : 'Click for sound. ' : '') + scrolls; }
 function sound(on) { if (!audio || !scene) return; audio.set(on); audio.mood(part(t), t - PARTS[part(t)].from, playing); setTimeout(heard, 150); heard(); }
 ['pointerup', 'keydown', 'touchend'].forEach(function (n) { addEventListener(n, function (e) { if (wanted && scene && audio && !audio.heard && !gone && !loud.contains(e.target)) sound(true); }, { passive: true }); });
@@ -97,7 +103,7 @@ async function start() {
     // While the wall slides away the shapes are built. The graphics card is only asked for something when the wall is almost gone, or it would stutter.
     var there = unseen ? null : arrived(), clear = unseen ? null : Promise.race([there, new Promise(function (go) { requestAnimationFrame(function () { requestAnimationFrame(function () { setTimeout(go, 800); }); }); })]);
     var made = await import('./world.js'); LENGTH = made.LENGTH; PARTS = made.PARTS; clockAt = made.clockAt;
-    scene = await made.world(canvas, { base: '/assets/about/', light: touch, clear: clear, gentle: function () { return !!document.prerendering; }, hold: function () { return moving; }, // called for before it was ready: the wall slides first
+    scene = await made.world(canvas, { base: HERE, light: touch, clear: clear, gentle: function () { return !!document.prerendering; }, hold: function () { return moving; }, // called for before it was ready: the wall slides first
       font: function () { return document.fonts ? document.fonts.load('600 40px Geist').catch(function () {}) : null; } });
     canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); if (scene) giveUp(); });
     scene.listen(function (a, b, c, d) { if (audio) audio.hear(a, b, c, d); }); scene.jump(function (to) { t = to; if (!playing) play(true); });

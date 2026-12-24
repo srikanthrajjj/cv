@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Visitors</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2316181D'/%3E%3Ccircle cx='22' cy='10' r='4' fill='%232F48F5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/admin/admin.css">
+<script>{const p=document.documentElement,t=new Intl.DateTimeFormat(`en-GB`,{timeZone:`Asia/Kolkata`,hour:`2-digit`,minute:`2-digit`,hourCycle:`h23`}).format(new Date());let cord;try{cord=sessionStorage.getItem(`blr-night`)}catch(e){}if(cord?cord===`1`:t<`06:30`||t>=`18:30`)p.classList.add(`is-night`);}</script>
+<script src="/assets/admin/admin.js" defer></script>
+</head>
+<body><main class="ad">
+<div class="ad__top"><a href="/">Srikanth Gowda</a><button class="ad__out" type="button" hidden>Sign out</button></div>
+<section class="ad__door card" hidden>
+  <h1>Visitors</h1>
+  <p class="ad__sub">This page is only for Srikanth.</p>
+  <form><label for="pass">Password</label><input id="pass" type="password" autocomplete="current-password"><button type="submit">Open</button><p class="ad__say" role="alert"></p></form>
+</section>
+<section class="ad__in" hidden>
+  <h1>Visitors</h1>
+  <p class="ad__sub">Who came by, by the day in Bangalore. A person counts once a day, and your own visits don’t count.</p>
+  <div class="ad__miss card" style="margin-top:24px" hidden>
+    <p class="none" data-for="setup">This page has no password yet. In Vercel, open the project’s settings, then Environment Variables, and add ADMIN_PASSWORD with 12 characters or more. It works after the next time the site goes live.</p>
+    <p class="none" data-for="store">The password works. The place to keep the visits isn’t connected yet, so nothing is counted so far.</p>
+    <p class="none" data-for="later">The numbers didn’t arrive. Reload the page in a moment.</p>
+  </div>
+  <div class="ad__days" role="group" aria-label="Which days" hidden><button type="button" value="1" aria-pressed="false">Today</button><button type="button" value="7" aria-pressed="true">7 days</button><button type="button" value="30" aria-pressed="false">30 days</button><button type="button" value="90" aria-pressed="false">90 days</button></div>
+  <div class="ad__all" hidden>
+    <dl class="tiles"><div class="card"><dt>Visitors</dt><dd data-n="people">0<small></small></dd></div><div class="card"><dt>Pages opened</dt><dd data-n="views">0<small></small></dd></div><div class="card"><dt>Countries</dt><dd data-n="lands">0<small></small></dd></div><div class="card"><dt>CV downloads</dt><dd data-n="cv">0<small></small></dd></div></dl>
+    <section class="chart card"><h2>Visitors per day</h2><div class="cols" role="img" tabindex="0"></div><p class="cols__days" aria-hidden="true"></p>
+      <details><summary>Show as a table</summary><table class="perday"><thead><tr><th scope="col">Day</th><th scope="col">Visitors</th><th scope="col">Pages opened</th></tr></thead><tbody></tbody></table></details></section>
+    <div class="ad__two">
+      <div><section class="card"><h2>Where they come from</h2><div class="from"></div></section>
+      <section class="card"><h2>What they open</h2><div class="page"></div></section></div>
+      <div><section class="card"><h2>How they found you</h2><div class="via"></div><p class="ad__tip">Add <code>?from=acme</code> to a link you send, and its visits show up here as acme.</p></section>
+      <section class="card"><h2>Phone or computer</h2><div class="on"></div></section></div>
+    </div>
+    <section class="last card"><h2>Latest visits</h2><p class="none">Nobody yet in these days.</p><div class="wide"><table><thead><tr><th scope="col">Bangalore time</th><th scope="col">Place</th><th scope="col">First page</th><th scope="col">Came from</th><th scope="col">On</th></tr></thead><tbody></tbody></table></div><button class="more" type="button" hidden>Show more</button></section>
+    <p class="ad__foot">Towns are a guess from the internet connection and can be off, more so with a VPN. No names or internet addresses are kept.</p>
+  </div>
+</section>
+</main></body>
+</html>

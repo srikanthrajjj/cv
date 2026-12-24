@@ -21,6 +21,11 @@ function along(keys, t) { // a smooth way through the keys, also in how fast it 
   return a.slice(1).map(function (v, k) { k++; var ma = p === a ? (b[k] - v) / w : (b[k] - p[k]) / (b[0] - p[0]), mb = n === b ? (b[k] - v) / w : (n[k] - v) / (n[0] - a[0]); return (2 * u3 - 3 * u2 + 1) * v + (u3 - 2 * u2 + u) * w * ma + (3 * u2 - 2 * u3) * b[k] + (u3 - u2) * w * mb; });
 }
 
+// Older browsers unpack a picture this way too, but leave it upside down. So this is tried once, with one of two dots.
+var turned = null; function turns() {
+  return turned = turned || (async function () { var c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }); c.width = 1; c.height = 2; g.fillRect(0, 0, 1, 1); var b = await createImageBitmap(c, { imageOrientation: 'flipY' }); g.clearRect(0, 0, 1, 2); g.drawImage(b, 0, 0); return g.getImageData(0, 1, 1, 1).data[3] > 0; })().catch(function () { return false; });
+}
+
 export async function world(canvas, o) {
   o = o || {}; var base = o.base || '', got = await Promise.all([load(base + 'me.bin'), load(base + 'props.bin'), import(PARTS[0].file), loadCats(base)]), pair = cats(got[3], !!o.light);
   // o.clear: until then nothing may be asked of the graphics card, because something else is moving. The shapes of the first scene need no card.
@@ -28,7 +33,7 @@ export async function world(canvas, o) {
   var r = new THREE.WebGLRenderer({ canvas: canvas, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!o.keep });
   r.debug.checkShaderErrors = !!o.keep; // asking whether a shader went well makes the browser wait for each one
   r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.12;
-  var cam = new THREE.PerspectiveCamera(36, 1, 0.05, 400), me = new Me(got[0]), size = [1, 1], at = new THREE.Vector3(), slack = false, odd = false, parts = PARTS.map(function () { return null; }), now = -1, slide = 0, pointer = null, gone = false;
+  var cam = new THREE.PerspectiveCamera(36, 1, 0.05, 400), me = new Me(got[0]), size = [1, 1], at = new THREE.Vector3(), slack = !!o.light, odd = false, parts = PARTS.map(function () { return null; }), now = -1, slide = 0, pointer = null, gone = false;
   // Building a scene is work. While the film plays it is done in small pieces, with frames in between.
   var bare = new THREE.Scene(), skies = new THREE.PMREMGenerator(r); bare.add(dome()); bare.children[0].material.uniforms.disc.value = 0;
   // A page nobody sees yet only gets its timers once a second. The answer to a tiny request comes at once.
@@ -37,12 +42,18 @@ export async function world(canvas, o) {
   var film = {
     r: r, me: me, cam: cam, props: got[1], pair: pair, base: base, light: !!o.light, rest: rest, size: size,
     during: function (z, a, b, soft) { return sst(a, a + soft, z) * (1 - sst(b - soft, b, z)); },
-    picture: function (url) { return new Promise(function (ok, no) { new THREE.TextureLoader().load(/^\//.test(url) ? url : base + url, function (t) { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; r.initTexture(t); ok(t); }, null, no); }); },
+    // A big picture is unpacked beside the film. In it, everything would stand still for that long. small: how wide it has to be on a phone.
+    picture: async function (url, small) {
+      var from = /^\//.test(url) ? url : base + url, t = null, how = { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }; if (small && o.light) Object.assign(how, { resizeWidth: small, resizeQuality: 'high' });
+      if (await turns()) try { t = new THREE.Texture(await createImageBitmap(await (await fetch(from)).blob(), how)); t.flipY = false; t.needsUpdate = true; } catch (e) { t = null; }
+      if (!t) t = await new THREE.TextureLoader().loadAsync(from);
+      t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = o.light ? 4 : 8; await rest(); r.initTexture(t); since = 0; await rest(); return t;
+    },
     // The light of the whole sky, without the sun itself, which is a lamp of its own.
     sky: function (h, sun) { hour(h, sun); return skies.fromScene(bare, 0.02, 1, 400).texture; },
     // A scene with its sky, its haze and its sun. box: how much the shadows cover, left, right, top, bottom, depth.
     stage: function (q) {
-      var scene = new THREE.Scene(), sun = new THREE.DirectionalLight('#fff', 4), S = q.sharp && !o.light ? 3072 : 2048, b = q.box; scene.fog = new THREE.FogExp2(new THREE.Color(1, 1, 1), q.haze); scene.add(dome());
+      var scene = new THREE.Scene(), sun = new THREE.DirectionalLight('#fff', 4), S = o.light ? q.sharp ? 1536 : 1024 : q.sharp ? 3072 : 2048, b = q.box; scene.fog = new THREE.FogExp2(new THREE.Color(1, 1, 1), q.haze); scene.add(dome());
       sun.castShadow = true; sun.shadow.mapSize.set(S, S); sun.shadow.bias = -0.0006; sun.shadow.normalBias = q.bias || 0.028; sun.shadow.radius = q.soft || 2.6; Object.assign(sun.shadow.camera, { left: b[0], right: b[1], top: b[2], bottom: b[3], near: 1, far: b[4] }); scene.add(sun, sun.target);
       return { scene: scene, sun: sun, light: function (h, dir, target, gain, env) {
         var l = hour(h, dir); sun.color.copy(l.color); sun.intensity = l.power * gain; scene.environmentIntensity = l.sky * (env == null ? 1 : env); sun.target.position.copy(target); sun.position.copy(target).addScaledVector(dir, b[4] / 2 - 1); sun.target.updateMatrixWorld(); sunlight(dir, l.color, cam); return l;
@@ -58,7 +69,7 @@ export async function world(canvas, o) {
     plain: function (v) { lens.plain = v; },
     along: along, get pointer() { return pointer; }
   };
-  var lens = glass(r), tiny = null, ears = null, jump = null, wanted = 0, busy = false, V = new THREE.Vector3();
+  var lens = glass(r, o.light ? 2 : 4), tiny = null, ears = null, jump = null, wanted = 0, busy = false, V = new THREE.Vector3();
 
   // A shader is made for where it draws to. Everything is drawn into the lens first, so that is what has to be set while they are ordered;
   // otherwise all of them would be made again, with the film standing still, when the scene is first seen.
@@ -87,7 +98,7 @@ export async function world(canvas, o) {
     if (easy()) { await shade(part.scene); await shade(me.root, part.scene); await shade(dark, part.scene); } else await Promise.all([ready(part.scene), ready(me.root, part.scene), ready(dark, part.scene)]);
     if (gone) return;
     if (calm || gentle()) {
-      tiny = tiny || new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }); var all = [], c2 = new THREE.PerspectiveCamera(60, 1, 0.1, 500); part.scene.traverse(function (m) { if (m.isMesh) all.push(m); }); var was = all.map(function (m) { return [m.visible, m.frustumCulled]; });
+      tiny = tiny || new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: o.light ? 2 : 4 }); var all = [], c2 = new THREE.PerspectiveCamera(60, 1, 0.1, 500); part.scene.traverse(function (m) { if (m.isMesh) all.push(m); }); var was = all.map(function (m) { return [m.visible, m.frustumCulled]; });
       var auto = r.shadowMap.autoUpdate; for (var q = 0; q < all.length; q++) { all.forEach(function (m, n) { m.visible = n === q; }); all[q].frustumCulled = false; r.shadowMap.autoUpdate = false; r.setRenderTarget(tiny); r.render(part.scene, c2); r.setRenderTarget(null); all.forEach(function (m, n) { m.visible = was[n][0]; }); all[q].frustumCulled = was[q][1]; r.shadowMap.autoUpdate = auto; since = 0; await rest(); if (gone) return; }
     }
     parts[i] = part;

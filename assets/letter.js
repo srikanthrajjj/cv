@@ -55,14 +55,15 @@
   }
   // It turns round in the air, so its picture is narrow for a moment, but never gone.
   function face(way, dt) { me.turning += clamp(way - me.turning, -dt * 14, dt * 14); me.face = Math.abs(me.turning) < 0.12 ? 0.12 * way : me.turning; }
-  // On the home page the bird was at the window until now (trip.js), so that one goes. It comes from the right, as it is drawn facing left.
+  // On the home page the bird was on its branch until now (trip.js), so it comes from there. Otherwise it comes from the right, as it is drawn facing left.
   function comeDown() {
-    var r = stage.getBoundingClientRect();
-    if (window.BLR_TRIP && window.BLR_TRIP.leave()) return; // It is close by, in the bush, and lands here by itself.
+    var r = stage.getBoundingClientRect(), from = window.BLR_TRIP && window.BLR_TRIP.leave();
+    if (from === true) return; // It is close by, in the bush, and lands here by itself.
     var g = me.goal = ground() || { x: at.perch.x, y: at.perch.y, size: 1 };
     me.fall = { x: Math.min(g.x + 400 * at.k, document.documentElement.clientWidth - r.left - 30), y: Math.min(-r.top - at.bird * 0.6, g.y - 340 * at.k) };
+    if (from) me.fall = { x: from.x - r.left, y: from.y - r.top, seat: true };
     me.fall.long = clamp((g.y - me.fall.y) / 430, 1.3, 2.1);
-    me.tilt = -14; turn('in');
+    me.tilt = from ? 0 : -14; turn('in');
   }
   // The roof curves down on both sides.
   function roof(side) { return at.perch.y + 36 * at.k * Math.pow(Math.min(1, Math.abs(side / at.k) / 127), 2.4); }
@@ -114,13 +115,13 @@
     var u, e, x, y, p, q, m;
     me.t += dt;
     if (me.state === 'in') {
-      // Down from the top of the screen: a dive with its wings held out, then it brakes and lands.
+      // Down from its branch, or from the top of the screen: a dive with its wings held out, then it brakes and lands.
       var g = me.goal;
-      p = me.fall; u = clamp(me.t / p.long, 0, 1); e = 1 - Math.pow(1 - u, 1.6); m = 1 - e; q = 1 - smooth((u - 0.4) / 0.6); me.side = 0;
+      p = me.fall; u = clamp(me.t / p.long, 0, 1); e = 1 - Math.pow(1 - u, 1.6); m = 1 - e; q = (1 - smooth((u - 0.4) / 0.6)) * (p.seat ? smooth(u / 0.28) : 1); me.side = 0;
       x = m * m * m * p.x + 3 * m * m * e * (p.x - 30 * at.k) + 3 * m * e * e * (g.x + 100 * at.k) + e * e * e * g.x;
       y = m * m * m * p.y + 3 * m * m * e * lerp(p.y, g.y, 0.5) + 3 * m * e * e * (g.y - 84 * at.k) + e * e * e * g.y;
       shadow(q, 0.3 * smooth(q * 6));
-      pose(u > 0.7 ? wings(dt, STEEP, 76) : u > 0.24 && u < 0.5 ? FLY + 2 : wings(dt, FLY, 64), x, y, lerp(g.size, 1.12, q), lerp(me.tilt, u < 0.6 ? -20 : u < 0.86 ? 6 : 0, 1 - Math.exp(-dt * 7)));
+      pose(u > 0.7 ? wings(dt, STEEP, 76) : u > 0.24 && u < 0.5 ? FLY + 2 : wings(dt, FLY, 64), x, y, lerp(p.seat && u < 0.4 ? 1 : g.size, 1.12, q), lerp(me.tilt, u < 0.6 ? -20 : u < 0.86 ? 6 : 0, 1 - Math.exp(-dt * 7)));
       if (u === 1) { if (g.floor) onFloor(); else landed(); }
     } else if (me.state === 'floor') forage(t, dt);
     else if (me.state === 'hop') cross(t, dt);

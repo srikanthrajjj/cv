@@ -1,7 +1,8 @@
 // The parakeet beside the window on the home page, with a thin branch on either side of the window and a small bush by the letter box.
 // The bird waits on its branch, comes to the sill when the window is open, and goes back to its branch when it closes. Nobody gets to touch it: click it
 // and it flies to the nearest branch, or from the letter box to the bush, and comes back when it dares. When you reach the letter box
-// it comes down to it from the top of the screen (letter.js), and when you are back up here it has flown back too: there is only ever one.
+// it flies down to it from its branch (letter.js), and when you scroll up again it flies back too: there is only ever one.
+// The two branches keep their place on the screen while the page scrolls, and the bird with them. Everything else here is part of the page.
 // The two branches are drawn from pieces, so that every leaf moves by itself: when the bird lands, and most of all when the CV falls through them (cv.js).
 // Only on wide screens, where the page has empty wall on both sides. Pictures are in assets/trip/: branches 340 x 300 (leaves.json says where the pieces are;
 // art/leaves.py makes them), the bush 280 x 220.
@@ -19,10 +20,12 @@ document.addEventListener('DOMContentLoaded', function () {
   function smooth(t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
 
   // ---------- The two branches, right and left of the window. The one on the right is the bird's own.
-  var wood = document.createElement('div'), air = document.createElement('div'), bird = document.createElement('div'), bush = null, branches = [], view = { w: 0, h: 0 }, edge = 330;
+  // wood and air scroll with the page, wood behind it and air in front. twigs and sky are the same two, but fixed on the screen: for the branches and what sits on them.
+  var wood = document.createElement('div'), air = document.createElement('div'), twigs = document.createElement('div'), sky = document.createElement('div'), bird = document.createElement('div'), bush = null, branches = [], view = { w: 0, h: 0 }, edge = 330;
   wood.className = 'trip-trees'; air.className = 'trip'; bird.className = 'trip__bird'; bird.hidden = true;
-  wood.setAttribute('aria-hidden', 'true'); air.setAttribute('aria-hidden', 'true');
-  air.appendChild(bird); document.body.append(wood, air);
+  twigs.className = 'trip-trees trip--still'; sky.className = 'trip trip--still';
+  [wood, twigs, air, sky].forEach(function (l) { l.setAttribute('aria-hidden', 'true'); });
+  sky.appendChild(bird); document.body.append(wood, twigs, air, sky);
   var near = new IntersectionObserver(function (es) {
     es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-in'); near.unobserve(e.target); } });
   }, { rootMargin: '0px 0px -8% 0px' });
@@ -40,7 +43,7 @@ document.addEventListener('DOMContentLoaded', function () {
         paint(t);
       }, function () {});
     }
-    t.el.appendChild(t.pic); wood.appendChild(t.el); near.observe(t.el);
+    t.el.appendChild(t.pic); (name === 'bush' ? wood : twigs).appendChild(t.el); near.observe(t.el);
     return t;
   }
   var where = null;
@@ -78,7 +81,7 @@ document.addEventListener('DOMContentLoaded', function () {
   function shed(t, l) {
     if (l.back || l.size < 1) return;
     var q = l.d.b, s = t.s, dpr = Math.min(2.4, devicePixelRatio || 1), left = t.right ? view.w - 340 * s : 0, top = t.y - TOP * s, x0 = left + (q[4] + q[6] / 2) * s, y0 = top + (q[5] + q[7] / 2) * s;
-    var side = Math.random() < 0.5 ? -1 : 1, wide_ = 20 + Math.random() * 16, slow = 88 + Math.random() * 34, beat = 2.5 + Math.random() * 0.8, all = clamp((scrollY + view.h + 40 - y0) / slow, 1.6, 6.5), N = Math.ceil(all * 24), v = 420, y = 0, frames = [[], []];
+    var side = Math.random() < 0.5 ? -1 : 1, wide_ = 20 + Math.random() * 16, slow = 88 + Math.random() * 34, beat = 2.5 + Math.random() * 0.8, all = clamp((view.h + 40 - y0) / slow, 1.6, 6.5), N = Math.ceil(all * 24), v = 420, y = 0, frames = [[], []];
     for (var i = 0; i <= N; i++) {
       var u = i / 24, p = u * beat, start = smooth(u / 0.7), x = side * wide_ * Math.sin(p) * start, turn = l.a * 57.3 * (1 - start) + side * (38 * Math.cos(p) + 14 * Math.sin(p * 0.5)) * start, flat = 1 - 0.55 * start * Math.abs(Math.sin(p * 1.0 + 0.6));
       v += (slow * (1 + 0.55 * Math.cos(p * 2)) - v) * 0.16; y += v / 24;
@@ -88,7 +91,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     [l.d.s, q].forEach(function (r, i) {
       var c = document.createElement('canvas'), g; c.className = 'trip__leaf'; c.width = Math.ceil(r[6] * s * dpr); c.height = Math.ceil(r[7] * s * dpr); c.style.width = r[6] * s + 'px'; c.style.height = r[7] * s + 'px'; c.style.margin = -r[7] * s / 2 + 'px 0 0 ' + -r[6] * s / 2 + 'px';
-      g = c.getContext('2d'); g.drawImage(t.sheet, r[0], r[1], r[2], r[3], 0, 0, c.width, c.height); (i ? air : wood).appendChild(c);
+      g = c.getContext('2d'); g.drawImage(t.sheet, r[0], r[1], r[2], r[3], 0, 0, c.width, c.height); (i ? sky : twigs).appendChild(c);
       c.animate(frames[i], { duration: all * 1000, fill: 'both' }).onfinish = function () { c.remove(); };
     });
     l.size = 0; l.a = l.v = 0; l.back = 6 + Math.random() * 3;
@@ -108,12 +111,14 @@ document.addEventListener('DOMContentLoaded', function () {
   function plan() {
     if (!wide.matches) return;
     view.w = page.clientWidth; view.h = innerHeight;
-    var gutter = board.getBoundingClientRect().left, s = clamp(gutter / 300, 0.55, 1.1), w = win.getBoundingClientRect(), k;
+    var gutter = board.getBoundingClientRect().left, s = clamp(gutter / 300, 0.55, 1.1), w = win.getBoundingClientRect(), k, folder = document.querySelector('.site-head [href*="Resume"]');
     if (!branches.length) branches = BRANCHES.map(function (name, i) { var t = grow(name, i ? '' : ' trip-tree--right', 340, 300); t.right = !i; return t; });
     branches.forEach(function (t, i) {
-      t.s = s; t.x = t.right ? view.w - STAND * s : STAND * s; t.y = scrollY + (i ? w.top + w.height * 0.56 : w.bottom - 6);
+      t.s = s; t.x = t.right ? view.w - STAND * s : STAND * s; t.y = scrollY + (i ? w.top + w.height * 0.56 : w.bottom - 6); // on the screen, where it is beside the window when the page is at the top
       t.el.style.width = 340 * s + 'px'; t.el.style.height = 300 * s + 'px'; t.el.style.top = t.y - TOP * s + 'px'; t.pic.style.width = 340 * s + 'px'; t.pic.style.height = 300 * s + 'px'; paint(t);
     });
+    // On a low screen its own branch hangs lower, so that its head doesn't cover the folder with the CV.
+    if (folder && folder.offsetWidth) { branches[0].y = Math.min(view.h - 70, Math.max(branches[0].y, folder.getBoundingClientRect().bottom + post.size() * 0.6)); branches[0].el.style.top = branches[0].y - TOP * s + 'px'; }
     // The bush stands on the line above the last row of the page, left of the letter. The cats are drawn to its scale.
     if (!bush) bush = grow('bush', ' trip-tree--bush', 280, 220);
     if (letter.offsetWidth) edge = letter.getBoundingClientRect().left;
@@ -123,17 +128,19 @@ document.addEventListener('DOMContentLoaded', function () {
     bird.style.width = bird.style.height = me.size + 'px';
     bush.s = k; bush.x = SEAT.x * k; bush.y = foot.getBoundingClientRect().top + scrollY - (220 - SEAT.y) * k; bush.size = me.size * 0.66;
     if (me.mode === 'sit') { if (me.on !== bush && branches.indexOf(me.on) < 0) me.on = branches[0]; me.x = me.on.x; me.y = me.on.y; }
-    dim();
   }
-  // The branches fade before they pass behind the name, or the cord with its words, and so does the bird if it sits there.
-  function dim() { branches.forEach(function (t) { var v = clamp((t.y - scrollY - (t.right ? 200 : 110)) / 80, 0, 1); if (v !== t.seen) { t.seen = v; t.pic.style.opacity = v; } }); bird.style.opacity = me.mode === 'sit' && me.on !== bush ? me.on.seen : 1; }
+  function still(t) { return branches.indexOf(t) >= 0; }
+  // How far down the screen a place is, or the bird.
+  function high(s) { return s === me ? me.y - (me.fixed ? 0 : scrollY) : s.y - (still(s) ? 0 : scrollY); }
+  // The bird goes over from the page to the screen, or back. It stays where it is while it does.
+  function hang(fixed) { if (me.fixed === fixed) return; me.y += fixed ? -scrollY : scrollY; me.fixed = fixed; (fixed ? sky : air).appendChild(bird); }
   // A branch gives under the bird, springs back, and sometimes drops a leaf or a petal.
   function shake(t, push, drop) {
     t.speed += push;
     t.leaves.forEach(function (l) { l.v -= (l.ax * 0.8 + 0.35 * Math.sin(l.off * 3)) * push * 0.16; }); // they lag behind the wood
     if (!drop || Math.random() > 0.7) return;
     var low = t === bush, p = document.createElement('i'), x = t.x + (t.right || low ? -1 : 1) * (20 + Math.random() * 70) * t.s, y = t.y + (low ? 40 * t.s : 4), fall = low ? 84 * t.s : 130 + Math.random() * 190, turn = Math.random() * 360, w = 14 + Math.random() * 26, frames = [];
-    p.className = 'trip__petal'; p.style.background = Math.random() < 0.5 ? (low ? '#f4f0e4' : '#eb96bb') : '#7fae3f'; air.appendChild(p);
+    p.className = 'trip__petal'; p.style.background = Math.random() < 0.5 ? (low ? '#f4f0e4' : '#eb96bb') : '#7fae3f'; (low ? air : sky).appendChild(p);
     for (var k = 0; k <= 8; k++) frames.push({ transform: 'translate(' + (x + Math.sin(k * 0.95 + turn) * w) + 'px,' + (y + fall * k / 8) + 'px) rotate(' + (turn + k * 50) + 'deg) rotateX(' + k * 70 + 'deg)', opacity: k > 6 ? (8 - k) / 2 : 1 });
     p.animate(frames, { duration: (low ? 1100 : 2100) + Math.random() * 1300 * (low ? 0.4 : 1), fill: 'both' }).onfinish = function () { p.remove(); };
   }
@@ -150,11 +157,12 @@ document.addEventListener('DOMContentLoaded', function () {
     return moving;
   }
 
-  // ---------- The bird. The rows of its picture are the ones in letter.js, and it is drawn facing left. x and y are its feet, on the page.
+  // ---------- The bird. The rows of its picture are the ones in letter.js, and it is drawn facing left. x and y are its feet, on the screen while
+  // it is on a branch or on the way to one (fixed), otherwise on the page.
   function sound(name) { var ctx = window.BLR_ROOM && window.BLR_ROOM.speaker && window.BLR_ROOM.speaker(); if (ctx && window.BLR_SOUND && window.BLR_SOUND[name]) window.BLR_SOUND[name](ctx); }
   // Where it is: 'sit' on its branch, 'fly' on the way to the branch or the sill, 'sill' (window.js draws it), or 'post' (letter.js draws it).
   var LOOK = 0, COCK = 24, BLINK = 27, FLUFF = 29, FLY = 32, STEEP = 40;
-  var me = { mode: 'off', x: 0, y: 0, vx: 0, vy: 0, size: 176, big: 1, face: 1, turn: 1, tilt: 0, beat: 0, high: 0, on: null, t: 0, head: 1, want: 1, idle: 'look', since: 0, until: 1, blink: 2, dip: 0, dv: 0, wait: 0, hop: 1, shy: 0 };
+  var me = { mode: 'off', x: 0, y: 0, vx: 0, vy: 0, size: 176, big: 1, face: 1, turn: 1, tilt: 0, beat: 0, high: 0, on: null, t: 0, head: 1, want: 1, idle: 'look', since: 0, until: 1, blink: 2, dip: 0, dv: 0, wait: 0, hop: 1, shy: 0, fixed: true };
   function pose(cell, x, y, tilt, squash) {
     var a = cell >= STEEP ? [0.381, 0.673] : cell >= FLY ? [0.335, 0.81] : [0.375, 0.619], s = bird.style;
     s.setProperty('--at', cell % 8 / 7 * 100 + '% ' + Math.floor(cell / 8) * 20 + '%');
@@ -189,7 +197,7 @@ document.addEventListener('DOMContentLoaded', function () {
       u = Math.random();
       if (me.idle === 'look' && u < 0.22) mind('cock', 0.8 + Math.random());
       else if (me.idle === 'look' && u < 0.32) { mind('fluff', 0.62); shake(own, own === bush ? 1.5 : 3); }
-      else { mind('look', 0.9 + Math.random() * 2.6); me.want = Math.random() < 0.4 ? 3 + Math.random() * 3 : Math.random() * 2; if (Math.random() < 0.3) nod(1.3); }
+      else { mind('look', (0.9 + Math.random() * 2.6) * (own !== bush && scrollY > view.h * 0.5 ? 2.5 : 1)); me.want = Math.random() < 0.4 ? 3 + Math.random() * 3 : Math.random() * 2; if (Math.random() < 0.3) nod(1.3); } // calmer while somebody reads
     }
     if (me.idle === 'cock') cell = COCK + clamp(Math.floor(Math.min(me.since, me.until + 0.1) / 0.05), 0, 2);
     else if (me.idle === 'fluff') { u = Math.floor(me.since / 0.062); cell = FLUFF + [0, 1, 2, 1, 2, 1, 2, 1, 0, 0][clamp(u, 0, 9)]; tilt += (u % 2 ? 1.6 : -1.6) * (u > 0 && u < 8 ? 1 : 0); }
@@ -214,17 +222,18 @@ document.addEventListener('DOMContentLoaded', function () {
     var to = null, best = 1e9, p;
     me.shy = 0; p = me.on === bush ? box() : null; me.shy = now() + 7;
     branches.concat(bush, p || []).forEach(function (s) {
-      var y = s.y - scrollY, far = Math.hypot(s.x - me.x, s.y - me.y);
-      if (s !== me.on && far > 60 && far < best && y > 60 && y < view.h - 10 && !(s.seen < 0.7)) { best = far; to = s; }
+      var y = high(s), far = Math.hypot(s.x - me.x, y - high(me));
+      if (s !== me.on && far > 60 && far < best && y > 60 && y < view.h - 10) { best = far; to = s; }
     });
     go(to || { gone: true, x: me.x < view.w / 2 ? -160 : view.w + 160, y: me.y - 330 }, true);
   }
   // One curve from where it is. It keeps its speed at first, and comes down onto its place from above. It reaches the sill and the letter box from the right, as it looks left there.
   function fly(on, fast) {
+    if (!on.gone) hang(still(on));
     var x = me.x, y = me.y, T = clamp(Math.hypot(on.x - x, on.y - y) / (fast ? 720 : 560), 0.8, 1.6), from = on.post || on.sill || x > on.x ? 1 : -1;
     me.on = on; me.long = T; me.grow = [me.big, on.size ? on.size / me.size : 1];
     me.path = [{ x: x, y: y }, { x: x + clamp(me.vx * T / 3, -260, 260), y: y + clamp(me.vy * T / 3, -240, 240) }, { x: on.x + (on.gone ? 0 : from * 92), y: on.y - (on.gone ? 0 : 88) }, { x: on.x, y: on.y }];
-    bird.style.opacity = 1; mode('fly'); run();
+    mode('fly'); run();
   }
   function flying(dt) {
     var u = clamp(me.t / me.long, 0, 1), e = 1 - Math.pow(1 - u, 1.75), m = 1 - e, p = me.path, ox = me.x, oy = me.y, down;
@@ -244,14 +253,14 @@ document.addEventListener('DOMContentLoaded', function () {
     rest(me.on, true); nod(2.6); shake(me.on, me.on === bush ? 8 : 16, true);
   }
   function rest(on, landed) {
-    me.on = on; me.x = on.x; me.y = on.y; me.vx = me.vy = me.tilt = 0; me.hop = 1; me.big = on.size ? on.size / me.size : 1; if (!landed) me.face = me.turn = 1; me.want = me.head = 1; mode('sit'); mind('look', 1.2);
+    hang(still(on)); me.on = on; me.x = on.x; me.y = on.y; me.vx = me.vy = me.tilt = 0; me.hop = 1; me.big = on.size ? on.size / me.size : 1; if (!landed) me.face = me.turn = 1; me.want = me.head = 1; mode('sit'); mind('look', 1.2);
   }
-  // Whether the branches by the window are in sight. If they are not, you are down at the letter box.
-  function above() { return branches[0].y > scrollY && branches[0].y < scrollY + view.h; }
+  // Whether the letter is still below the screen. If not, that is where the bird is wanted.
+  function above() { return letter.getBoundingClientRect().top > view.h * 0.96; }
   // Into the picture from the right, or from below when you come back up from the letter box.
   function arrive(below) {
     var on = asked() || branches[0];
-    me.x = below ? Math.min(view.w - 70, on.x + 300) : view.w + 90; me.y = below ? scrollY + view.h + 130 : Math.max(scrollY + 60, on.y - 330);
+    me.x = below ? Math.min(view.w - 70, on.x + 300) : view.w + 90; me.y = below ? view.h + 130 : Math.max(60, high(on) - 330); if (!me.fixed) me.y += scrollY;
     me.vx = -300; me.vy = below ? -620 : 60; me.high = me.face = me.turn = me.big = 1; me.tilt = 0;
     fly(on);
   }
@@ -261,7 +270,7 @@ document.addEventListener('DOMContentLoaded', function () {
   function tick(ms) {
     var t = ms / 1000, dt = Math.min(0.05, t - last), here = me.mode === 'sit' || me.mode === 'fly';
     last = t;
-    if (!sway(dt) && (!here || (me.mode === 'sit' && (me.y < scrollY - 60 || me.y > scrollY + view.h + 160)))) { running = false; return; }
+    if (!sway(dt) && (!here || (me.mode === 'sit' && (high(me) < -60 || high(me) > view.h + 160)))) { running = false; return; }
     requestAnimationFrame(tick);
     me.t += dt; me.turn += clamp(me.face - me.turn, -dt * 13, dt * 13);
     if (me.mode === 'sit') sit(t, dt); else if (me.mode === 'fly') flying(dt);
@@ -271,14 +280,13 @@ document.addEventListener('DOMContentLoaded', function () {
   var later = 0;
   addEventListener('scroll', function () {
     if (!wide.matches) return;
-    dim();
     if (me.mode === 'sit') run();
     if (!later) home();
   }, { passive: true });
-  // You are back at the window, so the bird comes back from the letter box. If it is still busy with a letter there, it follows when that is done.
+  // You have left the letter, so the bird comes back up from there. If it is still busy with a letter there, it follows when that is done.
   function home() {
     later = 0;
-    if ((me.mode !== 'post' && !(me.mode === 'sit' && me.on === bush)) || branches[0].y > scrollY + view.h * 0.96 || branches[0].y < scrollY + 270) return;
+    if ((me.mode !== 'post' && !(me.mode === 'sit' && me.on === bush)) || !above()) return;
     if (post.leave()) arrive(true); else later = setTimeout(home, 500);
   }
   addEventListener('pointermove', function (e) {
@@ -288,7 +296,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }, { passive: true });
 
   document.addEventListener('pointerdown', function (e) {
-    if (me.mode !== 'sit' || Math.hypot(e.clientX - me.x - me.face * 6, e.clientY - (me.y - scrollY) + 42 * me.big) > 54 * me.big || bird.style.opacity < 0.4) return;
+    if (me.mode !== 'sit' || Math.hypot(e.clientX - me.x - me.face * 6, e.clientY - high(me) + 42 * me.big) > 54 * me.big) return;
     var ctx = window.BLR_ROOM && window.BLR_ROOM.speaker && window.BLR_ROOM.speaker();
     if (ctx && window.BLR_SOUND) { window.BLR_SOUND.wings(ctx); window.BLR_SOUND.squawk(ctx); }
     flee();
@@ -305,7 +313,8 @@ document.addEventListener('DOMContentLoaded', function () {
       if (me.mode !== 'wait') return;
       if (sill && sill.busy()) mode('sill'); // The window was opened while the picture was loading.
       else if (arriving) arrive(); // After the opening flight it comes in. Otherwise it is already sitting there.
-      else { rest(branches[0]); dim(); run(); }
+      else if (above()) { rest(branches[0]); run(); }
+      else { mode('post'); post.come(); }
     }, function () { me.mode = 'off'; });
   }
   window.BLR_TRIP = {
@@ -314,29 +323,32 @@ document.addEventListener('DOMContentLoaded', function () {
     // The CV falls past at x, and is as wide as twice half. when(y) tells after how many milliseconds it passes a height on the screen. The bird jumps, and shakes its feathers.
     draught: function (x, half, when) {
       branches.forEach(function (t) {
-        var ms = Math.abs(t.x - x) < 190 * t.s + half && t.seen > 0.3 ? when(t.y - scrollY - 8) : -1;
+        var ms = Math.abs(t.x - x) < 190 * t.s + half ? when(t.y - 8) : -1;
         if (ms > 0) setTimeout(function () { strike(t, x, half); sound('leaves'); if (me.mode === 'sit' && me.on === t && me.hop === 1) { me.hop = 0; nod(2.4); setTimeout(function () { if (me.mode === 'sit' && me.on === t) mind('fluff', 0.62); }, 620); } run(); }, ms);
       });
     },
-    // For the letter box, when it wants the bird. True if it is in the bush there, and flies over by itself. Otherwise it has left the window by now.
+    // For the letter box, when it wants the bird. True if it is in the bush there, and flies over by itself. If it is on its branch, or on the way, that is
+    // where it sets off: the place on the screen. From here on it is the letter's bird.
     leave: function () {
       if (me.mode === 'off') return false;
       if ((me.mode === 'sit' || me.mode === 'fly') && (me.on === bush || me.on.post)) { me.shy = 0; var p = box(); if (p) { if (me.mode === 'sit') go(p); else if (!me.on.post) fly(p); return true; } }
+      var from = me.mode === 'sit' || me.mode === 'fly' ? { x: me.x, y: high(me) } : false;
+      if (from && me.mode === 'sit') { shake(me.on, 11, true); run(); }
       if (me.mode === 'sill' && sill) sill.give();
       mode('post');
-      return false;
+      return from;
     },
     // Somebody tried to touch it on the sill or on the letter box. p is where it was, on the screen. False if it isn't this bird.
     flee: function (p) {
       if (me.mode !== 'sill' && me.mode !== 'post') return false;
-      me.x = p.x; me.y = p.y + scrollY; me.big = p.size / me.size; me.face = me.turn = 1; me.tilt = 0; me.high = 0; me.on = null;
+      hang(false); me.x = p.x; me.y = p.y + scrollY; me.big = p.size / me.size; me.face = me.turn = 1; me.tilt = 0; me.high = 0; me.on = null;
       flee();
       return true;
     },
     // The window comes down, so from the sill at p to its own branch. False if this bird is not there, or the branch is not in sight.
     perch: function (p) {
-      if (me.mode !== 'sill' || page.classList.contains('blr-zoom') || !(branches[0].seen > 0.4) || branches[0].y > scrollY + view.h - 10) return false;
-      me.x = p.x; me.y = p.y + scrollY; me.big = p.size / me.size; me.face = me.turn = 1; me.tilt = 0; me.high = 0; me.on = null;
+      if (me.mode !== 'sill' || page.classList.contains('blr-zoom') || branches[0].y > view.h - 10) return false;
+      hang(false); me.x = p.x; me.y = p.y + scrollY; me.big = p.size / me.size; me.face = me.turn = 1; me.tilt = 0; me.high = 0; me.on = null;
       go(branches[0], true);
       return true;
     },

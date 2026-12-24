@@ -1,5 +1,5 @@
 """Builds the static portfolio into the folder given as argv[1]."""
-import sys, pathlib
+import sys, pathlib, hashlib
 
 OUT = pathlib.Path(sys.argv[1])
 EMAIL = "srikanthrajj@gmail.com"
@@ -14,18 +14,21 @@ FAVICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox
 
 
 # The parts of the film ask for each other one after the other. This way they all start at once.
-# The files of the film, in the order it needs them. The other pages fetch them in the background (assets/hello.js). The music isn't among them.
+# The files of the film, in the order it needs them. The other pages fetch them in the background (assets/hello.js). The music comes after them (hello.js).
 FILM = ("world.js kit.js me.js cats.js walk.js street.js lens.js three.min.js me.bin face.webp cats.bin cats.webp props.bin about.js about.css start.webp start-tall.webp "
         "poses.js terrace.js desk.js table.js home.js sound.js screens/work.webp screens/window.webp /assets/window/paint-day.webp /assets/window/paint-night.webp")
+# The film's files have an address of their own for every version, so that a browser may keep them for good: /assets/about/<8 signs of a checksum>/world.js.
+# There is no such folder. Vercel takes those 8 signs out again (rewrites, below).
+ABOUT = "/assets/about/" + hashlib.sha1(b"".join(p.name.encode() + p.read_bytes() for p in sorted((OUT / "assets/about").rglob("*")) if p.is_file())).hexdigest()[:8] + "/"
 ABOUT_AHEAD = "".join(f'\n<link rel="modulepreload" href="/assets/about/{f}.js">' for f in ("world", "kit", "me", "cats", "walk", "street", "lens", "three.min")) + "".join(f'\n<link rel="preload" as="fetch" crossorigin href="/assets/about/{f}.bin">' for f in ("me", "cats", "props"))
 
 
 def head(title, desc, script=(), home=False, path="/", listed=True, style="", about=False):
     js = "".join(f'<script src="/assets/{s}" defer></script>' for s in ([script] if isinstance(script, str) and script else script))
     # The street of the About page has no pictures to enlarge, no letter and no window.
-    scripts = "\n".join(f'<script src="/assets/{s}.js" defer></script>' for s in ([] if about else ["lightbox", "peek", "cv", "site", "window-sound", "room", "letter"]))
+    scripts = "\n".join(f'<script src="/assets/{s}.js" defer></script>' for s in (["visit"] if about else ["visit", "lightbox", "peek", "cv", "site", "window-sound", "room", "letter"]))
     if not about:
-        scripts += f'\n<script src="/assets/hello.js" data-film="{FILM}" defer></script>'
+        scripts += f'\n<script src="/assets/hello.js" data-film="{FILM}" data-at="{ABOUT}" defer></script>'
     # Every page is the same room: a warm wall, and the place, time and weather under the name.
     brand = '<div class="place"><a class="brand" href="/">Srikanth Gowda</a><p>Bangalore, India</p>' + ("" if about else '<p class="place__time"></p><p class="place__sky"></p>') + ("" if home else f'<a class="place__home" href="/">{CHEV_L}Back to home</a>') + "</div>"
     return f"""<!doctype html>
@@ -85,9 +88,14 @@ VERCEL = """{
     { "source": "/((?!unavailable$|robots.txt$|sitemap.xml$|assets/).*)", "has": [{ "type": "header", "key": "x-vercel-ip-country", "value": "^(BLOCKED)$" }], "missing": [{ "type": "header", "key": "user-agent", "value": ".*(PREVIEWS).*" }], "destination": "/unavailable", "permanent": false },
     { "source": "/assets/cv/(.*)", "has": [{ "type": "header", "key": "x-vercel-ip-country", "value": "^(BLOCKED)$" }], "destination": "/unavailable", "permanent": false }
   ],
+  "rewrites": [
+    { "source": "/assets/about/([0-9a-f]{8})/(.*)", "destination": "/assets/about/$2" }
+  ],
   "headers": [
     { "source": "/assets/cv/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
-    { "source": "/assets/(about|hello)/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=600" }] }
+    { "source": "/admin", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }, { "key": "X-Frame-Options", "value": "DENY" }, { "key": "Referrer-Policy", "value": "same-origin" }] },
+    { "source": "/assets/about/([0-9a-f]{8})/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
+    { "source": "/assets/hello/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=600" }] }
   ]
 }
 """.replace("BLOCKED", BLOCKED).replace("PREVIEWS", PREVIEWS)
@@ -105,6 +113,57 @@ p { margin: 0; color: #5b5347; }
 </style>
 </head>
 <body><main><h1>This site isn’t available in your country.</h1><p>Sorry about that.</p></main></body>
+</html>
+"""
+
+
+# Who came by, only for Srikanth. No page links to it, it isn't in the sitemap, and search engines are asked to leave it out.
+# assets/admin/admin.js fills it, api/admin.js guards it, and assets/visit.js and api/visit.js do the counting.
+ADMIN = f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Visitors</title>
+<link rel="icon" href="{FAVICON}">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/admin/admin.css">
+NIGHT
+<script src="/assets/admin/admin.js" defer></script>
+</head>
+<body><main class="ad">
+<div class="ad__top"><a href="/">Srikanth Gowda</a><button class="ad__out" type="button" hidden>Sign out</button></div>
+<section class="ad__door card" hidden>
+  <h1>Visitors</h1>
+  <p class="ad__sub">This page is only for Srikanth.</p>
+  <form><label for="pass">Password</label><input id="pass" type="password" autocomplete="current-password"><button type="submit">Open</button><p class="ad__say" role="alert"></p></form>
+</section>
+<section class="ad__in" hidden>
+  <h1>Visitors</h1>
+  <p class="ad__sub">Who came by, by the day in Bangalore. A person counts once a day, and your own visits don't count.</p>
+  <div class="ad__miss card" style="margin-top:24px" hidden>
+    <p class="none" data-for="setup">This page has no password yet. In Vercel, open the project's settings, then Environment Variables, and add ADMIN_PASSWORD with 12 characters or more. It works after the next time the site goes live.</p>
+    <p class="none" data-for="store">The password works. The place to keep the visits isn't connected yet, so nothing is counted so far.</p>
+    <p class="none" data-for="later">The numbers didn't arrive. Reload the page in a moment.</p>
+  </div>
+  <div class="ad__days" role="group" aria-label="Which days" hidden><button type="button" value="1" aria-pressed="false">Today</button><button type="button" value="7" aria-pressed="true">7 days</button><button type="button" value="30" aria-pressed="false">30 days</button><button type="button" value="90" aria-pressed="false">90 days</button></div>
+  <div class="ad__all" hidden>
+    <dl class="tiles">{"".join(f'<div class="card"><dt>{t}</dt><dd data-n="{k}">0<small></small></dd></div>' for k, t in [("people", "Visitors"), ("views", "Pages opened"), ("lands", "Countries"), ("cv", "CV downloads")])}</dl>
+    <section class="chart card"><h2>Visitors per day</h2><div class="cols" role="img" tabindex="0"></div><p class="cols__days" aria-hidden="true"></p>
+      <details><summary>Show as a table</summary><table class="perday"><thead><tr><th scope="col">Day</th><th scope="col">Visitors</th><th scope="col">Pages opened</th></tr></thead><tbody></tbody></table></details></section>
+    <div class="ad__two">
+      <div><section class="card"><h2>Where they come from</h2><div class="from"></div></section>
+      <section class="card"><h2>What they open</h2><div class="page"></div></section></div>
+      <div><section class="card"><h2>How they found you</h2><div class="via"></div><p class="ad__tip">Add <code>?from=acme</code> to a link you send, and its visits show up here as acme.</p></section>
+      <section class="card"><h2>Phone or computer</h2><div class="on"></div></section></div>
+    </div>
+    <section class="last card"><h2>Latest visits</h2><p class="none">Nobody yet in these days.</p><div class="wide"><table><thead><tr><th scope="col">Bangalore time</th><th scope="col">Place</th><th scope="col">First page</th><th scope="col">Came from</th><th scope="col">On</th></tr></thead><tbody></tbody></table></div><button class="more" type="button" hidden>Show more</button></section>
+    <p class="ad__foot">Towns are a guess from the internet connection and can be off, more so with a VPN. No names or internet addresses are kept.</p>
+  </div>
+</section>
+</main></body>
 </html>
 """
 
@@ -2118,11 +2177,12 @@ def main():
 
     (OUT / "work").mkdir(parents=True, exist_ok=True)
     (OUT / "index.html").write_text(ext_tabs(typo(home())), encoding="utf-8")
-    (OUT / "about.html").write_text(typo(about()), encoding="utf-8")
+    (OUT / "about.html").write_text(typo(about()).replace("/assets/about/", ABOUT), encoding="utf-8")
     for c in CASES:
         (OUT / "work" / f"{c['slug']}.html").write_text(ext_tabs(typo(case_page(c))), encoding="utf-8")
     (OUT / "vercel.json").write_text(VERCEL, encoding="utf-8")
     (OUT / "unavailable.html").write_text(UNAVAILABLE, encoding="utf-8")
+    (OUT / "admin.html").write_text(typo(ADMIN).replace("NIGHT", room_gate(False)), encoding="utf-8")
     pages = ["/", "/about"] + [f"/work/{x}" for x in STORY_ORDER]
     (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                      + "".join(f"  <url><loc>{SITE}{x}</loc></url>\n" for x in pages) + "</urlset>\n", encoding="utf-8")

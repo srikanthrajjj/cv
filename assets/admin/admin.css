@@ -1,0 +1,88 @@
+/* /admin: who came by. The same wall as the rest of the site, day and night, without the room. */
+:root { --wall: #f0e5d0; --card: #f9f2e3; --ink: #1b1815; --soft: #5b5347; --line: #d9ccb2; --bar: #1c7f4c; --track: #e9dec7; --bad: #a5301c; color-scheme: light; }
+.is-night { --wall: #2b2623; --card: #2e2822; --ink: #f5edde; --soft: #bfb3a0; --line: #4a4139; --bar: #35a873; --track: #40382f; --bad: #ff9d89; color-scheme: dark; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; min-height: 100vh; background: var(--wall) url(/assets/window/plaster.webp) 0 0 / 512px; background-blend-mode: multiply; color: var(--ink); font: 16px/1.5 Geist, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+.is-night body { background-blend-mode: color-burn; }
+.ad { max-width: 1080px; margin: 0 auto; padding: 28px clamp(20px, 5vw, 40px) 72px; }
+.ad__top { display: flex; justify-content: space-between; align-items: center; gap: 20px; min-height: 44px; }
+a { color: inherit; }
+.ad__top a { font-weight: 600; text-decoration: none; }
+h1 { margin: 44px 0 4px; font-size: clamp(34px, 5vw, 46px); font-weight: 600; line-height: 1.1; letter-spacing: -0.035em; }
+h2 { margin: 0 0 14px; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+.ad__sub { margin: 0; max-width: 60ch; color: var(--soft); }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.ad__out { padding: 10px 0; border: 0; background: none; color: var(--soft); text-decoration: underline; text-underline-offset: 4px; }
+.card { padding: 22px 24px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+
+/* The door */
+.ad__door { max-width: 400px; margin: 14vh auto 0; }
+.ad__door h1 { margin: 0 0 6px; font-size: 30px; }
+.ad__door label { display: block; margin: 20px 0 6px; font-weight: 500; }
+.ad__door input { width: 100%; height: 48px; padding: 0 14px; border: 1px solid var(--soft); border-radius: 10px; background: transparent; }
+.ad__door form > button { width: 100%; height: 48px; margin-top: 12px; border: 0; border-radius: 10px; background: var(--ink); color: var(--card); font-weight: 500; }
+.ad__say { margin: 12px 0 0; color: var(--bad); }
+.ad__say:empty { display: none; }
+
+/* The numbers */
+.ad__days { display: flex; flex-wrap: wrap; gap: 8px; margin: 26px 0 16px; }
+.ad__days button { min-height: 44px; padding: 0 18px; border: 1px solid var(--line); border-radius: 99px; background: var(--card); }
+.ad__days button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--card); }
+.ad__all { transition: opacity 0.2s; }
+.ad__all.is-old { opacity: 0.45; }
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 0; }
+.tiles div { padding: 18px 20px; }
+.tiles dt { color: var(--soft); }
+.tiles dd { margin: 2px 0 0; font-size: 36px; font-weight: 600; line-height: 1.15; letter-spacing: -0.03em; }
+.tiles small { display: block; font-size: 14px; font-weight: 400; letter-spacing: 0; color: var(--soft); }
+.ad__all > .card, .ad__two { margin-top: 14px; }
+.ad__two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.ad__two > div > * + * { margin-top: 14px; }
+.none { margin: 0; color: var(--soft); }
+
+.cols { position: relative; height: 170px; margin: 6px 0 0 34px; border-bottom: 1px solid var(--soft); display: flex; align-items: flex-end; }
+.cols > i { position: absolute; left: 0; right: 0; height: 1px; background: var(--line); }
+.cols > i::before { content: attr(data-n); position: absolute; right: calc(100% + 10px); top: -10px; font: 400 13px/20px Geist, system-ui, sans-serif; color: var(--soft); }
+.cols > span { position: relative; flex: 1 1 0; height: 100%; display: flex; align-items: flex-end; justify-content: center; }
+.cols > span b { width: min(24px, 100% - 2px); background: var(--bar); border-radius: 4px 4px 0 0; }
+.cols > span.is-on b { filter: brightness(1.2); }
+.cols__days { display: flex; justify-content: space-between; margin: 8px 0 0 34px; font-size: 13px; color: var(--soft); }
+.cols__tip { position: absolute; z-index: 2; bottom: calc(100% + 6px); padding: 8px 12px; border-radius: 8px; background: var(--ink); color: var(--card); font-size: 14px; line-height: 1.35; white-space: nowrap; pointer-events: none; transform: translateX(-50%); }
+.cols__tip b { display: block; font-size: 16px; }
+details { margin-top: 14px; color: var(--soft); }
+summary { width: max-content; padding: 6px 0; cursor: pointer; }
+table { width: 100%; border-collapse: collapse; color: var(--ink); font-variant-numeric: tabular-nums; }
+th { padding: 6px 12px 8px 0; font-weight: 400; font-size: 14px; text-align: left; color: var(--soft); }
+td { padding: 10px 12px 10px 0; border-top: 1px solid var(--line); }
+.more { min-height: 44px; margin-top: 10px; padding: 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 4px; }
+
+.bars { margin: 0; padding: 0; list-style: none; }
+.bars li + li { margin-top: 14px; }
+.bars p { display: flex; justify-content: space-between; gap: 16px; margin: 0 0 6px; }
+.bars p span { min-width: 0; overflow-wrap: anywhere; }
+.bars p b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.bars i { display: block; height: 8px; border-radius: 0 4px 4px 0; background: var(--bar); }
+.bars small { display: block; margin-top: 5px; font-size: 14px; color: var(--soft); }
+.ad__tip { margin: 18px 0 0; font-size: 14px; color: var(--soft); }
+code { font-size: 0.95em; }
+.ad__foot { margin: 22px 0 0; font-size: 14px; color: var(--soft); }
+@media (max-width: 760px) {
+  h1 { margin-top: 28px; }
+  .tiles, .ad__two { grid-template-columns: 1fr 1fr; }
+  .ad__two { grid-template-columns: 1fr; }
+  .ad__days { gap: 6px; }
+  .ad__days button { padding: 0 14px; }
+  .card { padding: 18px; }
+  /* Five columns don't fit on a phone: every visit becomes three short lines. */
+  .last thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .last tr { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .last td { padding: 0; border: 0; }
+  .last td:nth-child(1) { grid-area: 2 / 1; font-size: 14px; color: var(--soft); }
+  .last td:nth-child(2) { grid-area: 1 / 1; font-weight: 500; }
+  .last td:nth-child(3) { grid-area: 1 / 2; text-align: right; }
+  .last td:nth-child(4) { grid-area: 3 / 1; font-size: 14px; color: var(--soft); }
+  .last td:nth-child(5) { grid-area: 2 / 2; text-align: right; font-size: 14px; color: var(--soft); }
+}

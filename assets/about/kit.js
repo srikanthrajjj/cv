@@ -124,12 +124,13 @@ export class Kit {
     for (i = 0; i <= n; i++) { c.getPointAt(i / n, at); var r = mix(r0, r1, Math.pow(i / n, 0.8)); for (j = 0; j <= k; j++) { var q = i * (k + 1) + j; P.setXYZ(q, at.x + (P.getX(q) - at.x) * r, at.y + (P.getY(q) - at.y) * r, at.z + (P.getZ(q) - at.z) * r); } }
     return this.put(g, 0, 0, 0, color, o);
   }
-  meshes(matter) {
-    var self = this; return Object.keys(this.b).map(function (k) {
-      var b = self.b[k], g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(b.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(b.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(b.c, 3)); g.setAttribute('open', new THREE.Float32BufferAttribute(b.o, 1)); g.setIndex(b.i);
-      var m = new THREE.Mesh(g, matter[k] || matter.clay); m.name = k; m.receiveShadow = true; m.castShadow = !/road|path|glass|far/.test(k); return m;
-    });
+  mesh(k, matter) {
+    var b = this.b[k], g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(b.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(b.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(b.c, 3)); g.setAttribute('open', new THREE.Float32BufferAttribute(b.o, 1)); g.setIndex(b.i);
+    var m = new THREE.Mesh(g, matter[k] || matter.clay); m.name = k; m.receiveShadow = true; m.castShadow = !/road|path|glass|far/.test(k); return m;
   }
+  meshes(matter) { return Object.keys(this.b).map(function (k) { return this.mesh(k, matter); }, this); }
+  // The same, with a moment for the film after each.
+  async pour(matter, rest) { var all = [], k; for (k in this.b) { all.push(this.mesh(k, matter)); await rest(); } return all; }
 }
 
 // ---------- Leaves and blossom: one small folded leaf, thousands of times. Each is lit as part of the round clump it belongs to.
@@ -192,9 +193,10 @@ export function palm(k, x, y, z, h, lean, roll) {
 }
 
 // The city outside a window: houses in the directions a to b (radians, 0 is +x, PI/2 is +z), standing on y.
-export function skyline(k, roll, y, a, b, near, n) {
+// rest: a moment for the film, now and then, while the houses are put up.
+export async function skyline(k, roll, y, a, b, near, n, rest) {
   var pal = ['#e3b77f', '#cfd3c4', '#e6a78a', '#ead9b4', '#b9c4cc', '#e0b98c', '#d7c6ae', '#c9b29a'], i; k.box(0, y - 0.2, 0, 400, 0.4, 400, 0.01, '#6f6a50', { in: 'far', foot: 0 });
-  for (i = 0; i < n; i++) { var q = mix(a, b, roll()), d = near + Math.pow(roll(), 0.8) * 62, x = Math.cos(q) * d, z = Math.sin(q) * d, h = -y * 0.55 + roll() * 3.4 + sst(24, 60, d - near) * roll() * 7, w = 5 + roll() * 5, e = 5 + roll() * 5; k.box(x, y, z, w, h, e, 0.05, pal[i % 8], { on: 1, in: 'city', foot: 0 }); k.box(x, y + h, z, w + 0.2, 0.35, e + 0.2, 0.04, i % 3 ? '#efe6d6' : '#a4492f', { on: 1, in: 'far', foot: 0 }); if (d < near + 26) k.turn(x + w * 0.2, y + 0.35 + h, z - e * 0.2, [[0, 0], [0.6, 0], [0.62, 0.9], [0.3, 1.1], [0, 1.12]], i % 2 ? '#2f2e31' : '#d9dde0', { in: 'far', foot: 0, seg: 12 }); }
+  for (i = 0; i < n; i++) { var q = mix(a, b, roll()), d = near + Math.pow(roll(), 0.8) * 62, x = Math.cos(q) * d, z = Math.sin(q) * d, h = -y * 0.55 + roll() * 3.4 + sst(24, 60, d - near) * roll() * 7, w = 5 + roll() * 5, e = 5 + roll() * 5; k.box(x, y, z, w, h, e, 0.05, pal[i % 8], { on: 1, in: 'city', foot: 0 }); k.box(x, y + h, z, w + 0.2, 0.35, e + 0.2, 0.04, i % 3 ? '#efe6d6' : '#a4492f', { on: 1, in: 'far', foot: 0 }); if (d < near + 26) k.turn(x + w * 0.2, y + 0.35 + h, z - e * 0.2, [[0, 0], [0.6, 0], [0.62, 0.9], [0.3, 1.1], [0, 1.12]], i % 2 ? '#2f2e31' : '#d9dde0', { in: 'far', foot: 0, seg: 12 }); if (rest && i % 8 === 7) await rest(); }
   for (i = 0; i < 9; i++) { var q2 = mix(a, b, (i + roll()) / 9), d2 = 95 + roll() * 45; k.box(Math.cos(q2) * d2, y, Math.sin(q2) * d2, 7 + roll() * 7, 14 + roll() * roll() * 34, 7, 0.05, '#93868c', { on: 1, in: i % 2 ? 'city' : 'far', foot: 0 }); }
 }
 // Cloth that hangs in folds, along x or z.

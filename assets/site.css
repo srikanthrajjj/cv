@@ -899,6 +899,10 @@ p {
 .trip {
   z-index: 30;
 }
+/* The branches, and the bird while it sits on one, keep their place on the screen. */
+.trip--still {
+  position: fixed;
+}
 @media (min-width: 1360px) {
   .trip-trees,
   .trip {
@@ -8100,9 +8104,17 @@ html {
     background: #37302a;
   }
 }
-.is-stuck .place :is(p, .place__home),
+.is-stuck .place p,
+.is-stuck .place:has(.place__home) .brand,
 .site-head:not(.is-stuck) .nav__cv {
   display: none;
+}
+/* Inside a project the menu starts with the way out, in place of the name (which leads home too). */
+.is-stuck .place__home {
+  min-height: 44px;
+  margin: 0 0 0 -5px;
+  padding: 0;
+  white-space: nowrap;
 }
 @media (max-width: 640px) {
   .room .site-head.is-stuck .wrap {
@@ -12016,6 +12028,7 @@ html:not(.blr-intro) .blr__win.is-idle.is-near :is(.blr__sash, .blr__glass i, .b
     position: absolute;
     inset: 0;
     border-top: 1px solid var(--line);
+    pointer-events: none; /* it lies over the buttons */
   }
   .tk:not(.is-in) .tk__side::before {
     opacity: 0;

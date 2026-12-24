@@ -22,6 +22,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css">
 <script src="/assets/pages.js" data-until="#unicef"></script>
+<script src="/assets/visit.js" defer></script>
 <script src="/assets/lightbox.js" defer></script>
 <script src="/assets/peek.js" defer></script>
 <script src="/assets/cv.js" defer></script>
@@ -29,7 +30,7 @@
 <script src="/assets/window-sound.js" defer></script>
 <script src="/assets/room.js" defer></script>
 <script src="/assets/letter.js" defer></script>
-<script src="/assets/hello.js" data-film="world.js kit.js me.js cats.js walk.js street.js lens.js three.min.js me.bin face.webp cats.bin cats.webp props.bin about.js about.css start.webp start-tall.webp poses.js terrace.js desk.js table.js home.js sound.js screens/work.webp screens/window.webp /assets/window/paint-day.webp /assets/window/paint-night.webp" defer></script>
+<script src="/assets/hello.js" data-film="world.js kit.js me.js cats.js walk.js street.js lens.js three.min.js me.bin face.webp cats.bin cats.webp props.bin about.js about.css start.webp start-tall.webp poses.js terrace.js desk.js table.js home.js sound.js screens/work.webp screens/window.webp /assets/window/paint-day.webp /assets/window/paint-night.webp" data-at="/assets/about/3a38d3a4/" defer></script>
 <script>{const p=document.documentElement,t=new Intl.DateTimeFormat(`en-GB`,{timeZone:`Asia/Kolkata`,hour:`2-digit`,minute:`2-digit`,hourCycle:`h23`}).format(new Date());let cord;try{cord=sessionStorage.getItem(`blr-night`)}catch(e){}if(cord?cord===`1`:t<`06:30`||t>=`18:30`)p.classList.add(`is-night`);try{const un=document.prerendering,film=un&&/\/about$/.test(document.referrer.split(/[?#]/)[0].replace(`.html`,``)),store=sessionStorage,a=film||store.getItem(`blr-paint`);store.removeItem(`blr-paint`);if(un){p.classList.add(`blr-unseen`);document.addEventListener(`prerenderingchange`,()=>{p.classList.remove(`blr-unseen`);if(film&&!store.getItem(`blr-paint`)){p.classList.remove(`blr-paint`);store.getItem(`blr`)&&p.classList.remove(`blr-intro`)}store.removeItem(`blr-paint`)},{once:true})}if(!location.hash&&(a||!sessionStorage.getItem(`blr`))&&!matchMedia(`(prefers-reduced-motion: reduce)`).matches){p.classList.add(`blr-intro`);if(a){p.classList.add(`blr-paint`);const e=document.createElement(`i`);e.style.cssText=`position:absolute;width:60px;height:60px;overflow:scroll`;p.append(e);p.style.setProperty(`--bar`,e.offsetWidth-e.clientWidth+`px`);e.remove()}const n=p.classList.contains(`is-night`)?`night`:`day`,d=`/assets/window/`,get=(href,more)=>document.head.append(Object.assign(document.createElement(`link`),{rel:`preload`,as:`image`,fetchPriority:`high`,href},more));a&&get(d+`paint-`+n+`.webp`);get(d+`city-`+n+`.webp`,{imageSrcset:d+`city-`+n+`-1000.webp 1000w, `+d+`city-`+n+`.webp 2000w`,imageSizes:`100vw`});get(d+`cars-`+n+`.webp`)}}catch(e){}}</script>
 </head>
 <body class="room">

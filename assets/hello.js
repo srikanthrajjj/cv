@@ -4,7 +4,8 @@
 // 1. A small Srikanth, filmed from the same 3D figure, comes out beside "About me", waves, shows a sign, and goes back in.
 //    Once per visit, and never again for somebody who has seen the film. Rest the pointer on the link and he comes back, with a few seconds of the film.
 //    Until its pictures are here, his face in the menu is plain CSS. The pictures are in assets/hello (art/about/hello.mjs and clip.mjs make them).
-// 2. The film's files are fetched one after the other, behind everything else, so that the film is there at the click.
+// 2. All of the film's files are fetched as soon as the page itself is there, behind everything else and without a word, so that the film is there at the click.
+//    Not for somebody who saves data or has a slow line. The browser keeps them until the film changes (build.py gives every version its own address).
 //    Chrome and Edge can go further: they open the whole page unseen, on a strong computer straight away, on others when the pointer comes to the link.
 (function () {
   var link = document.querySelector('.nav__about'), me = document.currentScript;
@@ -148,17 +149,22 @@
   }
   var canOpen = window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules') && mouse && !thrifty && !still;
   var strong = canOpen && navigator.deviceMemory >= 8 && navigator.hardwareConcurrency >= 8 && innerWidth >= 1000;
+  // Three at a time, or one: whatever the page itself wants goes first. then comes when the last one is here.
+  function fetchAll(list, lanes, then) {
+    var busy = 0;
+    (function next() {
+      if (!busy && !list.length) { if (then) then(); return; }
+      while (busy < lanes && list.length) { busy++; fetch(list.shift(), { priority: 'low' }).then(function (r) { return r.blob(); }).catch(function () {}).then(function () { busy--; next(); }); }
+    })();
+  }
   function fetchFilm() {
     if (thrifty || !window.fetch) return;
-    var tall = window.matchMedia('(max-aspect-ratio: 1/1)').matches, night = page.classList.contains('is-night');
-    var files = (me.dataset.film || '').split(' ').filter(function (f) { return f && !(/^start/.test(f) && /tall/.test(f) !== tall) && !(/paint-/.test(f) && /night/.test(f) !== night); }).map(function (f) { return f[0] === '/' ? f : '/assets/about/' + f; });
+    var at = me.dataset.at, tall = window.matchMedia('(max-aspect-ratio: 1/1)').matches, night = page.classList.contains('is-night');
+    var files = (me.dataset.film || '').split(' ').filter(function (f) { return f && !(/^start/.test(f) && /tall/.test(f) !== tall) && !(/paint-/.test(f) && /night/.test(f) !== night); }).map(function (f) { return f[0] === '/' ? f : at + f; });
     if (mouse) files.push('/assets/hello/day.webp', '/assets/hello/day.mp4');
     if (document.querySelector('.blr') && window.matchMedia('(min-width: 1360px)').matches) files.push('/assets/trip/cat-ginger.avif', '/assets/trip/cat-white.avif'); // and the cats at the bottom of this page (cats.js)
-    (function next() {
-      var f = files.shift();
-      if (!f) return ahead();
-      fetch(f, { priority: 'low' }).then(function (r) { return r.arrayBuffer(); }).catch(function () {}).then(next);
-    })();
+    // The film can start without its music, so that comes last: it is as large as all the rest together.
+    fetchAll(files, 3, function () { ahead(); fetchAll([at + 'sound/morning-garden.m4a', '/assets/window/city.mp3'], 1); });
   }
   // Building the first scene takes the graphics card a moment. So only where that isn't felt, on the home page, while nothing moves.
   function ahead() {
@@ -170,9 +176,11 @@
     if (canOpen) rule('moderate');
     live();
     peek(); if (!seen && !still && !thrifty && !note('sessionStorage', 'hello')) pictures();
-    fetchFilm();
   }
   // The page's own pictures come first, also the ones it only starts on when it is loaded.
-  function later() { setTimeout(function () { (window.requestIdleCallback || function (f) { f(); })(begin, { timeout: 2000 }); }, 1000); }
+  function later() {
+    (window.requestIdleCallback || setTimeout)(fetchFilm, { timeout: 800 });
+    setTimeout(function () { (window.requestIdleCallback || function (f) { f(); })(begin, { timeout: 2000 }); }, 1000);
+  }
   if (document.readyState === 'complete') later(); else addEventListener('load', later);
 })();
