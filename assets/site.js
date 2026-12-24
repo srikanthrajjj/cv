@@ -117,13 +117,8 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
 })();
 
-// Footer: back to top.
 (function () {
-  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var foot = document.querySelector('.foot');
-  if (!foot) return;
-
-  // Hide the floating ring while the letter box or the footer is on screen; the footer has its own button.
+  // Hide the floating ring while the letter box or the brick wall is on screen.
   var ring = document.querySelector('.totop');
   if (ring && 'IntersectionObserver' in window) {
     var shown = new Set(), watch = new IntersectionObserver(function (entries) {
@@ -132,12 +127,4 @@
     });
     document.querySelectorAll('.post__stage, .foot').forEach(function (part) { watch.observe(part); });
   }
-
-  // Footer back-to-top button, same landing as the floating ring.
-  var top = foot.querySelector('[data-foot-top]');
-  if (top) top.addEventListener('click', function () {
-    scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
-    var h = document.querySelector('.site-head a, h1');
-    if (h && h.focus) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
-  });
 })();

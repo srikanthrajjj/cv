@@ -27,9 +27,14 @@
   function whenReady(i) {
     return whenLoaded(i).then(function () { return i.decode ? i.decode().catch(function () {}) : null; });
   }
+  // The same for a picture that is drawn on a canvas. An ordinary image would be unpacked again for the first drawing, while everything waits.
+  function whenFlat(i) {
+    if (i.flat || !window.createImageBitmap || !window.fetch) return whenReady(i);
+    return whenLoaded(i).then(function () { return fetch(i.src); }).then(function (r) { return r.blob(); }).then(function (b) { return createImageBitmap(b); }).then(function (b) { i.flat = b; }).catch(function () { return whenReady(i); });
+  }
 
   // ---------- The city outside: by day, under cloud, or at night
-  var cars = {};
+  var cars = {}, crowd = {};
   function look() { return room.night ? 'night' : room.sky === 'clear' ? 'day' : 'cloud'; }
   // Shows the right city picture. Each one is only downloaded when it is first needed.
   function dress() {
@@ -40,13 +45,13 @@
       pic.srcset = PATH + 'city-' + name + '-1000.webp 1000w, ' + PATH + 'city-' + name + '.webp 2000w';
       pic.src = PATH + 'city-' + name + '.webp';
     }
-    if (!cars[name]) cars[name] = picture('cars-' + name, true);
+    if (!cars[name]) { cars[name] = picture('cars-' + name, true); crowd[name] = picture('people-' + name); }
     whenLoaded(pic).then(function () {
       if (look() !== name) return;
       scene.querySelectorAll('.blr__city').forEach(function (c) { c.classList.toggle('is-on', c === pic); });
     });
     if (sound) sound.night = room.night;
-    if (reduce) whenLoaded(cars[name]).then(still);
+    if (reduce) Promise.all([whenLoaded(cars[name]), whenLoaded(crowd[name])]).then(still, still);
     return pic;
   }
   room.onChange(dress);
@@ -96,13 +101,56 @@
       if (honked && honked.id === id) y -= 5 * Math.abs(Math.sin((now() - honked.t) * 11)) * Math.max(0, 1 - (now() - honked.t) * 2);
     }
     var small = cars[look()], sheet = art('cars-' + look(), small), n = sheet === small ? 1 : 2;
-    lx.drawImage(sheet, view * type.w * n, (type.y + row * type.h) * n, type.w * n, type.h * n, x, y, type.w * k, type.h * k);
+    lx.drawImage(sheet.flat || sheet, view * type.w * n, (type.y + row * type.h) * n, type.w * n, type.h * n, x, y, type.w * k, type.h * k);
   }
   function drive(lane, t) {
     lane.who.forEach(function (who, i) {
       var s = lane.dir * ((lane.start[i] + t * lane.speed) % LOOP - LOOP / 2);
       if (Math.abs(s) < 59.5) vehicle(lane, who, s, lane.at + ':' + i);
     });
+  }
+  // ---------- The people: along both pavements, and between the gate and the steps of Vidhana Soudha. Pictures: people-*.webp, 6 people from 4 sides, 8 to a double step.
+  // A place out there is given in metres along the road and across it, as in art/common.js. This gives x, y in the picture and how many pixels a metre is.
+  var TILT = 0.08552, LENS = 3.27085, LEAN = 0.13963, GATE = -17.32;
+  function there(s, t, up) {
+    var x = s * Math.cos(LEAN) - t * Math.sin(LEAN), z = -100 + s * Math.sin(LEAN) + t * Math.cos(LEAN), y = up - 30;
+    var deep = -y * Math.sin(TILT) - z * Math.cos(TILT);
+    return { x: (x * LENS / 1.364 / deep + 1) / 2 * W, y: (1 - (y * Math.cos(TILT) - z * Math.sin(TILT)) * LENS / deep) / 2 * H, m: LENS / deep * H / 2 };
+  }
+  // way: the corners of their walk. The last one or the first one may be the top of the steps, 7 metres up.
+  var STEPS = [-76.7, -85.1];
+  var folk = [
+    [0, 1.42, 6, [-58, -13], [58, -13]], [3, 1.3, 71, [58, -14.6], [-58, -14.6]], [2, 1.12, 34, [58, -13.4], [-58, -13.4]],
+    [1, 1.18, 20, [-58, -14.4], [GATE - 5, -14.4], [GATE - 5, -85.1]], [4, 1.18, 21.2, [-58, -13.2], [GATE - 3.7, -13.2], [GATE - 3.7, -85.1]],
+    [5, 1.16, 58, [GATE + 4, -85.1], [GATE + 4, -14.8], [58, -14.8]], [2, 1.08, 96, [58, -13.8], [GATE + 7, -13.8], [GATE + 7, -85.1]],
+    [0, 1.34, 77, [GATE - 7.5, -85.1], [GATE - 7.5, -14], [-58, -14]], [3, 1.26, 44, [GATE + 0.5, -85.1], [GATE + 0.5, -13.6], [58, -13.6]], [1, 1.2, 118, [58, -14.2], [GATE + 1.8, -14.2], [GATE + 1.8, -85.1]],
+    [5, 1.1, 108, [-58, -13.6], [GATE - 9, -13.6], [GATE - 9, -85.1]], [2, 1.12, 109, [-58, -14.6], [GATE - 10.3, -14.6], [GATE - 10.3, -85.1]], [4, 1.36, 128, [GATE + 9.5, -85.1], [GATE + 9.5, -13], [58, -13]],
+    [4, 1.5, 12, [58, 12.9], [-58, 12.9]], [5, 1.14, 47, [-58, 14.4], [58, 14.4]], [0, 1.14, 45.6, [-58, 13.3], [58, 13.3]], [1, 1.22, 90, [58, 14.8], [-58, 14.8]], [3, 1.38, 80, [-58, 13], [58, 13]]
+  ].map(function (f) {
+    var way = f.slice(3), legs = [], long = 0;
+    for (var i = 1; i < way.length; i++) { var d = Math.abs(way[i][0] - way[i - 1][0]) + Math.abs(way[i][1] - way[i - 1][1]); legs.push([way[i - 1], way[i], d]); long += d; }
+    return { who: f[0], speed: f[1], start: f[2], legs: legs, long: long };
+  });
+  function walk(near, t) {
+    var sheet = crowd[look()], seen = [];
+    if (!sheet || !loaded(sheet)) return;
+    folk.forEach(function (f) {
+      if (f.legs[0][0][1] > 0 !== near) return;
+      var gone = (f.start + t * f.speed) % (f.long + 6), d = gone, i = 0;
+      if (gone >= f.long) return;
+      while (d > f.legs[i][2]) d -= f.legs[i++][2];
+      var a = f.legs[i][0], b = f.legs[i][1], u = d / f.legs[i][2], s = lerp(a[0], b[0], u), across = lerp(a[1], b[1], u);
+      var side = b[0] > a[0] ? 0 : b[0] < a[0] ? 1 : b[1] < a[1] ? 2 : 3;
+      seen.push({ who: f.who, side: side, step: Math.floor(gone / 1.62 * 8) % 8, s: s, t: across, up: 7.2 * clamp((STEPS[0] - across) / (STEPS[0] - STEPS[1]), 0, 1), show: clamp((across - STEPS[1]) / 1.6, 0, 1) });
+    });
+    seen.sort(function (a, b) { return a.t - b.t; });
+    lx.imageSmoothingQuality = 'high';
+    seen.forEach(function (p) {
+      var at = there(p.s, p.t, p.up), k = at.m / 32.6;
+      lx.globalAlpha = p.show;
+      lx.drawImage(sheet.flat || sheet, ((p.side & 1) * 8 + p.step) * 112, (p.who * 2 + (p.side >> 1)) * 84, 112, 84, at.x - 30 * k, at.y - 74 * k, 112 * k, 84 * k);
+    });
+    lx.globalAlpha = 1;
   }
   // Draw one group on its own layer, rub out whatever stands in front of it, then add it to the street.
   function behind(name, mask, top, bottom, draw) {
@@ -112,7 +160,7 @@
     lx.clearRect(0, top, W, h);
     draw();
     lx.globalCompositeOperation = 'destination-out';
-    lx.drawImage(mask, 0, top * n, W * n, h * n, 0, top, W, h);
+    lx.drawImage(mask.flat || mask, 0, top * n, W * n, h * n, 0, top, W, h);
     sx.drawImage(layer, 0, top * fine, W * fine, h * fine, 0, top, W, h);
   }
   function traffic(t) {
@@ -126,8 +174,8 @@
         lx.drawImage(metro, 0, h * row, metro.naturalWidth || metro.width, h, x * W, T.y * H, T.w * W, T.h * H);
       });
     }
-    behind('mask-far', maskFar, 620, 880, function () { drive(lanes[0], t); drive(lanes[1], t); });
-    behind('mask-near', maskNear, 620, 880, function () { drive(lanes[2], t); drive(lanes[3], t); });
+    behind('mask-far', maskFar, 480, 880, function () { walk(false, t); drive(lanes[0], t); drive(lanes[1], t); });
+    behind('mask-near', maskNear, 620, 880, function () { drive(lanes[2], t); drive(lanes[3], t); walk(true, t); });
   }
 
   // Rain, only when it is raining there.
@@ -156,7 +204,7 @@
   function Y(y) { return (TOP - y) * unit; }
   var petals = [];
   function drift(t, dt, open) {
-    if (open > 0.6 && !room.night && petals.length < 7 && Math.random() < dt * 1.1) {
+    if (open > 0.4 && !room.night && petals.length < 7 && Math.random() < dt * 1.1) {
       petals.push({ x: lerp(-60, 330, Math.random()), y: 215, turn: Math.random() * 6, fall: 34 + Math.random() * 26, spin: 1 + Math.random() * 2, size: 4.2 + Math.random() * 2.6, hue: 326 + Math.random() * 22 });
     }
     petals = petals.filter(function (p) { return p.y > -225; });
@@ -175,7 +223,8 @@
   }
   // The bird sheet is 4 by 4: pictures 0 to 7 turn its head, 8 to 15 are one wing beat.
   // DUCK and FLEE are the seconds it takes to crouch and to get away. ROOMY is how far the sash must stay up while it is there.
-  var SEAT = { x: 222, y: -7, size: 1.02 }, DUCK = 0.16, FLEE = 0.86, ROOMY = 0.68;
+  // HOP is how long the sash waits when it only goes to its branch beside the window.
+  var SEAT = { x: 222, y: -7, size: 1.02 }, DUCK = 0.16, FLEE = 0.86, ROOMY = 0.36, HOP = 0.42;
   var bird = { state: 'away', t: 0, head: 0, want: 0, next: 0, from: null, again: false };
   function drawBird(cell, x, y, size, alpha, squash) {
     var s = squash || 1; // Squashed towards its feet.
@@ -186,6 +235,7 @@
   function parakeet(t, dt) {
     if (bird.state === 'away' || !loaded(birdPic)) return;
     bird.t += dt;
+    if (bird.state === 'off') { if (bird.t > HOP) gone(); return; }
     var flap = 8 + Math.floor(Math.max(0, bird.t) * 88) % 8, u, e;
     if (bird.state === 'in') {
       u = clamp(bird.t / 1.5, 0, 1);
@@ -226,16 +276,17 @@
   }
   function callBird() {
     if (reduce) { bird.state = 'sit'; return; }
-    if (bird.state === 'out') bird.again = true; // It comes back once it has got away.
+    if (bird.state === 'out' || bird.state === 'off') bird.again = true; // It comes back once it has got away.
     else if (bird.state === 'away' && !(window.BLR_TRIP && window.BLR_TRIP.visit())) { bird.state = 'in'; bird.t = -0.75; }
   }
-  // Frighten it off the sill. True while there is still a bird to wait for.
+  // Frighten it off the sill. True while there is still a bird to wait for. On wide screens it goes to its branch beside the window (trip.js), and
+  // where there is no branch it is away over the trees.
   function scareBird() {
     bird.again = false;
     if (window.BLR_TRIP) window.BLR_TRIP.shoo();
-    if (bird.state === 'away' || bird.state === 'out') return bird.state === 'out';
+    if (bird.state === 'away' || bird.state === 'out' || bird.state === 'off') return bird.state !== 'away';
     if (reduce || !loaded(birdPic) || (bird.state === 'in' && bird.t < 0.3)) { bird.state = 'away'; if (window.BLR_TRIP) window.BLR_TRIP.back(); return false; }
-    bird.state = 'out'; bird.t = 0;
+    bird.state = bird.state === 'sit' && window.BLR_TRIP && window.BLR_TRIP.perch(window.BLR_SILL.seat()) ? 'off' : 'out'; bird.t = 0;
     if (sound && !muted) sound.flee();
     return true;
   }
@@ -252,7 +303,7 @@
       return { x: r.left + (SEAT.x + 2.5 - LEFT) / WIDE * r.width, y: r.top + (TOP - SEAT.y + 1) / TALL * r.height, size: 260 * SEAT.size * r.width / WIDE };
     },
     wants: function () { return isOpen && bird.state === 'away' && loaded(birdPic); },
-    busy: function () { return bird.state !== 'away'; },
+    busy: function () { return bird.state !== 'away' && bird.state !== 'off'; },
     take: function () {
       if (!this.wants()) return false;
       bird.state = 'sit'; bird.t = 0; bird.next = 0.5; bird.head = bird.want = 1; bird.from = null;
@@ -303,8 +354,8 @@
     return at;
   }
   function where() {
-    var low = el('__sash--low');
-    return clamp(new DOMMatrix(getComputedStyle(low).transform).m42 / (-0.865 * low.offsetHeight), 0, 1);
+    var sash = el('__sash');
+    return clamp(new DOMMatrix(getComputedStyle(sash).transform).m42 / (-0.9068 * sash.offsetHeight), 0, 1);
   }
   // Pin the sash where it is while a class changes, so what comes next starts from there.
   function hold(at, change) {
@@ -345,9 +396,26 @@
     } else shut();
     if (reduce) still();
   }
-  hit.addEventListener('click', function () { set(!isOpen); });
+  // Nobody gets to touch the bird. It is off before the hand is there, and the window stays open. On wide screens it flies to its branch (trip.js).
+  var poked = false;
+  hit.addEventListener('pointerdown', function (e) {
+    var p = window.BLR_SILL.seat(), k = p.size / 176;
+    poked = !reduce && bird.state === 'sit' && Math.hypot(e.clientX - p.x - 6 * k, e.clientY - p.y + 42 * k) < 54 * k;
+    if (!poked) return;
+    if (sound && !muted) { sound.flee(); if (room.speaker()) window.BLR_SOUND.squawk(room.speaker()); }
+    if (window.BLR_TRIP && window.BLR_TRIP.flee(p)) { bird.state = 'away'; return; }
+    bird.state = 'out'; bird.t = 0;
+    setTimeout(function () { if (isOpen && bird.state === 'away') callBird(); }, 5500);
+  });
+  hit.addEventListener('click', function () { if (poked) poked = false; else set(!isOpen); });
   // The words under the window do the same. They go once it's open, so the window itself gets the focus.
   hear.addEventListener('click', function () { hit.focus({ preventScroll: true }); set(true); });
+
+  // The pane mirrors the room behind you, and the mirror image shifts a little as the mouse moves past.
+  if (!reduce) root.closest('.hero').addEventListener('pointermove', function (e) {
+    if (e.pointerType !== 'mouse' || drag) return;
+    win.querySelector('.blr__glass i').style.translate = (0.5 - e.clientX / innerWidth) * 5 + '% ' + (0.5 - e.clientY / innerHeight) * 3 + '%';
+  });
 
   function pose() {
     var at = Math.max(drag.at, floor);
@@ -357,7 +425,7 @@
   lift.addEventListener('pointerdown', function (e) {
     e.preventDefault();
     lift.setPointerCapture(e.pointerId);
-    drag = { y: e.clientY, from: isOpen ? 1 : 0, at: isOpen ? 1 : 0, reach: win.offsetHeight * 272.5 / 930, moved: false, lastT: e.timeStamp, lastY: e.clientY, speed: 0 };
+    drag = { y: e.clientY, from: isOpen ? 1 : 0, at: isOpen ? 1 : 0, reach: win.offsetHeight * 545 / 930, moved: false, lastT: e.timeStamp, lastY: e.clientY, speed: 0 };
   });
   lift.addEventListener('pointermove', function (e) {
     if (!drag || (!drag.moved && Math.abs(e.clientY - drag.y) < 4)) return;
@@ -391,7 +459,7 @@
   function still() { traffic(40); rain(0); sillFrame(1, 0); }
   function tick(t) {
     requestAnimationFrame(tick);
-    if (!seen || document.hidden || flying || t - last < (bird.state === 'out' ? 14 : 30)) return;
+    if (!seen || document.hidden || flying || t - last < (bird.state === 'out' || bird.state === 'off' ? 14 : 30)) return;
     var dt = Math.min(0.08, (t - last) / 1000);
     last = t; time += dt;
     traffic(time); rain(dt); sillFrame(time, dt);
@@ -450,7 +518,7 @@
     };
   }
 
-  // ---------- See the full city: both sashes go up out of the way, the camera goes out through the window, and you can look around.
+  // ---------- See the full city: the sash goes up out of the way, the camera goes out through the window, and you can look around.
   // out.x and out.y are which way you are looking, from -1 to 1. The markers and the honking autos are in .blr-city, on top of the picture.
   var city = document.querySelector('.blr-city'), enterBtn = el('__enter'), THROUGH = 1.12, PAST = 1.4, OUT = 1900, out = null;
   function part(name) { return city.querySelector('.blr-city__' + name); }
@@ -701,8 +769,13 @@
   // ---------- The intro, once per visit: you start out over the city, then the camera backs in through the open window.
   // The page adds .blr-intro before its first paint (see room_gate in _source/build.py).
   // A soft copy of the city covers the screen until the real one has loaded. After 3 seconds it clears itself (blr-clear in site.css) and there is no intro.
-  var HOLD = 300, MOVE = 2100;
-  function leaveIntro() { page.classList.remove('blr-intro', 'blr-going', 'blr-landed'); room.dropIn(); }
+  // At the end of the About film you come out of a painting of this city: the cover is that painting, and it turns into the real one while the camera already moves.
+  var painted = page.classList.contains('blr-paint'), HOLD = painted ? 40 : 300, MOVE = painted ? 1700 : 2100;
+  function leaveIntro() {
+    page.classList.remove('blr-intro', 'blr-going', 'blr-landed', 'blr-paint'); room.dropIn();
+    if (painted) dispatchEvent(new Event('resize')); // the scrollbar is back
+    painted = false;
+  }
   function intro(pic) {
     var done = false, moves = [];
     win.classList.add('is-still', 'is-open');
@@ -715,20 +788,33 @@
       leaveIntro();
       win.classList.remove('is-still');
       if (!isOpen) win.classList.remove('is-open');
-      removeEventListener('keydown', end); removeEventListener('wheel', end); removeEventListener('touchmove', end); removeEventListener('resize', end);
+      removeEventListener('keydown', skip); removeEventListener('wheel', skip); removeEventListener('touchmove', skip); removeEventListener('resize', end);
     }
-    // Any key, scroll, swipe or click goes straight to the page.
-    addEventListener('keydown', end); addEventListener('wheel', end, { passive: true }); addEventListener('touchmove', end, { passive: true }); addEventListener('resize', end);
+    // Any key, scroll, swipe or click goes straight to the page. But whoever scrolled through the end of the About film is often still
+    // scrolling when they get here: that doesn't count until the camera is on its way and there has been a short pause.
+    var hush = painted ? Infinity : 0;
+    function skip(e) {
+      var n = performance.now();
+      if (n < hush && (e.type !== 'keydown' || /^Arrow/.test(e.key))) { hush = Math.max(hush, n + 300); return; }
+      end();
+    }
+    addEventListener('keydown', skip); addEventListener('wheel', skip, { passive: true }); addEventListener('touchmove', skip, { passive: true }); addEventListener('resize', end);
     cover.addEventListener('click', end);
     cover.addEventListener('animationend', end);
     if (getComputedStyle(cover).visibility === 'hidden') { end(); return; }
+    // Opened unseen while the About film ends (see room_gate in _source/build.py): everything is made ready, and it begins when somebody is here.
+    var here = !document.prerendering ? null : new Promise(function (go) { document.addEventListener('prerenderingchange', function () {
+      if (!page.classList.contains('blr-intro')) { painted = false; end(); return; } // they came through the menu
+      try { sessionStorage.setItem('blr', '1'); } catch (e) {} go();
+    }, { once: true }); });
 
-    Promise.all([pic, el('__frame'), el('__sash--low img'), el('__sash--top'), cars[look()], maskNear, maskFar].map(whenReady)).then(function () {
+    Promise.all([pic, el('__frame'), el('__sash img')].map(whenReady).concat([cars[look()], crowd[look()], maskNear, maskFar].map(whenFlat))).then(function () { return here; }).then(function () {
       if (done) return;
       var shot = camera(page.clientWidth), r = shot.r;
       // The city didn't load, or the window sits too far down a small screen: skip it.
       if (!loaded(pic) || scrollY > 4 || r.top + r.height * 0.55 > innerHeight) { end(); return; }
       page.classList.add('blr-going');
+      if (hush) hush = performance.now() + 900;
       traffic(time);
       var timing = { duration: MOVE, delay: HOLD, fill: 'both' };
       moves.push(win.animate(shot.frames, timing), scene.animate(shot.inner, timing));

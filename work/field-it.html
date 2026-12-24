@@ -30,14 +30,16 @@
 <script src="/assets/window-sound.js" defer></script>
 <script src="/assets/room.js" defer></script>
 <script src="/assets/letter.js" defer></script>
+<script src="/assets/hello.js" data-film="world.js kit.js me.js cats.js walk.js street.js lens.js three.min.js me.bin face.webp cats.bin cats.webp props.bin about.js about.css start.webp start-tall.webp poses.js terrace.js desk.js table.js home.js sound.js screens/work.webp screens/window.webp /assets/window/paint-day.webp /assets/window/paint-night.webp" defer></script>
 <script src="/assets/map.js" defer></script><script>{const p=document.documentElement,t=new Intl.DateTimeFormat(`en-GB`,{timeZone:`Asia/Kolkata`,hour:`2-digit`,minute:`2-digit`,hourCycle:`h23`}).format(new Date());let cord;try{cord=sessionStorage.getItem(`blr-night`)}catch(e){}if(cord?cord===`1`:t<`06:30`||t>=`18:30`)p.classList.add(`is-night`);}</script>
 </head>
 <body class="room">
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-head"><div class="wrap">
-  <div class="place"><a class="brand" href="/">Srikanth Gowda</a><p>Bangalore, India</p><p class="place__time"></p><p class="place__sky"></p></div>
+  <div class="place"><a class="brand" href="/">Srikanth Gowda</a><p>Bangalore, India</p><p class="place__time"></p><p class="place__sky"></p><a class="place__home" href="/"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5L7 10l5.5 5.5"/></svg>Back to home</a></div>
   <nav class="nav" aria-label="Main">
     <a class="nav__work" href="/#work">Work</a>
+    <a class="nav__about" href="/about"><span class="nav__face" aria-hidden="true"></span>About<span class="nav__me"> me</span><span class="sr">, my day as a short 3D film</span></a>
     <a class="nav__contact" href="/#contact">Contact</a>
     <a class="nav__cv" href="/assets/cv/Srikanth_Resume.pdf" download="Srikanth_Resume.pdf" aria-label="Download my CV">CV</a>
   </nav>
@@ -49,7 +51,6 @@
 
 <article class="case"><button class="cord" type="button"><svg class="cord__rope" width="4" height="4" aria-hidden="true"><path/><path/></svg><img class="cord__bob" src="/assets/window/cord.webp" alt="" width="270" height="444"><span class="cord__hint">Pull for night</span></button><div class="wrap">
  <div class="case-top">
-  <a class="back" href="/#work">All work</a>
   <h1>What does a site manager need in the first five seconds?</h1>
   <p class="dek">An IT operations portal for a UN agency’s field offices</p>
   
@@ -121,21 +122,13 @@
       <div class="post__plate"><small>Next collection</small><b>When you post</b></div>
     </div>
     <div class="post__layer" aria-hidden="true"></div>
-    <div class="post__bird" aria-hidden="true" hidden></div>
+    <div class="post__air" aria-hidden="true"><div class="post__bird" hidden></div></div>
     <div class="post__address" hidden><span class="post__by">By parakeet post</span><b>Srikanth Gowda</b><span>Bangalore, India</span><img src="/assets/letter/stamp.webp" alt="" width="150" height="184" loading="lazy"></div>
   </div>
-  <p class="post__hint"><span class="post__hint-drag">Write a line, then drag the letter to the box.</span><span class="post__hint-tap">Write a line, then post it.</span> The parakeet takes it from there.</p>
+  <p class="post__hint"><span class="post__hint-drag">Write a line, then drag the letter to the box.</span><span class="post__hint-tap">Write a line, then post it.</span> The parakeet brings it up to me.</p>
   <p class="post__else">Or write to <a href="mailto:srikanthrajj@gmail.com">srikanthrajj@gmail.com</a><button type="button" data-copy>Copy</button></p>
 </div></section>
-<footer class="foot" aria-label="Site footer">
-  <div class="wrap foot__in">
-    <div class="foot__me">&copy; 2026 Srikanth Gowda<span class="visits" hidden></span></div>
-    <nav class="foot__links" aria-label="Footer">
-      <a href="/#work">Work</a>
-      <button type="button" data-foot-top>Back to top</button>
-    </nav>
-  </div>
-</footer>
+<footer class="foot"><div class="foot__me"><span class="visits" hidden></span></div></footer>
 </main>
 <button type="button" class="totop" aria-label="Back to top" hidden>
   <svg class="totop__ring" viewBox="0 0 48 48" aria-hidden="true"><circle class="totop__track" cx="24" cy="24" r="21"/><circle class="totop__fill" cx="24" cy="24" r="21"/></svg>

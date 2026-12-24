@@ -47,7 +47,7 @@
     window.addEventListener('resize', function () { frame(cur); });
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (es) {
-        seen = es[0].isIntersecting;
+        seen = es[es.length - 1].isIntersecting;
         if (seen && auto) { fig.classList.add('is-auto'); show(cur); tick(); } else { clearTimeout(timer); }
       }, { threshold: 0.5 }).observe(stage);
     }

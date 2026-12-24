@@ -1,0 +1,77 @@
+{
+  "about": [
+    "The Wardio talk: what is said, and what the screen does while it is said. Edit this file by hand.",
+    "parts: head is the headline in the panel, in two tones. A caption can bring its own head.",
+    "say: the captions, one after the other, in the exact words of the recording.",
+    "cues: what happens at a caption. at is a word in it (tests, or the#2 for the second the). Without at it happens when the caption starts.",
+    "  show = the picture to scroll to, point = the spot his pointer goes to (none hides it), lit = the piece of the picture that lights up.",
+    "  Pictures, spots and pieces are named in talk_pictures_wardio() in build.py.",
+    "start: null, or the second in the finished sound file (assets/talk) where the caption really starts. Fill it in when talk.py got one wrong, and run talk.py again.",
+    "The times it found are in talk_wardio_times.json. That file is made by art/talk.py, so don't edit it."
+  ],
+  "parts": [
+    {
+      "head": ["An app where medical students", "run their own hospital ward."],
+      "say": [
+        { "text": "Hey, Srikanth here.", "start": null, "cues": [{"show": "open", "point": "none"}] },
+        { "text": "So this is Wardio.", "start": null, "cues": [{"at": "Wardio", "point": "open.top"}] },
+        { "text": "Medical students get to run their own hospital ward, right on their phone.", "start": null, "cues": [{"at": "run", "point": "open.bed"}] },
+        { "text": "And yeah, designed and built by me.", "start": null, "cues": [{"show": "made", "point": "made.a"}, {"at": "built", "point": "made.b"}] }
+      ]
+    },
+    {
+      "head": ["It started as", "a study planner."],
+      "say": [
+        { "text": "Funny thing is, it didn't start like this. It was a study planner.", "start": null, "cues": [{"show": "study", "point": "none"}, {"at": "study", "point": "study.timer"}] },
+        { "text": "Nine medical students told me what they wanted,", "start": null, "cues": [{"show": "survey", "point": "none"}, {"at": "medical", "point": "survey.nine", "lit": "nine"}] },
+        { "text": "and most of them said the same thing. A study plan.", "start": null, "cues": [{"at": "most", "point": "survey.seven", "lit": "plan"}] }
+      ]
+    },
+    {
+      "head": ["At night, nobody opened", "the app to look at a plan."],
+      "say": [
+        { "text": "Easy, right? So that's what got built.", "start": null, "cues": [{"show": "night", "point": "none", "lit": "asked"}] },
+        { "text": "Then night comes, and guess what. Nobody opens the app to look at a plan.", "start": null, "cues": [{"at": "Nobody", "lit": "nobody"}] }
+      ]
+    },
+    {
+      "head": ["What kept them coming back", "was a patient."],
+      "say": [
+        { "text": "You know what they did come back for? A patient.", "start": null, "cues": [{"show": "patient", "point": "none"}, {"at": "patient", "point": "patient.face"}] },
+        { "text": "So the big feature had to go, and the whole app turned into a ward.", "start": null, "cues": [{"at": "and", "show": "ward"}, {"at": "app", "point": "ward.bed"}] }
+      ]
+    },
+    {
+      "head": ["Pick a patient.", "Ask, examine, test, treat."],
+      "say": [
+        { "text": "So now you pick a patient.", "start": null, "cues": [{"show": "pick", "point": "pick.row", "lit": "pick"}] },
+        { "text": "You ask them stuff, you check them over, you order tests, and you treat them.", "start": null, "cues": [{"at": "ask", "point": "pick.ask", "lit": "ask"}, {"at": "you#2", "show": "check", "point": "check.wrist", "lit": "examine"}, {"at": "order", "point": "check.lab", "lit": "lab"}, {"at": "and", "show": "treat", "point": "treat.tick"}] },
+        { "text": "Do something unsafe, and it tells you straight away. And it tells you why.", "start": null, "cues": [{"at": "unsafe", "point": "treat.flag", "lit": "flag"}] }
+      ]
+    },
+    {
+      "head": ["And then that patient", "comes back."],
+      "say": [
+        { "text": "And here's the fun part. That patient comes back.", "start": null, "cues": [{"show": "back", "point": "none"}, {"at": "patient", "point": "back.riya"}] },
+        { "text": "Better or worse, depending on what you did.", "start": null, "cues": [{"show": "outcome", "point": "outcome.right", "lit": "right"}, {"at": "depending", "point": "outcome.file", "lit": "file"}] }
+      ]
+    },
+    {
+      "head": ["An AI tutor that", "names its sources."],
+      "say": [
+        { "text": "There's an AI tutor in there too.", "start": null, "cues": [{"show": "tutor", "point": "tutor.think", "lit": "think"}] },
+        { "text": "But you know how AI can be completely wrong and still sound super sure?", "start": null, "cues": [{"at": "wrong", "point": "tutor.answer", "lit": "answer"}] },
+        { "text": "With medicine, that's scary.", "start": null, "cues": [] },
+        { "text": "So it got tested, hard, to see how it fails. And now it has to name its sources.", "start": null, "cues": [{"show": "fails", "point": "none", "lit": "fails"}, {"at": "fails", "point": "fails.list"}, {"at": "and", "show": "source", "point": "none"}, {"at": "name", "point": "source.book"}] }
+      ]
+    },
+    {
+      "head": ["Live on Google Play,", "rated 4.9."],
+      "say": [
+        { "text": "It's live on Google Play, sitting at 4.9.", "start": null, "cues": [{"show": "play", "point": "none"}, {"at": "Google", "point": "play.score"}] },
+        { "text": "And the big lesson?", "start": null, "head": ["What people say they want", "isn't always what they come back for."], "cues": [{"show": "end", "point": "none"}] },
+        { "text": "What people say they want isn't always what they come back for.", "start": null, "cues": [{"at": "say", "point": "end.plan", "lit": "plan"}, {"at": "what#2", "point": "end.patient", "lit": "patient"}] }
+      ]
+    }
+  ]
+}

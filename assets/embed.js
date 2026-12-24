@@ -46,7 +46,7 @@
     if (still) return;
     new IntersectionObserver(function (es) {
       var was = visible;
-      visible = es[0].isIntersecting;
+      visible = es[es.length - 1].isIntersecting;
       if (visible && !was) requestAnimationFrame(frame);
     }, { threshold: 0.35 }).observe(view);
   });

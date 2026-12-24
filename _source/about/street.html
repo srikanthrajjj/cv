@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><title>Look at any moment of the film</title><style>html,body{margin:0;height:100%;background:#cbb79a}canvas{display:block;width:100%;height:100%}</style><canvas></canvas><script type="module">
+// ?part=0 to 4 builds only that scene. go(t) shows a moment, at(t, [x, y, z], [x, y, z], fov) shows it from anywhere.
+import { world, PARTS } from '/assets/about/world.js'; const t0 = performance.now(), n = +(new URLSearchParams(location.search).get('part') || 0), w = window.w = await world(document.querySelector('canvas'), { base: '/assets/about/', keep: 1 }); w.size(innerWidth, innerHeight, devicePixelRatio); await w.warm(n); w.draw(PARTS[n].from); window.ready = Math.round(performance.now() - t0);
+window.go = (u, life) => { w.draw(PARTS[n].from + u, life == null ? u : life); return w.renderer.info.render.triangles; };
+// Lets the time run from a to b in steps, for things that happen one after the other.
+window.run = (a, b) => { for (let u = a; u < b; u += 1 / 30) w.draw(PARTS[n].from + u, u, 1 / 30); };
+window.at = (u, p, q, f) => { w.draw(PARTS[n].from + u, u); w.cam.clearViewOffset(); w.cam.position.set(...p); w.cam.lookAt(...q); w.cam.fov = f || 40; w.cam.updateProjectionMatrix(); w.cam.updateMatrixWorld(); w.renderer.render(w.part().scene, w.cam); return w.renderer.info.render; };
+</script>

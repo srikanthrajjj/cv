@@ -108,7 +108,7 @@
     fallen = true; rest();
     // Coming from another page of the site it is already hanging there.
     if (reduce) return;
-    if (inside) bob.vx = 60; else { bob.x = innerWidth < 700 ? 8 : 30; bob.y = 8; } // a phone has the menu right beside it
+    if (inside) bob.vx = 60; else { bob.x = innerWidth < 700 ? 8 : -14; bob.y = 8; } // to the left, because he looks out of the menu on the right
   }
   function pull() {
     click(false);

@@ -1,0 +1,138 @@
+{
+ "about": "Made by art/talk.py. Don't edit it. To move a caption, fill in its start in talk_mitra.json.",
+ "standin": false,
+ "voice": "his",
+ "ai": true,
+ "photo": "his",
+ "crop": [0.519, 0.342, 0.655],
+ "length": 92.4,
+ "levels": "000000000000000000hxxofzzytoaeyzzxne3lyzte5cnnb2000000000tdxuuzzttwvtthgmzunvfenttrkonh7009sie7dtnzwutuxrvkb3pxndb7spj8lqmhhsussrvuup9fnusogga200000000000wsxzyihdxzvma200mwonynoprzurwqovyxtrknrh3000rvng62xzzqfcjqndlwtechc700000000000uzzrcnuvtfdqm7grkvyxxl900ac94005qlvkwxyxvnhvlf2ouutidqutsgbprqltuuuvvwvlnm4bca70980000000000wzqtxrzrmvkb1lgtqcb0suh9201000000qtzyxlh9ag2mtwk7nztyxxn8pbapg40hhiekpdc00000hrtnszyxqfotrl9a7mqpjhrxxvti24nndipbepvvric24d500000005h04uyxxyzzxmded700uwugjxxwujsrqojeryzub33kxwutqhb4aik0vzn709mh5000ezxxtgdg5000000000000004nzzjcyi6ywywf5jdupe34heb4000000000dji00huzzqnbowb9wrocjonnc1enpc2ha8arxxrellb8h46meaikj31nplfca00000000003dzyrzwujyzvkdwwqe0fuxzzzzptroblng4nrqqjoldifkadtrka9000000000008rutnng2zywwwkmld0pui30400000000gxxqhxzo9yxywutiprp720iq918zsixo5vvyzu87quppgjwxiopojafeftqmjnommswrg4050000000000000qvbswstsc100fyzj61bbryyqssd758srrje100000000002mwzzyvkk00wzptzntuprtrqo95uocgg70040000000mzxwqhuzurxmixm5009a600008hyytugvztrcfd30005we5ppfappoecab968200000001inzvntwzzwvshutpqjea10000000jwvjkikwi5704zzxvrm40004eduwnamxtmrfo827txwvsi400000kuq9uuusg2nf32mnidb10000000000qzzzxqkg9000lvyxxvuus7ceozyslrvrsh2kopgaanledc50000000qxo633ywwt93gxsnjirpf74km607aputkfg2n8jkaghd30000000000lexzreqwwyqtuqqwtiig0vwg2bjifivuprtxwl6056ane8mhgjixzvqvl6pwwoarpeiokdfding8ehml809c8100000000000vztic002qxt7atyok8oxryywtvl600000000yvmduqdpplurrqefbvsld500000000aszwo7evzpbhfswued6rxwrqpmg10enyxulipvyxvddswvwshtropph10hnmhuyvognsrnbeejjldbhgdiqd2010000000000myxrc9wxhrzutstyufchoihjlihiiloph1000ilktrdjjkgauzxlfssak26jpica3000000000pzxsxwtszwusuutonbgawzvhp9lwl7qsprqpfcb00iqrolqyyynarn700p300kywmpyvlrutttsqqocfmibfic7g60jolfb80000000000mljyxwyrcsroqsof00irvzzzm77suurig088um45pvutrnon90fskbkojjmfb9000000000002czyjnthwymlpszvxu5xrrhqsrtzmba6000000000wzxudwzzzxzs77tqptn909000gj04bqzwsi9a0gnfqxuaa7jhkmkwxxvsa6oqpoijf6nj4rd19986253000",
+ "say": [
+  {
+   "text": "Hey, it's Srikanth. This one's called Mitra.",
+   "start": 0.9,
+   "end": 2.35,
+   "words": [0.9, 0.9, 0.9, 0.9, 1.08, 1.36, 1.81]
+  },
+  {
+   "text": "If you've never used ServiceNow, it's what a lot of big companies run their IT on.",
+   "start": 2.82,
+   "end": 7.1,
+   "words": [2.82, 2.91, 3.04, 3.29, 3.54, 4.44, 4.7, 4.86, 4.93, 5.22, 5.35, 5.62, 6.14, 6.31, 6.49, 6.89]
+  },
+  {
+   "text": "With Mitra, you just say what you need, and it builds that with you.",
+   "start": 7.68,
+   "end": 11.08,
+   "words": [7.68, 7.78, 8.42, 8.6, 8.82, 9.02, 9.2, 9.31, 9.81, 9.94, 10.12, 10.45, 10.68, 10.86]
+  },
+  {
+   "text": "My part was the UX, the design system, and how the AI behaves.",
+   "start": 11.62,
+   "end": 15.74,
+   "words": [11.62, 11.78, 12.15, 12.31, 12.42, 13.15, 13.27, 13.68, 14.26, 14.5, 14.72, 14.86, 15.17]
+  },
+  {
+   "text": "And it doesn't just chat back. It asks what a good architect would ask,",
+   "start": 16.22,
+   "end": 19.84,
+   "words": [16.22, 16.28, 16.37, 16.62, 16.85, 17.18, 17.8, 17.97, 18.39, 18.53, 18.62, 18.84, 19.4, 19.55]
+  },
+  {
+   "text": "and then it writes what a real project needs. Requirements, data model, workflows, scripts, all of it.",
+   "start": 20.09,
+   "end": 26.56,
+   "words": [20.09, 20.25, 20.43, 20.56, 20.87, 20.99, 21.02, 21.47, 21.9, 22.74, 23.63, 24.0, 24.47, 25.23, 26.1, 26.35, 26.44]
+  },
+  {
+   "text": "Here's the thing with chat, though. It's great for thinking, and terrible for keeping a plan.",
+   "start": 27.31,
+   "end": 32.07,
+   "words": [27.31, 27.53, 27.62, 27.82, 28.01, 28.34, 29.0, 29.16, 29.6, 29.71, 30.31, 30.57, 31.15, 31.27, 31.61, 31.67]
+  },
+  {
+   "text": "Three days later, nobody can find what was agreed.",
+   "start": 32.61,
+   "end": 35.26,
+   "words": [32.61, 32.78, 33.01, 33.51, 34.08, 34.24, 34.56, 34.7, 34.82]
+  },
+  {
+   "text": "So the screen is split. You talk in the middle, and everything Mitra has written stays on the right.",
+   "start": 35.8,
+   "end": 40.86,
+   "words": [35.8, 35.9, 35.99, 36.38, 36.51, 37.32, 37.55, 37.81, 37.88, 37.97, 38.44, 38.66, 39.14, 39.47, 39.62, 40.04, 40.41, 40.5, 40.59]
+  },
+  {
+   "text": "Okay, but who is it for? Pretty much everybody on the project.",
+   "start": 41.62,
+   "end": 45.73,
+   "words": [41.62, 42.05, 42.57, 42.74, 42.86, 42.98, 43.85, 44.13, 44.43, 44.97, 45.09, 45.17]
+  },
+  {
+   "text": "Think of Google Docs. Same place, different permissions.",
+   "start": 46.11,
+   "end": 49.16,
+   "words": [46.11, 46.23, 46.34, 46.64, 47.26, 47.6, 48.19, 48.56]
+  },
+  {
+   "text": "Seven roles in all. Architects build, stakeholders approve, admins deploy.",
+   "start": 49.57,
+   "end": 54.54,
+   "words": [49.57, 49.9, 50.22, 50.34, 50.94, 51.51, 52.08, 52.77, 53.53, 54.04]
+  },
+  {
+   "text": "And no, the AI can't run off on its own. There are five phases, and it can't skip ahead.",
+   "start": 55.08,
+   "end": 60.05,
+   "words": [55.08, 55.18, 55.62, 55.78, 56.1, 56.5, 56.66, 56.81, 56.94, 57.11, 57.64, 57.83, 57.92, 58.3, 58.88, 58.99, 59.11, 59.44, 59.68]
+  },
+  {
+   "text": "The data model and the scripts stay locked until somebody from the business says yes.",
+   "start": 60.53,
+   "end": 64.8,
+   "words": [60.53, 60.59, 60.89, 61.2, 61.3, 61.39, 61.89, 62.11, 62.61, 62.91, 63.35, 63.51, 63.62, 64.04, 64.32]
+  },
+  {
+   "text": "Oh, and the prompt behind it? That got designed too.",
+   "start": 65.38,
+   "end": 68.26,
+   "words": [65.38, 65.71, 65.84, 65.92, 66.27, 66.62, 67.04, 67.31, 67.51, 67.91]
+  },
+  {
+   "text": "How it talks to each role, when it's allowed to move on, and what it writes at each step.",
+   "start": 68.68,
+   "end": 72.9,
+   "words": [68.68, 68.86, 68.97, 69.26, 69.39, 69.59, 70.07, 70.35, 70.48, 70.75, 70.87, 71.13, 71.48, 71.65, 71.84, 71.97, 72.31, 72.39, 72.64]
+  },
+  {
+   "text": "No Figma on this one, by the way. It went straight into code.",
+   "start": 73.55,
+   "end": 76.78,
+   "words": [73.55, 73.73, 74.12, 74.26, 74.46, 74.64, 74.8, 74.9, 75.32, 75.48, 75.67, 76.17, 76.38]
+  },
+  {
+   "text": "More than 120 components, and a rule book that every AI agent has to follow.",
+   "start": 77.24,
+   "end": 82.03,
+   "words": [77.24, 77.37, 78.1, 78.48, 79.23, 79.36, 79.41, 79.76, 80.04, 80.25, 80.67, 80.98, 81.34, 81.52, 81.64]
+  },
+  {
+   "text": "It's live now, and new clients keep coming in every day.",
+   "start": 82.52,
+   "end": 85.64,
+   "words": [82.52, 82.65, 82.96, 83.39, 83.55, 83.75, 84.19, 84.45, 84.77, 85.04, 85.34]
+  },
+  {
+   "text": "So if you take one thing from this?",
+   "start": 86.21,
+   "end": 87.78,
+   "words": [86.21, 86.32, 86.44, 86.52, 86.75, 87.04, 87.28, 87.44]
+  },
+  {
+   "text": "In an AI product, the prompt deserves the same care as the buttons.",
+   "start": 88.22,
+   "end": 92.22,
+   "words": [88.22, 88.3, 88.48, 88.79, 89.43, 89.57, 90.1, 90.52, 90.62, 91.07, 91.39, 91.55, 91.66]
+  }
+ ]
+}

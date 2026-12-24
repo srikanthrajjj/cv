@@ -1,0 +1,38 @@
+<!doctype html><meta charset="utf-8"><title>The small one who says hello</title><style>html,body{margin:0;background:#e9dcc3}canvas{display:block}</style><script type="module">
+// Draws the pictures of the small Srikanth in the menu (assets/hello). art/about/hello.mjs opens this page and saves them.
+import * as THREE from '/assets/about/three.min.js'; import { load, Me, sunlight, between } from '/assets/about/me.js'; import { EASY, HAND } from '/assets/about/poses.js';
+const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setPixelRatio(1); r.setClearColor(0, 0); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.16;
+const s = new THREE.Scene(), sky = new THREE.Scene(); sky.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), new THREE.ShaderMaterial({ side: 1, vertexShader: 'varying vec3 p; void main(){ p = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'varying vec3 p; void main(){ vec3 d = normalize(p); vec3 c = mix(vec3(.98,.80,.60), vec3(.62,.68,.82), smoothstep(-.05,.7,d.y)); c = mix(vec3(.52,.42,.34), c, smoothstep(-.12,.03,d.y)); gl_FragColor = vec4(c, 1.); }' })));
+s.environment = new THREE.PMREMGenerator(r).fromScene(sky, .03).texture; s.environmentIntensity = 1.05;
+const warm = new THREE.Color('#ffd9ae'), dir = new THREE.Vector3(-1.0, 1.15, 1.7).normalize(), sun = new THREE.DirectionalLight(warm, 3.3); sun.position.copy(dir).multiplyScalar(4).add(new THREE.Vector3(0, 1.2, 0)); sun.target.position.set(0, 1.2, 0); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -.8, right: .8, top: .8, bottom: -.8, near: .5, far: 8 }); sun.shadow.normalBias = .02; sun.shadow.bias = -.0012; sun.shadow.radius = 4;
+const back = new THREE.DirectionalLight('#ffe6c8', 1.5); back.position.set(1.6, 2.4, -2.2); back.target.position.set(0, 1.3, 0); s.add(sun, sun.target, back, back.target);
+const me = window.me = new Me(await load('/assets/about/me.bin')); me.wear({ bag: false }); s.add(me.root); me.meshes.handR.castShadow = false; const cam = new THREE.PerspectiveCamera(10, 1, .05, 40);
+const sst = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v); }, mix = (a, b, k) => a + (b - a) * k;
+// tall: how many metres are seen, (cx, cy): the middle of the picture
+function draw(w, h, tall, cx, cy, from) { r.setSize(w, h, false); cam.aspect = w / h; const far = 4.2; cam.fov = 2 * Math.atan(tall / 2 / far) * 180 / Math.PI; cam.position.set(cx + (from || 0), cy + .10, far); cam.lookAt(cx, cy, 0); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); me.root.updateMatrixWorld(true); sunlight(dir, warm, cam); r.render(s, cam); return r.domElement; }
+// A little over three seconds: he looks round, finds you, waves, glances at the link beside him, and looks at you again.
+export const FPS = 24, N = 77;
+const UP = { hand: [-.315, 1.470, .16], fingers: [-.12, 1, .10], thumb: [.8, .1, .55], elbow: [-.75, -1, .05], grip: HAND.open };
+function act(t) {
+  const wave = sst(.34, .74, t) * (1 - sst(2.06, 2.46, t)), side = Math.max(1 - sst(.10, .42, t), .85 * sst(2.12, 2.42, t) * (1 - sst(2.72, 3.02, t))), beat = Math.sin((t - .62) * 15.5) * sst(.62, .8, t) * (1 - sst(1.98, 2.12, t)), b = Math.sin(t * 2);
+  const r = between(EASY.r, { hand: [UP.hand[0] - .040 * beat, UP.hand[1] - .008 * beat * beat, UP.hand[2]], fingers: [UP.fingers[0] - .46 * beat, 1, .1], thumb: UP.thumb, elbow: UP.elbow, grip: UP.grip }, wave);
+  if (wave > 0 && wave < 1) r.hand[2] += .10 * Math.sin(Math.PI * wave); // the hand comes up in front of him
+  me.pose(Object.assign({}, EASY, { t: t + 2.6, r, lift: [0, .03 * wave], chest: [.012 * b, .10 * side, -.05 * wave], neck: [0, 0, -.03 * wave], head: [0, 0, -.07 * wave - .015 * beat], look: [.62 * side, .02 + .05 * wave] }));
+  me.root.rotation.set(0, .06, 0); me.root.position.set(0, .006 * Math.sin(t * 7.7) * wave, 0);
+}
+window.sheet = (w, h, cols, over = 3) => { const c = document.createElement('canvas'), rows = Math.ceil(N / cols); c.width = w * cols; c.height = h * rows; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; for (let i = 0; i < N; i++) { act(i / FPS); g.drawImage(draw(w * over, h * over, .60, -.085, 1.420), (i % cols) * w, Math.floor(i / cols) * h, w, h); } window.done = c; return c.toDataURL('image/png'); };
+// The one who lives in the menu, in his small sun: head and shoulders, 72 pictures of three seconds and 6 of a blink. He ducks, comes up (hello.js and site.css
+// move him up and down), looks at the page, turns to the words beside him, nods at them, looks at you with his head to one side, and goes back down.
+export const LIVE = 78, ON = 72;
+function live(i) {
+  const t = i < ON ? i / FPS : 0, q = i < ON ? 0 : Math.sin(Math.PI * (i - ON + .5) / (LIVE - ON)), rise = sst(.22, .50, t) * (1 - sst(2.62, 2.92, t));
+  const left = sst(.55, .82, t) * (1 - sst(1.02, 1.32, t)), right = sst(1.02, 1.36, t) * (1 - sst(1.98, 2.24, t)), you = sst(2.02, 2.28, t) * (1 - sst(2.66, 2.96, t)), nod = Math.max(0, Math.sin((t - 1.40) * 11.4)) * sst(1.38, 1.46, t) * (1 - sst(1.86, 1.95, t));
+  const lid = Math.max(q, Math.sin(Math.PI * Math.min(1, Math.max(0, (t - .04) / .26))), Math.sin(Math.PI * Math.min(1, Math.max(0, (t - .98) / .20))), Math.sin(Math.PI * Math.min(1, Math.max(0, (t - 2.34) / .20))), Math.sin(Math.PI * Math.min(1, Math.max(0, (t - 2.68) / .22))));
+  me.pose(Object.assign({}, EASY, { t: 1.5, lift: [.02 * rise, .02 * rise], chest: [0, -.22 * left + .20 * right, 0], neck: [0, 0, -.04 * left + .05 * right], head: [.02, 0, .05 * left - .07 * right + .15 * you], look: [-.62 * left + .66 * right, .02 + .06 * rise - .20 * nod - .05 * right], squint: lid / 1.4 }));
+  me.root.rotation.set(0, -.10, 0); me.root.position.set(0, 0, 0);
+}
+const TALL = .704, MID = 1.392; // metres in the picture, and the middle of it
+window.live = (w, h, cols, over = 4) => { const c = document.createElement('canvas'), rows = Math.ceil(LIVE / cols); c.width = w * cols; c.height = h * rows; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; for (let i = 0; i < LIVE; i++) { live(i); g.drawImage(draw(w * over, h * over, TALL, 0, MID), (i % cols) * w, Math.floor(i / cols) * h, w, h); } window.done = c; return c.toDataURL('image/png'); };
+window.face = (w, h, over = 4) => { live(0); const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(draw(w * over, h * over, TALL, 0, MID), 0, 0, w, h); window.done = c; return c.toDataURL('image/png'); };
+window.ready = 1;
+</script>

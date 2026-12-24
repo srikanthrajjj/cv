@@ -29,7 +29,8 @@
 <script src="/assets/window-sound.js" defer></script>
 <script src="/assets/room.js" defer></script>
 <script src="/assets/letter.js" defer></script>
-<script>{const p=document.documentElement,t=new Intl.DateTimeFormat(`en-GB`,{timeZone:`Asia/Kolkata`,hour:`2-digit`,minute:`2-digit`,hourCycle:`h23`}).format(new Date());let cord;try{cord=sessionStorage.getItem(`blr-night`)}catch(e){}if(cord?cord===`1`:t<`06:30`||t>=`18:30`)p.classList.add(`is-night`);try{if(!location.hash&&!sessionStorage.getItem(`blr`)&&!matchMedia(`(prefers-reduced-motion: reduce)`).matches){p.classList.add(`blr-intro`);const n=p.classList.contains(`is-night`)?`night`:`day`,d=`/assets/window/`,get=(href,more)=>document.head.append(Object.assign(document.createElement(`link`),{rel:`preload`,as:`image`,fetchPriority:`high`,href},more));get(d+`city-`+n+`.webp`,{imageSrcset:d+`city-`+n+`-1000.webp 1000w, `+d+`city-`+n+`.webp 2000w`,imageSizes:`100vw`});get(d+`cars-`+n+`.webp`)}}catch(e){}}</script>
+<script src="/assets/hello.js" data-film="world.js kit.js me.js cats.js walk.js street.js lens.js three.min.js me.bin face.webp cats.bin cats.webp props.bin about.js about.css start.webp start-tall.webp poses.js terrace.js desk.js table.js home.js sound.js screens/work.webp screens/window.webp /assets/window/paint-day.webp /assets/window/paint-night.webp" defer></script>
+<script>{const p=document.documentElement,t=new Intl.DateTimeFormat(`en-GB`,{timeZone:`Asia/Kolkata`,hour:`2-digit`,minute:`2-digit`,hourCycle:`h23`}).format(new Date());let cord;try{cord=sessionStorage.getItem(`blr-night`)}catch(e){}if(cord?cord===`1`:t<`06:30`||t>=`18:30`)p.classList.add(`is-night`);try{const un=document.prerendering,film=un&&/\/about$/.test(document.referrer.split(/[?#]/)[0].replace(`.html`,``)),store=sessionStorage,a=film||store.getItem(`blr-paint`);store.removeItem(`blr-paint`);if(un){p.classList.add(`blr-unseen`);document.addEventListener(`prerenderingchange`,()=>{p.classList.remove(`blr-unseen`);if(film&&!store.getItem(`blr-paint`)){p.classList.remove(`blr-paint`);store.getItem(`blr`)&&p.classList.remove(`blr-intro`)}store.removeItem(`blr-paint`)},{once:true})}if(!location.hash&&(a||!sessionStorage.getItem(`blr`))&&!matchMedia(`(prefers-reduced-motion: reduce)`).matches){p.classList.add(`blr-intro`);if(a){p.classList.add(`blr-paint`);const e=document.createElement(`i`);e.style.cssText=`position:absolute;width:60px;height:60px;overflow:scroll`;p.append(e);p.style.setProperty(`--bar`,e.offsetWidth-e.clientWidth+`px`);e.remove()}const n=p.classList.contains(`is-night`)?`night`:`day`,d=`/assets/window/`,get=(href,more)=>document.head.append(Object.assign(document.createElement(`link`),{rel:`preload`,as:`image`,fetchPriority:`high`,href},more));a&&get(d+`paint-`+n+`.webp`);get(d+`city-`+n+`.webp`,{imageSrcset:d+`city-`+n+`-1000.webp 1000w, `+d+`city-`+n+`.webp 2000w`,imageSizes:`100vw`});get(d+`cars-`+n+`.webp`)}}catch(e){}}</script>
 </head>
 <body class="room">
 <a class="skip" href="#main">Skip to content</a>
@@ -37,6 +38,7 @@
   <div class="place"><a class="brand" href="/">Srikanth Gowda</a><p>Bangalore, India</p><p class="place__time"></p><p class="place__sky"></p></div>
   <nav class="nav" aria-label="Main">
     <a class="nav__work" href="/#work">Work</a>
+    <a class="nav__about" href="/about"><span class="nav__face" aria-hidden="true"></span>About<span class="nav__me"> me</span><span class="sr">, my day as a short 3D film</span></a>
     <a class="nav__contact" href="/#contact">Contact</a>
     <a class="nav__cv" href="/assets/cv/Srikanth_Resume.pdf" download="Srikanth_Resume.pdf" aria-label="Download my CV">CV</a>
   </nav>
@@ -55,8 +57,7 @@
           <img class="blr__city" data-look="day" alt="Illustration of the Vidhana Soudha in Bangalore, with pink trumpet trees, a busy road and the city skyline."><img class="blr__city" data-look="cloud" alt="Illustration of the Vidhana Soudha in Bangalore, with pink trumpet trees, a busy road and the city skyline."><img class="blr__city" data-look="night" alt="Illustration of the Vidhana Soudha in Bangalore, with pink trumpet trees, a busy road and the city skyline.">
           <canvas class="blr__street" width="1200" height="880" aria-hidden="true"></canvas><canvas class="blr__rain" width="600" height="440" aria-hidden="true"></canvas>
         </div>
-        <img class="blr__sash blr__sash--top" src="/assets/window/sash-top.webp" alt="" fetchpriority="high"><i class="blr__glass blr__glass--top"></i>
-        <div class="blr__sash blr__sash--low"><i class="blr__glass"></i><img src="/assets/window/sash-low.webp" alt="" fetchpriority="high"><span class="blr__shade"><i></i></span></div>
+        <div class="blr__sash"><span class="blr__glass"><i></i></span><img src="/assets/window/sash.webp" alt="" fetchpriority="high"><span class="blr__shade"><i></i></span></div>
       </div>
       <img class="blr__frame" src="/assets/window/frame.webp" alt="" fetchpriority="high">
       <button class="blr__hit" type="button" aria-label="Open the window and hear Bangalore"></button><div class="blr__lift" aria-hidden="true"></div>
@@ -65,13 +66,13 @@
     <div class="blr__acts"><button class="blr__hear" type="button" tabindex="-1"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 9L8 4.5 12.5 9M3.5 13h9"/></svg>Lift to hear Bangalore</button><button class="blr__enter" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2H2v4M10 2h4v4M6 14H2v-4M10 14h4v-4"/></svg>See the full city</button><button class="blr__sound" type="button" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 7L8 11.5 12.5 7M3.5 3h9"/></svg>Lower the window for silence</button></div>
     <div class="blr-city" role="dialog" aria-modal="true" aria-label="Bangalore, the full view" hidden>
       <p class="blr-city__now"><b>Bangalore right now</b><span></span></p>
-      <button class="blr-city__spot" type="button" data-x="0.42" data-y="0.235"><i></i><span><b>Vidhana Soudha</b>The seat of Karnataka’s state government, finished in 1956.</span></button><button class="blr-city__spot" type="button" data-x="0.825" data-y="0.225"><i></i><span><b>UB City</b>Bangalore’s own little Empire State Building.</span></button><button class="blr-city__spot" type="button" data-x="0.89" data-y="0.437"><i></i><span><b>Namma Metro</b>The quickest way across town. Wait for the next train.</span></button><button class="blr-city__spot" type="button" data-x="0.875" data-y="0.615"><i></i><span><b>Cubbon Park</b>About 300 acres of old trees in the middle of the city.</span></button><button class="blr-city__spot" type="button" data-x="0.118" data-y="0.675"><i></i><span><b>Pink trumpet trees</b>They turn whole streets pink early in the year.</span></button>
+      <button class="blr-city__spot" type="button" data-x="0.482" data-y="0.225"><i></i><span><b>Vidhana Soudha</b>The seat of Karnataka’s state government, finished in 1956.</span></button><button class="blr-city__spot" type="button" data-x="0.825" data-y="0.225"><i></i><span><b>UB City</b>Bangalore’s own little Empire State Building.</span></button><button class="blr-city__spot" type="button" data-x="0.925" data-y="0.434"><i></i><span><b>Namma Metro</b>The quickest way across town. Wait for the next train.</span></button><button class="blr-city__spot" type="button" data-x="0.925" data-y="0.55"><i></i><span><b>Cubbon Park</b>About 300 acres of old trees in the middle of the city.</span></button><button class="blr-city__spot" type="button" data-x="0.138" data-y="0.665"><i></i><span><b>Pink trumpet trees</b>They turn whole streets pink early in the year.</span></button>
       <p class="blr-city__tip">Look around. Tap an auto and it answers.</p>
       <span class="blr-city__beep" aria-hidden="true" hidden></span>
       <div class="blr-city__bar"><button class="blr-city__exit" type="button">Back to the window</button><button class="blr-city__light" type="button">Night</button><button class="blr-city__mute" type="button">Mute</button></div>
     </div>
   </div>
-  <script src="/assets/window-street.js" defer></script><script src="/assets/window.js" defer></script><script src="/assets/board.js" defer></script><script src="/assets/trip.js" defer></script>
+  <script src="/assets/window-street.js" defer></script><script src="/assets/window.js" defer></script><script src="/assets/board.js" defer></script><script src="/assets/trip.js" defer></script><script src="/assets/cats.js" defer></script>
   <h1 aria-label="I make complicated work feel calm, simple, clear, fast and human."><span aria-hidden="true">I make complicated work feel <span class="swap"><span class="swap__w is-on">calm.</span><span class="swap__w">simple.</span><span class="swap__w">clear.</span><span class="swap__w">fast.</span><span class="swap__w">human.</span></span></span></h1>
   <script src="/assets/hero.js" defer></script>
   <p class="hero__intro">Senior product designer, <strong>12+ years</strong>. I build design systems, in Figma or straight in code, and use AI to turn them into working products fast.</p>
@@ -81,7 +82,6 @@
     <span class="cv__pocket"><b class="cv__name">Download my CV</b><small>PDF, 2 pages</small></span>
    </a><span class="cv__said sr" role="status"></span></div>
 </div><div class="blr-sheet" aria-hidden="true"></div><div class="blr-cover" aria-hidden="true"></div></section>
-<section class="results" aria-label="Results"><div class="wrap"><ul><li><b>25%</b><span>more successful payments, after a payment page redesign I worked on at Kindred Group</span></li><li><b>15%</b><span>less drop-off on that same page</span></li><li><b>4.9</b><span>on Google Play for Wardio, the app I designed and build myself</span></li></ul></div></section>
 <section class="section" id="work" aria-labelledby="wk"><div class="wrap">
   <h2 class="section-title" id="wk">Selected work</h2>
   <div class="board"><div class="board__felt">
@@ -147,6 +147,13 @@
     <p class="pinned__go"><span class="pinned__read">Read the case study</span></p>
     <p class="pinned__foot">UN agencies</p>
    </article>
+   <article class="pinned "><i class="pinned__pin" aria-hidden="true"></i>
+    <div class="pinned__pic"><div class="un__img un__img--team-roster"><img src="/assets/team-roster/tr-table.webp" alt="TeamOne roster: a table of digital experts with skills, languages, region and the date each is next available." width="2000" height="1250" loading="lazy" decoding="async"></div></div>
+    <div class="pinned__body"><h3><a href="/work/team-roster">TeamOne, the internal roster</a></h3><p>Find UNICEF’s own digital experts by skill, and see who is free, from which week and for how much of it. Designed around two people: the one who staffs the work, and the expert.</p></div>
+    
+    <p class="pinned__go"><span class="pinned__read">Read the case study</span></p>
+    <p class="pinned__foot">UNICEF</p>
+   </article>
   </div></div>
 </div></section>
 
@@ -187,21 +194,13 @@
       <div class="post__plate"><small>Next collection</small><b>When you post</b></div>
     </div>
     <div class="post__layer" aria-hidden="true"></div>
-    <div class="post__bird" aria-hidden="true" hidden></div>
+    <div class="post__air" aria-hidden="true"><div class="post__bird" hidden></div></div>
     <div class="post__address" hidden><span class="post__by">By parakeet post</span><b>Srikanth Gowda</b><span>Bangalore, India</span><img src="/assets/letter/stamp.webp" alt="" width="150" height="184" loading="lazy"></div>
   </div>
-  <p class="post__hint"><span class="post__hint-drag">Write a line, then drag the letter to the box.</span><span class="post__hint-tap">Write a line, then post it.</span> The parakeet takes it from there.</p>
+  <p class="post__hint"><span class="post__hint-drag">Write a line, then drag the letter to the box.</span><span class="post__hint-tap">Write a line, then post it.</span> The parakeet brings it up to me.</p>
   <p class="post__else">Or write to <a href="mailto:srikanthrajj@gmail.com">srikanthrajj@gmail.com</a><button type="button" data-copy>Copy</button></p>
 </div></section>
-<footer class="foot" aria-label="Site footer">
-  <div class="wrap foot__in">
-    <div class="foot__me">&copy; 2026 Srikanth Gowda<span class="visits" hidden></span></div>
-    <nav class="foot__links" aria-label="Footer">
-      <a href="/#work">Work</a>
-      <button type="button" data-foot-top>Back to top</button>
-    </nav>
-  </div>
-</footer>
+<footer class="foot"><div class="foot__me"><span class="visits" hidden></span></div></footer>
 </main>
 <button type="button" class="totop" aria-label="Back to top" hidden>
   <svg class="totop__ring" viewBox="0 0 48 48" aria-hidden="true"><circle class="totop__track" cx="24" cy="24" r="21"/><circle class="totop__fill" cx="24" cy="24" r="21"/></svg>

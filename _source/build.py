@@ -13,10 +13,21 @@ FAVICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox
            "%3Ccircle cx='22' cy='10' r='4' fill='%232F48F5'/%3E%3C/svg%3E")
 
 
-def head(title, desc, script="", home=False, path="/", listed=True):
-    js = f'<script src="/assets/{script}" defer></script>' if script else ""
+# The parts of the film ask for each other one after the other. This way they all start at once.
+# The files of the film, in the order it needs them. The other pages fetch them in the background (assets/hello.js). The music isn't among them.
+FILM = ("world.js kit.js me.js cats.js walk.js street.js lens.js three.min.js me.bin face.webp cats.bin cats.webp props.bin about.js about.css start.webp start-tall.webp "
+        "poses.js terrace.js desk.js table.js home.js sound.js screens/work.webp screens/window.webp /assets/window/paint-day.webp /assets/window/paint-night.webp")
+ABOUT_AHEAD = "".join(f'\n<link rel="modulepreload" href="/assets/about/{f}.js">' for f in ("world", "kit", "me", "cats", "walk", "street", "lens", "three.min")) + "".join(f'\n<link rel="preload" as="fetch" crossorigin href="/assets/about/{f}.bin">' for f in ("me", "cats", "props"))
+
+
+def head(title, desc, script=(), home=False, path="/", listed=True, style="", about=False):
+    js = "".join(f'<script src="/assets/{s}" defer></script>' for s in ([script] if isinstance(script, str) and script else script))
+    # The street of the About page has no pictures to enlarge, no letter and no window.
+    scripts = "\n".join(f'<script src="/assets/{s}.js" defer></script>' for s in ([] if about else ["lightbox", "peek", "cv", "site", "window-sound", "room", "letter"]))
+    if not about:
+        scripts += f'\n<script src="/assets/hello.js" data-film="{FILM}" defer></script>'
     # Every page is the same room: a warm wall, and the place, time and weather under the name.
-    brand = '<div class="place"><a class="brand" href="/">Srikanth Gowda</a><p>Bangalore, India</p><p class="place__time"></p><p class="place__sky"></p></div>'
+    brand = '<div class="place"><a class="brand" href="/">Srikanth Gowda</a><p>Bangalore, India</p>' + ("" if about else '<p class="place__time"></p><p class="place__sky"></p>') + ("" if home else f'<a class="place__home" href="/">{CHEV_L}Back to home</a>') + "</div>"
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -40,26 +51,21 @@ def head(title, desc, script="", home=False, path="/", listed=True):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css">
-<script src="/assets/pages.js" data-until="#{"unicef" if home else "story"}"></script>
-<script src="/assets/lightbox.js" defer></script>
-<script src="/assets/peek.js" defer></script>
-<script src="/assets/cv.js" defer></script>
-<script src="/assets/site.js" defer></script>
-<script src="/assets/window-sound.js" defer></script>
-<script src="/assets/room.js" defer></script>
-<script src="/assets/letter.js" defer></script>
-{js}{room_gate(home)}
+{f'<link rel="stylesheet" href="/assets/{style}">' + chr(10) if style else ""}<script src="/assets/pages.js" data-until="#{"unicef" if home else "day" if about else "story"}"></script>
+{scripts}
+{js}{room_gate(home)}{ABOUT_AHEAD if about else ""}
 </head>
-<body class="room">
+<body class="room{" about" if about else ""}">
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-head"><div class="wrap">
   {brand}
   <nav class="nav" aria-label="Main">
     <a class="nav__work" href="/#work">Work</a>
+    <a class="nav__about" href="/about"{' aria-current="page"' if about else ""}>{"" if about else '<span class="nav__face" aria-hidden="true"></span>'}About<span class="nav__me"> me</span>{"" if about else '<span class="sr">, my day as a short 3D film</span>'}</a>
     <a class="nav__contact" href="/#contact">Contact</a>
     <a class="nav__cv" href="/assets/cv/Srikanth_Resume.pdf" download="Srikanth_Resume.pdf" aria-label="Download my CV">CV</a>
   </nav>
-</div>{cv("cv-spot--head")}</header>
+</div>{"" if about else cv("cv-spot--head")}</header>
 <main id="main">
 """
 
@@ -80,7 +86,8 @@ VERCEL = """{
     { "source": "/assets/cv/(.*)", "has": [{ "type": "header", "key": "x-vercel-ip-country", "value": "^(BLOCKED)$" }], "destination": "/unavailable", "permanent": false }
   ],
   "headers": [
-    { "source": "/assets/cv/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] }
+    { "source": "/assets/cv/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
+    { "source": "/assets/(about|hello)/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=600" }] }
   ]
 }
 """.replace("BLOCKED", BLOCKED).replace("PREVIEWS", PREVIEWS)
@@ -103,7 +110,7 @@ p { margin: 0; color: #5b5347; }
 
 
 def cv(where=""):
-    """Download my CV: a paper pocket with the first page sticking out. assets/cv.js folds the page into a plane."""
+    """Download my CV: a paper pocket with the first page sticking out. assets/cv.js drops the page into a slot at the bottom of the screen."""
     return f"""<div class="cv-spot {where}"><a class="cv" href="/assets/cv/Srikanth_Resume.pdf" download="Srikanth_Resume.pdf">
     <span class="cv__sheet"><img src="/assets/cv/page.webp" alt="" width="330" height="467" decoding="async"></span>
     <span class="cv__pocket"><b class="cv__name">Download my CV</b><small>PDF, 2 pages</small></span>
@@ -148,21 +155,13 @@ CONTACT = f"""
       <div class="post__plate"><small>Next collection</small><b>When you post</b></div>
     </div>
     <div class="post__layer" aria-hidden="true"></div>
-    <div class="post__bird" aria-hidden="true" hidden></div>
+    <div class="post__air" aria-hidden="true"><div class="post__bird" hidden></div></div>
     <div class="post__address" hidden><span class="post__by">By parakeet post</span><b>Srikanth Gowda</b><span>Bangalore, India</span><img src="/assets/letter/stamp.webp" alt="" width="150" height="184" loading="lazy"></div>
   </div>
-  <p class="post__hint"><span class="post__hint-drag">Write a line, then drag the letter to the box.</span><span class="post__hint-tap">Write a line, then post it.</span> The parakeet takes it from there.</p>
+  <p class="post__hint"><span class="post__hint-drag">Write a line, then drag the letter to the box.</span><span class="post__hint-tap">Write a line, then post it.</span> The parakeet brings it up to me.</p>
   <p class="post__else">Or write to <a href="mailto:{EMAIL}">{EMAIL}</a><button type="button" data-copy>Copy</button></p>
 </div></section>
-<footer class="foot" aria-label="Site footer">
-  <div class="wrap foot__in">
-    <div class="foot__me">&copy; 2026 Srikanth Gowda<span class="visits" hidden></span></div>
-    <nav class="foot__links" aria-label="Footer">
-      <a href="/#work">Work</a>
-      <button type="button" data-foot-top>Back to top</button>
-    </nav>
-  </div>
-</footer>
+<footer class="foot"><div class="foot__me"><span class="visits" hidden></span></div></footer>
 </main>
 <button type="button" class="totop" aria-label="Back to top" hidden>
   <svg class="totop__ring" viewBox="0 0 48 48" aria-hidden="true"><circle class="totop__track" cx="24" cy="24" r="21"/><circle class="totop__fill" cx="24" cy="24" r="21"/></svg>
@@ -966,13 +965,12 @@ RALT = {
  "roster-admin": "Admin experts management. Totals by country and region, sort by fee, availability or missions, and a table of every expert.",
  "roster-add": "Add expert form with five tabs: basic info, experience, skills and languages, education, attachments, plus bulk upload.",
  "roster-layouts": "Four home page directions for REACH side by side, from a photo-led layout to a flat blue sentence-style search.",
- "roster-table": "Experts Roster table view. Quick search and grouped filters on the left. Counters for total experts, experts in scope, countries and languages. A table of experts with country, email, practice area, programme, languages, region, and Email and View buttons on each row.",
 }
 
 
 def rshot(name, lazy=True):
     ld = ' loading="lazy"' if lazy else ''
-    w, h = {"roster-layouts": (1600, 1005), "roster-home-v4": (1600, 867), "roster-table": (1024, 523)}.get(name, (1600, 1000))
+    w, h = {"roster-layouts": (1600, 1005), "roster-home-v4": (1600, 867)}.get(name, (1600, 1000))
     return f'<img class="wshot wshot--light" src="/assets/roster/{name}.webp" alt="{RALT[name]}" width="{w}" height="{h}"{ld} decoding="async">'
 
 
@@ -980,24 +978,6 @@ def rfig(names, cap):
     imgs = "".join(f'<a href="/assets/roster/{n}.webp">{rshot(n)}</a>' for n in names)
     cls = "mfig mfig--pair" if len(names) > 1 else "mfig"
     return f'<figure class="{cls}"><div class="mfig__imgs">{imgs}</div><figcaption>{cap}</figcaption></figure>'
-
-
-# Interactions on the roster table, as hotspots on the screenshot (x %, y %, title, text)
-ROSTER_HOTSPOTS = [
- (19.1, 1.9, "Roster menu", "One menu in the header to move between rosters."),
- (15.2, 15.5, "Quick search", "Type a name, skill or keyword and press Enter."),
- (17.4, 22.8, "Filters in three groups", "Expertise, then experience, then extras like emergency work and past UNICEF work. The order follows how people decide. Reset all clears everything at once."),
- (55.0, 21.6, "Live count", "Experts in scope updates as you filter, so you see the effect of each choice before reading a single row."),
- (96.6, 13.4, "Table or cards", "A table for comparing people side by side. Cards for browsing."),
- (22.2, 33.6, "Select rows", "Tick rows, or tick the header to select all, and act on several experts at once."),
- (61.5, 41.1, "Tags that fold", "Long tag lists fold into +1 or +2, so every row keeps the same height and the table stays easy to scan."),
- (93.5, 39.4, "Act from the row", "Email and View on every row. Contact an expert without opening the profile first."),
-]
-
-
-def roster_afig():
-    return afig(rshot("roster-table"), ROSTER_HOTSPOTS,
-                'The table view, with each interaction numbered. <a href="/assets/roster/roster-table.webp">Open full size</a>')
 
 
 ROSTER_STEPS = [
@@ -1030,7 +1010,7 @@ def proto_embed(url, host, title, page_h, interactive=True):
 
 MOCK_ROSTER = f'<div class="stage stage--wide stage--embed">{proto_embed(ROSTER_PROTO, "experts-roster.netlify.app", "REACH, the Experts Roster prototype, version 4", 3286, interactive=False)}</div>'
 
-ROSTER_CASE = dict(slug="experts-roster", back="/#unicef", q="Who's the right expert for this job?",
+ROSTER_CASE = dict(slug="experts-roster", q="Who's the right expert for this job?",
   dek="REACH, a way for UNICEF teams to find vetted experts fast",
   meta="UNICEF, through Advance Solutions. Appreciated by UNICEF's roster teams. 2026.",
   facts=[("Role", "Senior UX designer"), ("Client", "UNICEF, through Advance Solutions"), ("Built as", "Working prototype in code, with AI tools"), ("Result", "Appreciated by UNICEF's roster teams")],
@@ -1054,8 +1034,7 @@ ROSTER_CASE = dict(slug="experts-roster", back="/#unicef", q="Who's the right ex
    ("How did you pick the look?", "<p>I designed four home page directions and built all of them, with a small layout switch so anyone can flip between them in the live prototype.</p><p>The latest one turns search into a sentence: find experts in any field, who speak any language, based anywhere. Flat UNICEF blue, big type, one clear action.</p>"),
    ("FIG", rfig(["roster-layouts"], "Four directions for the home page, all built and clickable.")),
    ("STAGE", "Design the working tool"),
-   ("What if you need to compare many experts?", "<p>Cards are good for browsing. But with a long list, you want to see people side by side. So results also come as a table: one row per expert, with country, practice area, programme, languages and region in columns.</p><p>Every part of the screen has one job. Here is what each interaction is for.</p>"),
-   ("FIG", roster_afig()),
+   ("What if you need to compare many experts?", "<p>Cards are good for browsing. But with a long list, you want to see people side by side. So results also come as a table: one row per expert, with country, practice area, programme, languages and region in columns.</p>"),
    ("And the people who run the roster?", "<p>They get their own admin side. Every expert sits in one table they can sort by fee, availability or missions. New experts can be added one at a time in five short tabs, or uploaded in bulk, with the option to send a welcome email.</p>"),
    ("FIG", rfig(["roster-admin", "roster-add"], "Left: managing the roster. Right: adding an expert in five short steps.")),
    ("Anything easy to miss?", "<p>Two small things I care about. Before anyone engages an expert, a short note reminds them that UNICEF's recruitment and procurement rules still apply. And every photo is openly licensed, with a credits page that says the people shown are not real experts.</p>"),
@@ -1336,7 +1315,6 @@ TRAVEL_CASE = dict(slug="travel", q="Is it approved? Where's my money?",
   meta="Advance Solutions, for UN agencies. In design, 2026.",
   facts=[("Role", "Senior UI/UX designer: research, flows, interface"), ("Client", "UN agencies, through Advance Solutions"), ("Platform", "ServiceNow"), ("Status", "In design. Requests done, claims next")],
   mock=TE_HERO, cap="Real screens from the design file. People, trips and amounts are sample data.",
-  back="/#unicef",
   staged=True, stage_word="Part",
   short=["Staff at UN agencies plan trips, get them approved, book, and claim back what they spent, all in one portal on ServiceNow.",
          "The old portal was organised by team. People think in questions: is it approved, do I need to claim, where is my money?",
@@ -1382,6 +1360,110 @@ TRAVEL_CASE = dict(slug="travel", q="Is it approved? Where's my money?",
   ])
 
 
+# ---------------------------------------------------------------- TeamOne, the internal roster
+
+TR_ALT = {
+ "tr-table": "TeamOne roster as a table. Ten experts with country, technology, functional area, languages, region and the date they are next available. Two of them are ticked, and a bar at the bottom offers to email both.",
+ "tr-free": "The roster filtered to people who are available. Three of ten experts are left, and the filter shows as a tag above the list.",
+ "tr-cards": "The same roster as cards, each with rating, place, years of experience, top skills, and buttons to view the profile or make contact.",
+ "tr-profile": "An expert's profile on the availability tab: 50% utilised, two active projects, next available on 21 December 2026, and a month calendar coloured by how busy each day is.",
+ "tr-skills": "An expert's profile on the technical skills tab: Azure at expert level, ServiceNow and DevOps at advanced, and three certificates.",
+ "tr-me": "The Digital Advisor's own page: 50% utilised, two projects, four open weeks, a month calendar in yellow, green and red, and a panel to update a week.",
+ "tr-edit": "Editing a profile. Every skill has a level from beginner to expert, picked with one click.",
+}
+
+
+def tr_shot(name, lazy=True, cls="wshot"):
+    ld = ' loading="lazy"' if lazy else ''
+    return f'<img class="{cls}" src="/assets/team-roster/{name}.webp" alt="{TR_ALT[name]}" width="2000" height="1250"{ld} decoding="async">'
+
+
+# The two sides in one picture: the panel where an expert sets a week, over the table where that date shows up.
+TR_HERO = f"""<div class="stage stage--te stage--tr"><div class="te-hero">
+ {tr_shot("tr-table", lazy=False, cls="te-hero__shot")}
+ <span class="tr-hit" aria-hidden="true"></span>
+ <img class="tr-week" src="/assets/team-roster/tr-week.webp" alt="The panel where an expert sets a week: which week, project work, partly available, fully available or on leave, and a percentage." width="796" height="1028" decoding="async">
+</div><script src="/assets/te.js" defer></script></div>"""
+
+TR_ICON = {
+ "lead": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>',
+ "expert": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M9 15l2 2 4-4"/></svg>',
+}
+TR_PEOPLE = [
+ ("lead", "Primary Digital Advisor", "Finds the expert and staffs the work", "Who can do this, and when are they free?",
+  ["Search by name, skill or certificate", "Filters for availability, workload, skills, region and language", "A table to compare, cards to browse", "Every profile with levels, certificates and a calendar", "One email to several people at once"]),
+ ("expert", "Digital Advisor", "Is the expert", "Does the roster show my time and skills as they really are?",
+  ["The month in colour: free, partly free, booked, on leave", "One panel to change a week", "Skills with four levels, from beginner to expert", "Certificates in one place", "How full the calendar is, and how many weeks are open"]),
+]
+
+
+def tr_people():
+    cards = "".join(
+        f'<li class="ps__p is-first" style="--i:{i}"><div class="ps__top"><span class="ps__av" aria-hidden="true">{TR_ICON[k]}</span><div><h3>{role}</h3><p class="ps__role">{job}</p></div></div>'
+        f'<p class="ps__ask">{ask}</p><ul class="ps__has">{"".join(f"<li>{x}</li>" for x in has)}</ul></li>'
+        for i, (k, role, job, ask, has) in enumerate(TR_PEOPLE))
+    return f"""<figure class="ps ps--two" data-te>
+ <ul class="ps__grid">{cards}</ul>
+ <figcaption>The question each of them brings, and what the app gives them for it.</figcaption>
+</figure>"""
+
+
+# Picture, name, text, and where the picture zooms in: the spot that stays put (x %, y %) and how much.
+TR_LEAD = [
+ ("tr-free", "Narrow it down", "Filters start with what matters most for staffing: who is free, and how much of their week is taken. Then skills, team, experience and language. Here one filter takes ten people to three, and it stays in sight as a tag.", 0, 50, 1.38),
+ ("tr-cards", "Compare or browse", "The table puts people side by side. The cards are for browsing: rating, place, years of experience and top skills, with the profile one click away.", 100, 78, 1.27),
+ ("tr-profile", "Check the calendar", "The profile shows how full someone is, what they are working on and the date they are next free, with the month in colour underneath.", 50, 100, 1.22),
+ ("tr-table", "Write to all of them", "Tick the people who fit and send one email to all of them, instead of opening every profile.", 100, 100, 1.27),
+]
+TR_EXPERT = [
+ ("tr-me", "See the month", "The first thing on the page is their own time. Green is free, yellow is partly free, red is booked. The ring at the top says how full they are.", 12, 100, 1.62),
+ ("tr-me", "Change a week", "Pick the week, say what it is, set the percentage. That is the whole job, so it can be done between two meetings.", 100, 95, 1.7),
+ ("tr-edit", "Keep skills honest", "Every skill has four levels to choose from, with the date of the last update next to them.", 50, 95, 1.35),
+ ("tr-skills", "Look at it from outside", "This is what the person who staffs the work sees: levels, certificates and the same calendar.", 50, 60, 1.22),
+]
+
+
+def tr_flow(key, label, steps):
+    tabs, panels = [], []
+    for k, (pic, name, text, x, y, z) in enumerate(steps):
+        on, i = k == 0, f"{key}-{k + 1}"
+        tabs.append(f'<button type="button" role="tab" id="ft-{i}" aria-controls="fp-{i}" aria-selected="{"true" if on else "false"}" tabindex="{0 if on else -1}"><span class="feat__n">{k + 1}</span><b>{name}</b></button>')
+        panels.append(f'<div class="feat__panel{" is-on" if on else ""}" role="tabpanel" id="fp-{i}" aria-labelledby="ft-{i}"{"" if on else " hidden"}>'
+                      f'<a class="feat__img" href="/assets/team-roster/{pic}.webp" style="--x:{x}%;--y:{y}%;--z:{z}">{tr_shot(pic, cls="feat__shot")}</a>'
+                      f'<p><b>{name}.</b> {text}</p></div>')
+    return f"""<figure class="feat feat--flow feat--auto">
+ <div class="feat__tabs" role="tablist" aria-label="{label}">{''.join(tabs)}</div>
+ <div class="feat__stage">{''.join(panels)}</div>
+ <script src="/assets/feat.js" defer></script>
+</figure>"""
+
+
+TEAM_CASE = dict(slug="team-roster", q="Who's free, and from when?",
+  dek="TeamOne, a roster for finding UNICEF's own digital experts and planning their time",
+  meta="UNICEF, through Advance Solutions. Working prototype, 2026.",
+  facts=[("Role", "Senior UX designer"), ("Client", "UNICEF, through Advance Solutions"), ("Built as", "Working prototype in code"), ("Made for", "Primary Digital Advisors and Digital Advisors")],
+  mock=TR_HERO, project="https://internal-roster-v1.netlify.app/", project_label="View prototype",
+  cap="Real screens from the prototype. People, ratings and dates are sample data.",
+  staged=True, stage_word="Part",
+  short=["UNICEF's digital experts sit in country offices, regional hubs and headquarters. When a programme needs one, a name is only half of the answer. The other half is time.",
+         "TeamOne puts both in one place: skills and certificates you can check, and a calendar that says who is free, from which week, and for how much of it.",
+         "It's designed around two people. One staffs the work, so they search, compare and get in touch. The other is the expert, who keeps their own weeks and skills up to date."],
+  talk=[
+   ("STAGE", "Two people, one calendar"),
+   ("What is it?", "<p>TeamOne is how UNICEF brings its digital experts together: country offices, regional hubs and headquarters working as one team. This is the roster behind it, where you find the right person and see when they have time.</p>"),
+   ("How is it different from the Experts Roster?", "<p>The Experts Roster answers who is right for a job. This one starts from the people already on the team, and answers the next question: when can they start, and how much of their week is left?</p>"),
+   ("Who is it for?", "<p>Two people, mainly. The Primary Digital Advisor has programmes to staff. The Digital Advisor is the expert who gets asked.</p><p>There is a lighter third role, the end user in a country office, who browses the roster and asks for support. So the app starts with one question, which of these are you, and opens the right view. You can switch at any time from the header.</p>"),
+   ("FIG", tr_people()),
+   ("PULL", "A roster is only as good as the last time somebody updated it."),
+   ("STAGE", "For the person who staffs the work"),
+   ("What do they do all day?", "<p>They match a need to a person, against the clock. So every row in the roster ends with a date: available now, or the day someone is free again. And four numbers at the top say how many are free in the next 30 days, partly free, fully booked or on leave.</p>"),
+   ("FIG", tr_flow("tl", "How a Primary Digital Advisor finds someone", TR_LEAD)),
+   ("STAGE", "For the expert"),
+   ("Why would an expert keep it up to date?", "<p>Because it's quick, and because it's about them. Their page opens on their own month, not on a form. Changing a week takes three choices, and the panel says what happens next: managers can now find and book you.</p>"),
+   ("FIG", tr_flow("te", "How a Digital Advisor keeps their time and skills up to date", TR_EXPERT)),
+  ])
+
+
 CASES = [
  dict(slug="wardio", q="What if the patient came back tomorrow?",
   dek="Wardio, a virtual hospital ward that helps MBBS students learn by making real decisions",
@@ -1422,6 +1504,7 @@ CASES = [
  HS_CASE,
  ROSTER_CASE,
  TRAVEL_CASE,
+ TEAM_CASE,
  dict(slug="field-it", script="map.js", q="What does a site manager need in the first five seconds?",
   dek="An IT operations portal for a UN agency's field offices",
   meta="Advance Solutions, portal redesign. 2026.",
@@ -1466,6 +1549,186 @@ def decisions_block(items):
     return f'''<section class="learned learned--first" aria-labelledby="dc"><h2 id="dc">The decisions that mattered</h2><ul class="learned__grid">{cells}</ul></section>'''
 
 
+# ---------------------------------------------------------------- the talks
+# Press his portrait on a case page and he explains the project in his own voice, while the pictures move to what he names.
+# The words and cues are in talk_<slug>.json, the times in talk_<slug>_times.json (made by art/talk.py). Behaviour: assets/talk.js.
+# The pictures for Wardio are below, for the others in talk_<slug>.py, with their styles in assets/talk-<slug>.css.
+# What the last button of a talk leads to, beside "Read the full story".
+TALK_LAST = {"wardio": (PLAY, "See it on Google Play"), "illuminaite": ("project", "Open the live demo"), "mitra": ("project", "View prototype")}
+
+def screen_piece(name, x, y, w, h, r, cls="", alt="", inner=""):
+    """A piece of a real screen, cut out along the edges of one of its own cards (r is how round its corners are) and shown bigger. Measured on the screen at 480 by 1046."""
+    return (f'<div class="tk-cut {cls}" style="aspect-ratio:{w}/{h};border-radius:{100 * r / w:.2f}%/{100 * r / h:.2f}%"><img src="/assets/wardio/{name}.webp" alt="{alt}" width="720" height="1569" loading="lazy" decoding="async" '
+            f'style="width:{48000 / w:.3f}%;left:{-100 * x / w:.3f}%;top:{-100 * y / h:.3f}%">{inner}</div>')
+
+
+def spot(name, x, y):
+    """Where his pointer goes, in percent of the thing it sits in."""
+    return f'<i class="tk-spot" data-spot="{name}" style="left:{x:.1f}%;top:{y:.1f}%"></i>'
+
+
+def talk_phone(name, cls="", lit="", spots=()):
+    """A whole screen in its phone. Spots are measured on the screen at 480 by 1046, and moved in by the frame."""
+    marks = "".join(spot(n, 3.4 + 93.2 * x / 480, 1.6 + 96.8 * y / 1046) for n, x, y in spots)
+    return f'<div class="tk-phone {cls}"{f""" data-lit="{lit}" """ if lit else ""}>{shot(name)}{marks}</div>'
+
+
+def talk_pictures(slug):
+    """The pictures in the order he talks about them: name, ground, and what is in it."""
+    import importlib, sys, types
+    if slug == "wardio":
+        return talk_pictures_wardio()
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+    return importlib.import_module(f"talk_{slug}").pictures(types.SimpleNamespace(**globals()))
+
+
+def talk_pictures_wardio():
+    """The pictures in the order he talks about them. Only what is on this page: the real screens, the survey, the reviews and lines from the story."""
+    said = {q: a for q, a in next(c for c in CASES if c["slug"] == "wardio")["talk"]}
+    survey = {label: n for _, rows in SURVEY for label, n, _ in rows}
+    flagged = "A wrong call is flagged as an unsafe choice, with the reason why."
+    fails = ["Invented citations", "Made-up mechanisms", "Steps in the wrong order"]
+    read = ["Students asked for a study plan.", "In real use, nobody opened the app at night to read one."]
+    pull = ["Students said they wanted a plan.", "What kept them coming back was a patient."]
+    learned = next(c for c in CASES if c["slug"] == "wardio")["learned"][0][1]
+    # These are lines from the page. If they change there, they have to change here.
+    assert flagged in said["What does a session feel like?"] and ", ".join(fails).lower() in said["And the AI parts?"].lower()
+    assert all(r in learned for r in read) and " ".join(pull) == said["PULL"]
+
+    def asked(label, *spots):
+        n = survey[label]
+        return (f'<div class="tk-count"><p class="tk-count__n"><b>{n}</b> of 9</p><div class="tk-count__dots">{survey_dots(n, True)}{"".join(spot(name, x, 60) for name, x in spots)}</div>'
+                f'<p class="tk-count__what">{label}</p></div>')
+    cells = {n: (n, d, t) for n, d, t in REVIEWS}
+    reviews = "".join(review_cell(*cells[n], 3) for n in ("Omkar D.", "Akshaya J.", "Omkar N."))
+    riya = dict(x=19.5, y=136.9, w=441, h=98.2, r=23.4)
+    return [
+        ("open", "ward", talk_phone("history-chat", "tk-phone--side") + talk_phone("ward-home", "tk-phone--mid", spots=[("open.top", 240, 178), ("open.bed", 250, 640)]) + talk_phone("discharge", "tk-phone--side")),
+        ("made", "paper", talk_phone("exam") + talk_phone("viva", spots=[("made.a", 250, 470)]) + talk_phone("patients") + talk_phone("ask-answer", spots=[("made.b", 250, 420)]) + talk_phone("logbook")),
+        ("study", "clay", f'<figure>{talk_phone("timer", spots=[("study.timer", 386, 300)])}<figcaption>Study timer, in the app today</figcaption></figure>'
+                          f'<figure>{talk_phone("logbook")}<figcaption>Logbook, in the app today</figcaption></figure>'),
+        ("survey", "dark", '<div class="tk-survey" data-lit="nine plan"><p class="tk-survey__k">Student survey, July to August 2026</p>'
+                           f'<p class="tk-survey__lead">9 MBBS students, most in their clinical years. Every dot is one student.</p>'
+                           f'<div class="tk-survey__rows">{asked("Want AI-made study plans", ("survey.nine", 95), ("survey.seven", 73))}{asked("Expect today" + chr(39) + "s study plan first when they open an app")}</div>'
+                           '<p class="tk-survey__note">Nine answers is a small sample, so I read them as signals, not proof.</p></div>'),
+        ("night", "night", f'<p class="tk-words"><span data-lit="asked">{read[0]}</span> <span data-lit="nobody">{read[1]}</span></p>'),
+        ("patient", "peach", screen_piece("history-chat", 28, 586, 394, 182, 16, "tk-cut--said", "Karthik answers in the history step: he fell asleep around 2 AM in a wooden chair with his right arm over the backrest, and at 9 AM the wrist was hanging limp.")
+                             + screen_piece("patients", 20.2, 440.9, 439.6, 148.2, 22, "tk-cut--karthik", "A patient card: Karthik, a 24-year-old man. Wrist Drop After a Night Out. Beginner, 10 minutes.", spot("patient.face", 13, 84))),
+        ("ward", "sage", talk_phone("ward-home") + screen_piece("ward-home", 19.5, 407.5, 441, 406, 14, "tk-cut--bed", "", spot("ward.bed", 52, 64))),
+        ("pick", "paper", talk_phone("patients", lit="pick", spots=[("pick.row", 431, 520)]) + talk_phone("history-chat", lit="ask", spots=[("pick.ask", 418, 340)])),
+        ("check", "sage", talk_phone("exam", lit="examine", spots=[("check.wrist", 240, 402)]) + talk_phone("lab", lit="lab", spots=[("check.lab", 411, 428)])),
+        ("treat", "peach", talk_phone("treatment") + f'<div class="tk-beside">{screen_piece("treatment", 35.6, 399.8, 409.4, 103.3, 25.2, "tk-cut--row", "", spot("treat.tick", 93, 70))}'
+                           f'<p class="tk-line" data-lit="flag">{flagged}{spot("treat.flag", 30, 106)}</p></div>'),
+        ("back", "clay", talk_phone("ward-home") + f'<div class="tk-beside">{screen_piece("ward-home", **riya, cls="tk-cut--row", inner=spot("back.riya", 71, 74))}'
+                         '<p class="tk-line">This time it is Riya, back for her review. The ward remembers her.</p></div>'),
+        ("outcome", "paper", talk_phone("discharge", lit="right", spots=[("outcome.right", 425, 800)]) + talk_phone("discharged", lit="file", spots=[("outcome.file", 445, 306)])),
+        ("tutor", "dark", talk_phone("ask-thinking", lit="think", spots=[("tutor.think", 452, 392)]) + talk_phone("ask-answer", lit="answer", spots=[("tutor.answer", 440, 352)])),
+        ("fails", "clay", '<div class="tk-sheet" data-lit="fails"><p>I stress-tested it on tough clinical topics and logged how it fails:</p><ul>'
+                          + "".join(f"<li>{f}</li>" for f in fails) + f'</ul>{spot("fails.list", 62, 52)}</div>'),
+        ("source", "dark", talk_phone("ask-sources") + screen_piece("ask-sources", 15.5, 128, 450, 349, 24, "tk-cut--source", "", spot("source.book", 69, 60))),
+        ("play", "paper", f'<div class="tk-play"><div class="tk-play__score"><b>4.9{spot("play.score", 90, 84)}</b><span>{STARS5}on Google Play</span><img src="{BADGE}" alt="" width="646" height="250" loading="lazy" decoding="async"></div>'
+                          f'<div class="tk-play__said">{reviews}</div></div>'),
+        ("end", "sage", f'<div class="tk-end" data-lit="plan"><p class="tk-line">{pull[0]}</p><div class="tk-end__card">{asked("Want AI-made study plans", ("end.plan", 73))}</div></div>'
+                        f'<div class="tk-end" data-lit="patient"><p class="tk-line">{pull[1]}</p>{screen_piece("ward-home", **riya, cls="tk-cut--row", alt="Riya is back for follow-up. Review date today, in OPD.", inner=spot("end.patient", 71, 74))}</div>'),
+    ]
+
+
+def talk_data(slug):
+    """The words with their times. None as long as there is no recording, or there are no pictures for it."""
+    import json
+    here = pathlib.Path(__file__).resolve().parent
+    words, times = here / f"talk_{slug}.json", here / f"talk_{slug}_times.json"
+    if not words.exists() or not times.exists() or (slug != "wardio" and not (here / f"talk_{slug}.py").exists()):
+        return None
+    words, times = json.loads(words.read_text(encoding="utf-8")), json.loads(times.read_text(encoding="utf-8"))
+    if "say" not in times or not times.get("photo"):
+        return None
+    say, cues, k = [], [], 0
+    for i, part in enumerate(words["parts"]):
+        for n, c in enumerate(part["say"]):
+            assert k < len(times["say"]) and len(times["say"][k]["words"]) == len(c["text"].split()), f'The words of the talk have changed at "{c["text"]}". Run art/talk.py with the recording again.'
+            t = times["say"][k]
+            plain = [w.strip(".,!?:;").lower() for w in c["text"].split()]
+            say.append(dict(part=i, start=t["start"], text=c["text"], head=c.get("head") or (part["head"] if n == 0 else None)))
+            for cue in c.get("cues", []):
+                word, _, nth = cue.get("at", "").partition("#")
+                at = t["start"]
+                if word:
+                    hits = [j for j, w in enumerate(plain) if w == word.lower()]
+                    assert len(hits) >= int(nth or 1), f'The talk has no word "{cue["at"]}" in "{c["text"]}"'
+                    at = t["words"][hits[int(nth or 1) - 1]]
+                cues.append(dict(at=at, **{a: cue[a] for a in ("show", "point", "lit") if a in cue}))
+            k += 1
+    assert k == len(times["say"]), "The talk has fewer captions than before. Run art/talk.py with the recording again."
+    return dict(times, say=say, cues=cues, parts=words["parts"])
+
+
+def clock(seconds):
+    return f"{int(seconds) // 60}:{int(seconds) % 60:02d}"
+
+
+PLAY_MARK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.6v12.8a.8.8 0 0 0 1.2.7l10-6.4a.8.8 0 0 0 0-1.4l-10-6.4a.8.8 0 0 0-1.2.7z"/></svg>'
+
+
+def talk_row(c):
+    """The lede, and beside it the portrait that starts the talk. While the voice or the photo is a stand-in, talk.js only shows it on this computer."""
+    dek, t = f'<p class="dek">{c["dek"]}</p>', talk_data(c["slug"])
+    if not t:
+        return dek
+    return f"""<div class="talk-row">{dek}
+   <button class="talk-go" type="button"{" hidden" if t["standin"] else ""}><span class="talk-go__face"><img src="/assets/talk/portrait-s.webp" alt="" width="240" height="240"><i>{PLAY_MARK}</i></span><span class="talk-go__say"><b>Hear me walk you through it</b><small>{clock(t["length"])}{". AI voice, not my real accent." if t.get("ai") else ""}</small></span></button>
+  </div>"""
+
+
+def talk_view(c):
+    """The talk itself. It waits in a template, so nothing in it is fetched before somebody wants to hear it."""
+    import html
+    t = talk_data(c["slug"])
+    if not t:
+        return ""
+    seen = {q["show"] for q in t["cues"] if "show" in q}
+    pictures = [p for p in talk_pictures(c["slug"]) if p[0] in seen]  # one that no caption shows stays out
+    to, label = TALK_LAST.get(c["slug"], ("", ""))
+    to = c.get("project", "") if to == "project" else to
+    last = f'<a href="{to}" rel="noopener">{label}</a>' if to else ""
+    spots = set(__import__("re").findall(r'data-spot="([^"]+)"', "".join(h for _, _, h in pictures)))
+    for q in t["cues"]:  # a cue that names something that isn't there
+        assert q.get("show", "open") in [n for n, _, _ in pictures] and q.get("point", "none") in spots | {"none"}, q
+    cues = ";".join(f'{q["at"]},{q.get("show", "")},{q.get("point", "")},{q.get("lit", "")}' for q in t["cues"])
+    say = "".join(f'<li data-at="{s["start"]}" data-part="{s["part"]}"{f""" data-head="{html.escape("|".join(s["head"]).replace(chr(39), chr(8217)))}" """ if s["head"] else ""}>{html.escape(s["text"], quote=False)}</li>' for s in t["say"])
+    column = "".join(f'<section class="tk-pic tk-pic--{g} tk-pic--{n}" data-pic="{n}"><div class="tk-pic__in">{h}</div></section>' for n, g, h in pictures)
+    parts = "".join(f'<li><button type="button" aria-label="Part {i + 1}: {html.escape(" ".join(p["head"]).replace(chr(39), chr(8217)))}"></button></li>' for i, p in enumerate(t["parts"]))
+    facts = "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in c["facts"])
+    name = c["dek"].split(",")[0]
+    return f"""
+<template id="talk" data-voice="/assets/talk/{c["slug"]}.m4a" data-length="{t["length"]}" data-standin="{str(t["standin"]).lower()}" data-levels="{t["levels"]}" data-cues="{cues}">
+<dialog class="tk" role="dialog" aria-modal="true" aria-label="Srikanth walks you through {name}">
+ <div class="tk__wall"></div>
+ <div class="tk__stage" tabindex="0" role="region" aria-label="Pictures of {name}"><div class="tk__col">{column}</div></div>
+ <div class="tk__over">
+  <div class="tk__hand" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.2 3.1l15.3 6.6c.9.4.8 1.7-.1 2l-6.3 1.9-2.6 6c-.4.9-1.7.8-2-.1L3 4.4c-.3-.8.5-1.6 1.2-1.3z"/></svg><b>Srikanth</b></div>
+  <button class="tk__follow" type="button">Follow along</button>
+  <p class="tk__cap" aria-hidden="true"><span></span></p><p class="tk__cap"><span></span></p>
+  <p class="tk__next"><button class="tk__read" type="button">Read the full story</button>{last}</p>
+ </div>
+ <div class="tk__side">
+  <p class="tk__name">{name}</p>
+  <h2 class="tk__head"><span></span> <span></span></h2>
+  <dl class="tk__facts">{facts}</dl>
+  <div class="tk__face"><canvas aria-hidden="true"></canvas><img src="/assets/talk/portrait.webp" alt="Srikanth Gowda" width="640" height="640"></div>
+  <p class="tk__time"><b>0:00</b><span>of {clock(t["length"])}</span>{"<small>AI copy of my voice, not my real accent.</small>" if t.get("ai") else ""}</p>
+  <button class="tk__play" type="button" aria-label="Pause"><svg class="tk__i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5.5" width="3.6" height="13" rx="1.2"/><rect x="13.4" y="5.5" width="3.6" height="13" rx="1.2"/></svg>{PLAY_MARK.replace("<svg ", '<svg class="tk__i-play" ')}<svg class="tk__i-again" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.2-5.1M5 4.5V9h4.5"/></svg></button>
+  <button class="tk__close" type="button" aria-label="Close the talk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
+  <ol class="tk__parts" aria-label="Parts">{parts}</ol>
+ </div>
+ <ol class="tk__script" hidden>{say}</ol>
+</dialog>
+</template>"""
+
+
+# ---------------------------------------------------------------- the talk ends
+
+
 def case_page(c):
     i = ORDER.index(c["slug"])
     order = [x for x in STORY_ORDER]
@@ -1491,9 +1754,8 @@ def case_page(c):
     body = f"""
 <article class="case">{light_cord()}<div class="wrap">
  <div class="case-top">
-  <a class="back" href="{c.get('back', '/#work')}">All work</a>
   <h1>{c['q']}</h1>
-  <p class="dek">{c['dek']}</p>
+  {talk_row(c)}
   {ext_link(c.get("project_label", "View project"), c["project"], note=c.get("project_note", "")) if c.get("project") else ""}
   <dl class="facts">{facts}</dl>
  </div>
@@ -1504,10 +1766,12 @@ def case_page(c):
  <section class="talk" aria-label="The story">{''.join(talk)}</section>
  {learned_block(c.get("learned"))}
  <a class="next" href="/work/{nxt['slug']}"><small>Next story</small><span>{nxt['q']}</span></a>
-</div></article>
+</div></article>{talk_view(c)}
 """
     title = f"{c['q']} | Srikanth Gowda"
-    return head(title, c["dek"], script=c.get("script", ""), path=f"/work/{c['slug']}", listed=c["slug"] in STORY_ORDER) + body + CONTACT
+    scripts = [x for x in (c.get("script", ""), "talk.js" if talk_data(c["slug"]) else "") if x]
+    style = f"talk-{c['slug']}.css" if talk_data(c["slug"]) and (pathlib.Path(__file__).resolve().parent.parent / f"assets/talk-{c['slug']}.css").exists() else ""
+    return head(title, c["dek"], script=scripts, style=style, path=f"/work/{c['slug']}", listed=c["slug"] in STORY_ORDER) + body + CONTACT
 
 
 # ---------------------------------------------------------------- home
@@ -1517,6 +1781,8 @@ UN_CARDS = [
   "/assets/roster/roster-home-v4.webp", "REACH home page: a bright UNICEF blue page with a sentence-style search for experts by field, language and location.", 1600, 1000),
  ("travel", "UN agencies", "Travel and Expense portal", "Plan, approve, book and claim, rebuilt around the questions travelers actually ask: is it approved, and where is my money?",
   "/assets/travel/te-hero.webp", "Travel request with suggested flights and a live trip summary showing costs and the budget available.", 2400, 1610),
+ ("team-roster", "UNICEF", "TeamOne, the internal roster", "Find UNICEF's own digital experts by skill, and see who is free, from which week and for how much of it. Designed around two people: the one who staffs the work, and the expert.",
+  "/assets/team-roster/tr-table.webp", "TeamOne roster: a table of digital experts with skills, languages, region and the date each is next available.", 2000, 1250),
 ]
 
 
@@ -1566,7 +1832,7 @@ def un_section():
 
 
 FEATURED = ["wardio", "mitra", "illuminaite", "homesense"]
-UN_WORK = ["experts-roster", "travel"]  # the standalone UNICEF and UN section
+UN_WORK = ["experts-roster", "travel", "team-roster"]  # the standalone UNICEF and UN section
 STORY_ORDER = FEATURED + UN_WORK
 
 
@@ -1575,10 +1841,14 @@ def room_gate(home):
     On the home page it also covers the page when the window intro is about to play, so nothing flashes up early.
     The intro plays once per tab, never on a link to a section, and never with reduced motion. It starts with the city,
     so the city and its traffic are fetched right here, ahead of the scripts (window.js then asks for the same files).
+    Coming out of the painting at the end of the About film (blr-paint, set by assets/about/about.js) it plays too, and starts with the painted city.
+    Chrome and Edge open the home page unseen while that film ends (blr-unseen): then it gets ready for the painting, and forgets about it if the visitor
+    comes another way after all. --bar is the width of the scrollbar, so the page doesn't move when that comes back.
     Backticks on purpose: the build curls straight quotes in anything between tags, which would break this script."""
-    intro = ('try{if(!location.hash&&!sessionStorage.getItem(`blr`)&&!matchMedia(`(prefers-reduced-motion: reduce)`).matches){p.classList.add(`blr-intro`);'
+    intro = ('try{const un=document.prerendering,film=un&&/\\/about$/.test(document.referrer.split(/[?#]/)[0].replace(`.html`,``)),store=sessionStorage,a=film||store.getItem(`blr-paint`);store.removeItem(`blr-paint`);'
+             'if(un){p.classList.add(`blr-unseen`);document.addEventListener(`prerenderingchange`,()=>{p.classList.remove(`blr-unseen`);if(film&&!store.getItem(`blr-paint`)){p.classList.remove(`blr-paint`);store.getItem(`blr`)&&p.classList.remove(`blr-intro`)}store.removeItem(`blr-paint`)},{once:true})}if(!location.hash&&(a||!sessionStorage.getItem(`blr`))&&!matchMedia(`(prefers-reduced-motion: reduce)`).matches){p.classList.add(`blr-intro`);if(a){p.classList.add(`blr-paint`);const e=document.createElement(`i`);e.style.cssText=`position:absolute;width:60px;height:60px;overflow:scroll`;p.append(e);p.style.setProperty(`--bar`,e.offsetWidth-e.clientWidth+`px`);e.remove()}'
              'const n=p.classList.contains(`is-night`)?`night`:`day`,d=`/assets/window/`,get=(href,more)=>document.head.append(Object.assign(document.createElement(`link`),{rel:`preload`,as:`image`,fetchPriority:`high`,href},more));'
-             'get(d+`city-`+n+`.webp`,{imageSrcset:d+`city-`+n+`-1000.webp 1000w, `+d+`city-`+n+`.webp 2000w`,imageSizes:`100vw`});get(d+`cars-`+n+`.webp`)}}catch(e){}') if home else ""
+             'a&&get(d+`paint-`+n+`.webp`);get(d+`city-`+n+`.webp`,{imageSrcset:d+`city-`+n+`-1000.webp 1000w, `+d+`city-`+n+`.webp 2000w`,imageSizes:`100vw`});get(d+`cars-`+n+`.webp`)}}catch(e){}') if home else ""
     return (
         '<script>{const p=document.documentElement,t=new Intl.DateTimeFormat(`en-GB`,{timeZone:`Asia/Kolkata`,hour:`2-digit`,minute:`2-digit`,hourCycle:`h23`}).format(new Date());'
         'let cord;try{cord=sessionStorage.getItem(`blr-night`)}catch(e){}'
@@ -1594,11 +1864,11 @@ def light_cord():
 
 # What the markers in the full view of the city say, and where they sit in the picture (0 to 1 from the top left).
 CITY_SPOTS = [
-    ("Vidhana Soudha", "The seat of Karnataka's state government, finished in 1956.", 0.42, 0.235),
+    ("Vidhana Soudha", "The seat of Karnataka's state government, finished in 1956.", 0.482, 0.225),
     ("UB City", "Bangalore's own little Empire State Building.", 0.825, 0.225),
-    ("Namma Metro", "The quickest way across town. Wait for the next train.", 0.89, 0.437),
-    ("Cubbon Park", "About 300 acres of old trees in the middle of the city.", 0.875, 0.615),
-    ("Pink trumpet trees", "They turn whole streets pink early in the year.", 0.118, 0.675),
+    ("Namma Metro", "The quickest way across town. Wait for the next train.", 0.925, 0.434),
+    ("Cubbon Park", "About 300 acres of old trees in the middle of the city.", 0.925, 0.55),
+    ("Pink trumpet trees", "They turn whole streets pink early in the year.", 0.138, 0.665),
 ]
 
 
@@ -1614,8 +1884,7 @@ def hero_window():
           <img class="blr__city" data-look="day" alt="{alt}"><img class="blr__city" data-look="cloud" alt="{alt}"><img class="blr__city" data-look="night" alt="{alt}">
           <canvas class="blr__street" width="1200" height="880" aria-hidden="true"></canvas><canvas class="blr__rain" width="600" height="440" aria-hidden="true"></canvas>
         </div>
-        <img class="blr__sash blr__sash--top" src="/assets/window/sash-top.webp" alt="" fetchpriority="high"><i class="blr__glass blr__glass--top"></i>
-        <div class="blr__sash blr__sash--low"><i class="blr__glass"></i><img src="/assets/window/sash-low.webp" alt="" fetchpriority="high"><span class="blr__shade"><i></i></span></div>
+        <div class="blr__sash"><span class="blr__glass"><i></i></span><img src="/assets/window/sash.webp" alt="" fetchpriority="high"><span class="blr__shade"><i></i></span></div>
       </div>
       <img class="blr__frame" src="/assets/window/frame.webp" alt="" fetchpriority="high">
       <button class="blr__hit" type="button" aria-label="Open the window and hear Bangalore"></button><div class="blr__lift" aria-hidden="true"></div>
@@ -1630,22 +1899,10 @@ def hero_window():
       <div class="blr-city__bar"><button class="blr-city__exit" type="button">Back to the window</button><button class="blr-city__light" type="button">Night</button><button class="blr-city__mute" type="button">Mute</button></div>
     </div>
   </div>
-  <script src="/assets/window-street.js" defer></script><script src="/assets/window.js" defer></script><script src="/assets/board.js" defer></script><script src="/assets/trip.js" defer></script>"""
+  <script src="/assets/window-street.js" defer></script><script src="/assets/window.js" defer></script><script src="/assets/board.js" defer></script><script src="/assets/trip.js" defer></script><script src="/assets/cats.js" defer></script>"""
 
 
 WINDOW_INTRO = """<div class="blr-sheet" aria-hidden="true"></div><div class="blr-cover" aria-hidden="true"></div>"""
-
-
-# From the CV (Kindred Group, 2019 to 2021) and Google Play.
-PROOF = [
- ("25%", "more successful payments, after a payment page redesign I worked on at Kindred Group"),
- ("15%", "less drop-off on that same page"),
- ("4.9", "on Google Play for Wardio, the app I designed and build myself"),
-]
-
-
-def proof():
-    return '<section class="results" aria-label="Results"><div class="wrap"><ul>' + "".join(f"<li><b>{n}</b><span>{t}</span></li>" for n, t in PROOF) + "</ul></div></section>"
 
 
 def home():
@@ -1675,7 +1932,6 @@ def home():
   <p class="hero__status">Open to senior product design roles</p>
   {cv("cv-spot--hero")}
 </div>{WINDOW_INTRO}</section>
-{proof()}
 <section class="section" id="work" aria-labelledby="wk"><div class="wrap">
   <h2 class="section-title" id="wk">Selected work</h2>
   <div class="board"><div class="board__felt">{''.join(work)}
@@ -1686,6 +1942,66 @@ def home():
 """
     return head("Srikanth Gowda, product designer",
                 "Senior product designer with 12+ years across consumer apps, AI products and enterprise software.", home=True) + body + CONTACT
+
+
+# What the day says, and when: from and to in seconds. The last one stays. A third text is what a phone says instead.
+def _seen(page, words):
+    return f'<a href="/work/{page}">{words}</a>'
+
+
+DAY_LINES = [
+    (1.9, 4.7, "A day with me", "It starts early. Bangalore, just after sunrise."),
+    (5.1, 8.1, "Rio and Koko", "See you later, you two."),
+    (9.4, 12.2, "Oh, hello.", ""),
+    (13.2, 19.6, "First, the gym.", "Every day."),
+    (21.5, 26.4, "Then yoga, on the terrace.", "Every day, too."),
+    (27.6, 32.2, "Koko does it better.", ""),
+    (34.0, 38.4, "Then, work.", "Rio keeps me company."),
+    (38.9, 40.85, "Wardio", _seen("wardio", "What if the patient came back tomorrow?")),
+    (41.0, 42.85, "Mitra", _seen("mitra", "What if one chat could build your ServiceNow app?")),
+    (43.0, 44.85, "Illuminaite", _seen("illuminaite", "What if you could just ask, and IT got it done?")),
+    (45.0, 46.85, "HomeSense", _seen("homesense", "How do you trust a sensor you can't see?")),
+    (47.0, 50.2, "TeamOne", _seen("team-roster", "Who's free, and from when?")),
+    (52.0, 55.2, "After work, table tennis.", "Yes, also every day."),
+    (55.6, 64.2, "Your turn.", "Move the bat to hit it back. One miss and the day goes on.", "Drag the bat to hit it back. One miss and the day goes on."),
+    (66.0, 69.6, "Back home. My free time.", "These are for some days, not every day."),
+    (70.1, 74.2, "Some days, the piano.", ""),
+    (76.8, 80.3, "Some days, chess.", "White wins in one move. Try it, or just watch."),
+    (80.9, 82.4, "Checkmate.", ""),
+    (82.8, 85.2, "Rio agrees.", ""),
+    (86.7, 88.9, "And some days, I paint.", ""),
+    (89.2, 90.9, "You know this window.", ""),
+    (91.1, 93.2, "That's my day. Come in.", ""),
+]
+DAY_PARTS = ["Gym", "Yoga", "Work", "Table tennis", "Home"]
+
+
+def about():
+    """A day with me: a small film in 3D that the browser draws itself. Every scene has a file in assets/about, he and the cats come from art/about.
+    Until it is ready, and for people who asked for less motion or whose browser can't draw it, there is a still picture."""
+    pics = "".join(f'<source media="{m}" srcset="/assets/about/{n}.webp">' for m, n in [
+        ("(prefers-reduced-motion: reduce) and (max-aspect-ratio: 1/1)", "wave-tall"), ("(prefers-reduced-motion: reduce)", "wave"), ("(max-aspect-ratio: 1/1)", "start-tall")])
+    sub = lambda l: ("<span" + (f' data-score data-touch="{l[4]}"' if len(l) > 4 else "") + f">{l[3]}</span>") if l[3] else ""
+    lines = "".join(f'<p class="day__line" data-from="{l[0]}" data-to="{l[1]}"><b>{l[2]}</b>{sub(l)}</p>' for l in DAY_LINES)
+    parts = "".join(f'<button type="button" aria-label="Go to: {p}">{p}</button>' for p in DAY_PARTS)
+    return head("About me, a day with Srikanth Gowda", "A day in Bangalore with Srikanth Gowda, senior product designer: gym, yoga, work, table tennis, piano, chess and painting.", path="/about", style="about/about.css", about=True) + f"""
+<section class="day" id="day" aria-label="A day with me">
+  <h1 class="sr">About me: a day with Srikanth</h1>
+  <picture class="day__still">{pics}<img src="/assets/about/start.webp" width="1600" height="900" alt="A cartoon Srikanth in a black jacket, with an orange gym bag, on a Bangalore street at sunrise. Bougainvillea hangs over the garden wall and a pink trumpet tree is in flower." fetchpriority="high"></picture>
+  <canvas class="day__view" aria-hidden="true"></canvas>
+  <div class="day__wall" aria-hidden="true"></div>
+  <div class="day__clock" aria-hidden="true"><svg viewBox="0 0 96 38"><path d="M8 34A40 26 0 0 1 88 34"/><g><circle class="sun" r="6"/><path class="moon" d="M2.2 -7A7.2 7.2 0 1 0 6.9 3.4A6 6 0 0 1 2.2 -7Z"/></g></svg><b>6:04 am</b></div>
+  <div class="day__lines">{lines}</div><noscript><style>.about .day__line:first-child{{opacity:1;transform:none}}</style></noscript>
+  <div class="day__acts"><span class="day__hint">Scroll to go faster, or back</span><button class="day__again" type="button" hidden>Play again</button><button class="day__sound" type="button" hidden>Sound on</button><button class="day__stop" type="button" hidden>Pause</button></div>
+  <nav class="day__parts" aria-label="Parts of the day">{parts}</nav>
+  <p class="day__by">Cats made from <a href="https://sketchfab.com/3d-models/3d-modelling-my-cat-fripouille-0ab14bf98e754f8d90fe1bf1c84ca66c" target="_blank" rel="noopener">Fripouille</a> by Guillaume Bolis, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, changed by me</p>
+</section>
+<div class="day-paint" aria-hidden="true"></div>
+</main>
+<script type="module" src="/assets/about/about.js"></script>
+</body>
+</html>
+"""
 
 
 def main():
@@ -1715,11 +2031,12 @@ def main():
 
     (OUT / "work").mkdir(parents=True, exist_ok=True)
     (OUT / "index.html").write_text(ext_tabs(typo(home())), encoding="utf-8")
+    (OUT / "about.html").write_text(typo(about()), encoding="utf-8")
     for c in CASES:
         (OUT / "work" / f"{c['slug']}.html").write_text(ext_tabs(typo(case_page(c))), encoding="utf-8")
     (OUT / "vercel.json").write_text(VERCEL, encoding="utf-8")
     (OUT / "unavailable.html").write_text(UNAVAILABLE, encoding="utf-8")
-    pages = ["/"] + [f"/work/{x}" for x in STORY_ORDER]
+    pages = ["/", "/about"] + [f"/work/{x}" for x in STORY_ORDER]
     (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                      + "".join(f"  <url><loc>{SITE}{x}</loc></url>\n" for x in pages) + "</urlset>\n", encoding="utf-8")
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")

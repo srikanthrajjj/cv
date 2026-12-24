@@ -1,8 +1,9 @@
-// The sounds for the hero window. The city is a recording (assets/window/city.mp3), everything on top of it is made in code.
+// The sounds for the hero window. The city and the parakeet's voice are recordings (assets/window/city.mp3, assets/letter/parrot-*.mp3), the rest is made in code.
 // street: a quiet Bangalore afternoon heard from upstairs. Autos puttering by, a bus that stops and pulls away, people talking
 //         down on the pavement, birds and the odd small horn. No wind. By night there are fewer voices, and crickets instead of birds.
 // click:  the light cord's switch.
 // paper, drop, wings and stamp: the letter box at the end of the page (letter.js). One soft sound each.
+// squawk: the parakeet, when somebody tries to touch it. chatter: the longer one, for when it flies off with a letter. It fades as the bird gets further away.
 window.BLR_SOUND = (function () {
   function between(a, b) { return a + Math.random() * (b - a); }
   function buffer(ctx, seconds, channels, fill) {
@@ -46,6 +47,12 @@ window.BLR_SOUND = (function () {
     brush(ctx, t, 'bandpass', 3100, 0.7, [[0.03, 0.03], [0.09, 0.008], [0.16, 0.026], [0.24, 0]]);
     brush(ctx, t + 0.22, 'bandpass', 2500, 0.7, [[0.02, 0.034], [0.08, 0.01], [0.13, 0.02], [0.2, 0]]);
   }
+  // Something falls through a branch: a rush of leaves, and a few of them still ticking against each other.
+  function leaves(ctx) {
+    var t = ctx.currentTime + 0.01;
+    brush(ctx, t, 'bandpass', 4600, 0.6, [[0.02, 0.034], [0.09, 0.014], [0.17, 0.02], [0.42, 0]]);
+    for (var i = 0; i < 7; i++) brush(ctx, t + 0.16 + i * 0.085 + Math.random() * 0.05, 'bandpass', 3600 + Math.random() * 2600, 1.1, [[0.008, 0.012 * Math.pow(0.8, i)], [0.05, 0]]);
+  }
   // A letter slides down inside an iron box, and the flap swings shut behind it.
   function drop(ctx) {
     var t = ctx.currentTime + 0.01;
@@ -56,6 +63,28 @@ window.BLR_SOUND = (function () {
   }
   function wings(ctx) {
     for (var i = 0, t = ctx.currentTime + 0.01; i < 16; i++) { brush(ctx, t, 'bandpass', 900, 0.8, [[0.012, 0.05 * Math.pow(0.9, i)], [0.045, 0]]); t += 0.072; }
+  }
+  // A recording, fetched the first time it is needed. play gets it once it is ready.
+  var tapes = {};
+  function tape(ctx, name, play) {
+    if (!tapes[name]) tapes[name] = fetch('/assets/letter/' + name + '.mp3').then(function (r) { return r.arrayBuffer(); }).then(function (b) { return ctx.decodeAudioData(b); });
+    tapes[name].then(play, function () { delete tapes[name]; });
+  }
+  function squawk(ctx) {
+    tape(ctx, 'parrot-call', function (b) {
+      var s = ctx.createBufferSource();
+      s.buffer = b; s.playbackRate.value = between(0.97, 1.06);
+      s.connect(gain(ctx, 0.34)).connect(ctx.destination); s.start();
+    });
+  }
+  function chatter(ctx) {
+    tape(ctx, 'parrot-chatter', function (b) {
+      var s = ctx.createBufferSource(), g = gain(ctx, 0.24), far = filter(ctx, 'lowpass', 11000), t = ctx.currentTime;
+      s.buffer = b;
+      g.gain.setValueAtTime(0.24, t + 1.2); g.gain.linearRampToValueAtTime(0.0005, t + 5.6);
+      far.frequency.setValueAtTime(11000, t + 1.2); far.frequency.exponentialRampToValueAtTime(1600, t + 5.6);
+      s.connect(far).connect(g).connect(ctx.destination); s.start(t); s.stop(t + 5.7);
+    });
   }
   // A rubber stamp on paper on a wooden desk.
   function stamp(ctx) {
@@ -260,5 +289,5 @@ window.BLR_SOUND = (function () {
       }
     };
   }
-  return { street: street, click: click, paper: paper, drop: drop, wings: wings, stamp: stamp };
+  return { street: street, click: click, paper: paper, leaves: leaves, drop: drop, wings: wings, stamp: stamp, squawk: squawk, chatter: chatter };
 })();

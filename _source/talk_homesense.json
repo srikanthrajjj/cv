@@ -1,0 +1,75 @@
+{
+  "about": [
+    "The HomeSense talk: what is said, and what the screen does while it is said. Edit this file by hand.",
+    "parts: head is the headline in the panel, in two tones. A caption can bring its own head.",
+    "say: the captions, one after the other, in the exact words of the recording.",
+    "cues: what happens at a caption. at is a word in it (tests, or the#2 for the second the). Without at it happens when the caption starts.",
+    "  show = the picture to scroll to, point = the spot his pointer goes to (none hides it), lit = the piece of the picture that lights up.",
+    "  Pictures, spots and pieces are named in talk_homesense.py.",
+    "start: null, or the second in the finished sound file (assets/talk) where the caption really starts. Fill it in when talk.py got one wrong, and run talk.py again.",
+    "The times it found are in talk_homesense_times.json. That file is made by art/talk.py, so don't edit it."
+  ],
+  "parts": [
+    {
+      "head": ["It notices movement.", "Without a single camera."],
+      "say": [
+        { "text": "Okay, this one's a bit like magic.", "start": null, "cues": [{"show": "open", "point": "none"}, {"at": "magic", "lit": "move"}] },
+        { "text": "HomeSense can tell when somebody moves around your home, and there's no camera anywhere.", "start": null, "cues": [{"show": "walk", "point": "none"}, {"at": "somebody", "lit": "hall"}, {"at": "around", "lit": "kitchen"}, {"at": "your", "point": "walk.signal"}] },
+        { "text": "It uses your existing Wi-Fi.", "start": null, "cues": [{"at": "uses", "lit": "wifi", "point": "walk.router"}] },
+        { "text": "It's a Deutsche Telekom product, and I led the UX design for it.", "start": null, "cues": [{"show": "role", "point": "none"}, {"at": "Deutsche", "lit": "client", "point": "role.client"}, {"at": "led", "lit": "lead", "point": "role.lead"}] }
+      ]
+    },
+    {
+      "head": ["How do you trust", "what you can't see?"],
+      "say": [
+        { "text": "The challenge? Think about it. With a camera, you can just look at what's happening.", "start": null, "cues": [{"show": "nothing", "point": "none"}] },
+        { "text": "Here, there's nothing to look at.", "start": null, "cues": [{"lit": "lift"}, {"at": "nothing", "point": "nothing.line"}] },
+        { "text": "You get an alert about something invisible, in your own home.", "start": null, "cues": [{"show": "alert", "point": "none"}, {"at": "alert", "lit": "alert"}] },
+        { "text": "That's either comforting, or really creepy.", "start": null, "cues": [{"at": "comforting", "lit": "good"}, {"at": "creepy", "lit": "bad"}] },
+        { "text": "And the difference is mostly design.", "start": null, "cues": [{"lit": "design"}] }
+      ]
+    },
+    {
+      "head": ["Calm words that answer", "your next question."],
+      "say": [
+        { "text": "So we had to be careful about how we communicated things.", "start": null, "cues": [{"show": "calm", "point": "none"}, {"at": "had", "lit": "lift"}, {"at": "careful", "point": "calm.card"}] },
+        { "text": "An alert can't just say, hey, movement detected.", "start": null, "cues": [{"show": "words", "point": "none"}, {"at": "movement", "point": "words.vague"}] },
+        { "text": "It needs to tell you where it happened, when it started, and give you some idea of what's going on.", "start": null, "cues": [{"at": "where", "lit": "where", "point": "words.where"}, {"at": "when", "lit": "when", "point": "words.when"}, {"at": "idea", "lit": "worry", "point": "words.worry"}] }
+      ]
+    },
+    {
+      "head": ["Walk into a room.", "It notices you."],
+      "say": [
+        { "text": "Onboarding. And then there's the setup. First, it finds the devices you already have.", "start": null, "cues": [{"show": "setup", "point": "none"}, {"at": "setup", "lit": "aside"}, {"at": "finds", "lit": "found"}] },
+        { "text": "Then it asks you to walk into a room.", "start": null, "cues": [{"show": "test", "point": "none"}, {"at": "walk", "point": "test.ask"}] },
+        { "text": "It detects your movement, and confirms that it's working.", "start": null, "cues": [{"at": "movement", "lit": "felt", "point": "test.kitchen"}, {"at": "working", "lit": "works", "point": "test.works"}] },
+        { "text": "That way, you actually see it doing something before you start relying on it.", "start": null, "cues": [] }
+      ]
+    },
+    {
+      "head": ["The dog moves too.", "So do the curtains."],
+      "say": [
+        { "text": "False alarms. Then there's the dog. And the curtains.", "start": null, "cues": [{"show": "dog", "point": "none", "lit": "lift"}, {"at": "dog", "lit": "dog", "point": "dog.dog"}, {"at": "curtains", "lit": "curtain", "point": "dog.curtain"}] },
+        { "text": "You don't want every little movement triggering an alert.", "start": null, "cues": [{"at": "every", "lit": "all", "point": "none"}] },
+        { "text": "Because after a while, people just stop paying attention.", "start": null, "cues": [] },
+        { "text": "So the slider isn't just a number.", "start": null, "cues": [{"show": "slider", "point": "none"}, {"at": "slider", "point": "slider.knob"}] },
+        { "text": "You move it, and it shows you what kind of movement will trigger an alert.", "start": null, "cues": [{"at": "move", "lit": "three", "point": "none"}, {"at": "shows", "point": "slider.list"}, {"at": "trigger", "lit": "two"}] }
+      ]
+    },
+    {
+      "head": ["When it breaks,", "it says what to do next."],
+      "say": [
+        { "text": "Error states. And what happens when something stops working?", "start": null, "cues": [{"show": "error", "point": "none"}] },
+        { "text": "You shouldn't have to figure that out yourself.", "start": null, "cues": [{"at": "figure", "lit": "after"}] },
+        { "text": "The interface tells you what happened, what's still working, and what you can do about it.", "start": null, "cues": [{"at": "happened", "lit": "fault", "point": "error.fault"}, {"at": "still", "lit": "still", "point": "error.still"}, {"at": "do", "lit": "steps", "point": "error.steps"}] }
+      ]
+    },
+    {
+      "head": ["Rebuilt for this site.", "The real screens are under NDA."],
+      "say": [
+        { "text": "NDA disclaimer. What you're seeing here is a recreation of the original experience for my portfolio.", "start": null, "cues": [{"show": "nda", "point": "none"}, {"at": "recreation", "lit": "rebuilt", "point": "nda.rebuilt"}] },
+        { "text": "The actual product screens are under NDA.", "start": null, "cues": [{"at": "actual", "lit": "real", "point": "nda.real"}] }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "about": [
+    "The Mitra talk: what is said, and what the screen does while it is said. Edit this file by hand.",
+    "parts: head is the headline in the panel, in two tones. A caption can bring its own head.",
+    "say: the captions, one after the other, in the exact words of the recording.",
+    "cues: what happens at a caption. at is a word in it (tests, or the#2 for the second the). Without at it happens when the caption starts.",
+    "  show = the picture to scroll to, point = the spot his pointer goes to (none hides it), lit = the piece of the picture that lights up.",
+    "  Pictures, spots and pieces are named in talk_mitra.py.",
+    "start: null, or the second in the finished sound file (assets/talk) where the caption really starts. Fill it in when talk.py got one wrong, and run talk.py again.",
+    "The times it found are in talk_mitra_times.json. That file is made by art/talk.py, so don't edit it."
+  ],
+  "parts": [
+    {
+      "head": ["Say what you need.", "It builds that with you."],
+      "say": [
+        { "text": "Hey, it's Srikanth. This one's called Mitra.", "start": null, "cues": [{"show": "open", "point": "none"}, {"at": "mitra", "point": "open.mitra", "lit": "name"}] },
+        { "text": "If you've never used ServiceNow, it's what a lot of big companies run their IT on.", "start": null, "cues": [{"at": "ServiceNow", "point": "open.sn"}, {"at": "run", "point": "open.runs", "lit": "runs"}] },
+        { "text": "With Mitra, you just say what you need, and it builds that with you.", "start": null, "cues": [{"show": "say", "point": "none"}, {"at": "say", "point": "say.need", "lit": "need"}, {"at": "and", "point": "say.build", "lit": "build"}] },
+        { "text": "My part was the UX, the design system, and how the AI behaves.", "start": null, "cues": [{"at": "part", "show": "mine", "point": "none"}, {"at": "UX", "point": "mine.ux", "lit": "ux"}, {"at": "design", "point": "mine.system", "lit": "system"}, {"at": "AI", "point": "mine.ai", "lit": "ai"}] }
+      ]
+    },
+    {
+      "head": ["It asks like a good architect.", "Then it writes it all down."],
+      "say": [
+        { "text": "And it doesn't just chat back. It asks what a good architect would ask,", "start": null, "cues": [{"show": "asks", "point": "none"}, {"at": "asks", "point": "asks.q", "lit": "ask"}] },
+        { "text": "and then it writes what a real project needs. Requirements, data model, workflows, scripts, all of it.", "start": null, "cues": [{"show": "writes", "point": "none"}, {"at": "Requirements", "point": "writes.req", "lit": "req"}, {"at": "data", "point": "writes.data", "lit": "data"}, {"at": "workflows", "point": "writes.flow", "lit": "flow"}, {"at": "scripts", "point": "writes.scripts", "lit": "scripts"}, {"at": "all", "point": "none", "lit": "all"}] }
+      ]
+    },
+    {
+      "head": ["Chat is great for thinking,", "terrible for keeping a plan."],
+      "say": [
+        { "text": "Here's the thing with chat, though. It's great for thinking, and terrible for keeping a plan.", "start": null, "cues": [{"show": "chat", "point": "none"}, {"at": "thinking", "point": "chat.think"}, {"at": "keeping", "point": "chat.plan"}] },
+        { "text": "Three days later, nobody can find what was agreed.", "start": null, "cues": [{"at": "days", "point": "none", "lit": "gone"}] },
+        { "text": "So the screen is split. You talk in the middle, and everything Mitra has written stays on the right.", "start": null, "cues": [{"show": "split", "point": "none"}, {"at": "talk", "point": "split.middle", "lit": "middle"}, {"at": "everything", "point": "none", "lit": "right"}, {"at": "stays", "point": "split.right"}] }
+      ]
+    },
+    {
+      "head": ["One product,", "seven roles."],
+      "say": [
+        { "text": "Okay, but who is it for? Pretty much everybody on the project.", "start": null, "cues": [{"show": "same", "point": "none"}, {"at": "everybody", "lit": "admin"}] },
+        { "text": "Think of Google Docs. Same place, different permissions.", "start": null, "cues": [{"at": "Same", "point": "same.build"}, {"at": "different", "point": "same.admin"}] },
+        { "text": "Seven roles in all. Architects build, stakeholders approve, admins deploy.", "start": null, "cues": [{"show": "seven", "point": "none", "lit": "seven"}, {"at": "Architects", "point": "seven.build", "lit": "build"}, {"at": "stakeholders", "point": "seven.approve", "lit": "approve"}, {"at": "admins", "point": "seven.deploy", "lit": "deploy"}] }
+      ]
+    },
+    {
+      "head": ["The AI moves fast.", "People still hold the keys."],
+      "say": [
+        { "text": "And no, the AI can't run off on its own. There are five phases, and it can't skip ahead.", "start": null, "cues": [{"show": "phases", "point": "none"}, {"at": "five", "point": "phases.first", "lit": "five"}, {"at": "skip", "point": "phases.next", "lit": "skip"}] },
+        { "text": "The data model and the scripts stay locked until somebody from the business says yes.", "start": null, "cues": [{"show": "yes", "point": "none"}, {"at": "data", "point": "yes.data", "lit": "data"}, {"at": "scripts", "point": "yes.scripts", "lit": "scripts"}, {"at": "yes", "point": "yes.ok", "lit": "yes"}] }
+      ]
+    },
+    {
+      "head": ["The prompt is part", "of the interface."],
+      "say": [
+        { "text": "Oh, and the prompt behind it? That got designed too.", "start": null, "cues": [{"at": "prompt", "show": "prompt", "point": "none"}] },
+        { "text": "How it talks to each role, when it's allowed to move on, and what it writes at each step.", "start": null, "cues": [{"at": "talks", "point": "prompt.role", "lit": "role"}, {"at": "allowed", "point": "prompt.move", "lit": "move"}, {"at": "writes", "point": "prompt.step", "lit": "step"}] }
+      ]
+    },
+    {
+      "head": ["No Figma.", "Straight into code."],
+      "say": [
+        { "text": "No Figma on this one, by the way. It went straight into code.", "start": null, "cues": [{"show": "code", "point": "none"}, {"at": "It", "lit": "code", "point": "code.src"}] },
+        { "text": "More than 120 components, and a rule book that every AI agent has to follow.", "start": null, "cues": [{"show": "parts", "point": "none", "lit": "parts"}, {"at": "that", "lit": "rules", "point": "parts.book"}] }
+      ]
+    },
+    {
+      "head": ["Live, with new clients", "every day."],
+      "say": [
+        { "text": "It's live now, and new clients keep coming in every day.", "start": null, "cues": [{"show": "live", "point": "none"}, {"at": "clients", "lit": "new", "point": "live.new"}] },
+        { "text": "So if you take one thing from this?", "start": null, "head": ["The prompt deserves the same care", "as the buttons."], "cues": [{"show": "last", "point": "none"}] },
+        { "text": "In an AI product, the prompt deserves the same care as the buttons.", "start": null, "cues": [{"at": "prompt", "lit": "prompt", "point": "last.prompt"}, {"at": "buttons", "lit": "buttons", "point": "last.buttons"}] }
+      ]
+    }
+  ]
+}

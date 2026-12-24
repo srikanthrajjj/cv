@@ -1,11 +1,12 @@
-// The end of every page: write a letter, put it in the red letter box, and the parakeet pulls it out again and flies off with it.
+// The end of every page: write a letter, put it in the red letter box, and the parakeet pulls it out again and flies up with it, to the window at the top of the page.
+// On the home page it lands on the floor near the cats first (cats.js), and stays on the box from the moment they have chased it up there.
 // Drag the letter to the box with a mouse, or press Post it. Either way the visitor's own email app opens with the letter in it.
 // Without this file the letter is a plain form that opens the same email. Pictures are in assets/letter/.
 (function () {
   var stage = document.querySelector('.post__stage');
   if (!stage || !stage.animate) return;
   function el(name) { return stage.querySelector('.post__' + name); }
-  var form = el('letter'), sheet = el('sheet'), text = el('text'), box = el('box'), flap = el('flap'), layer = el('layer'), bird = el('bird'), sent = el('sent'), starts = stage.querySelectorAll('[data-start]');
+  var form = el('letter'), sheet = el('sheet'), text = el('text'), box = el('box'), flap = el('flap'), layer = el('layer'), air = el('air'), bird = el('bird'), sent = el('sent'), starts = stage.querySelectorAll('[data-start]');
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var TO = form.getAttribute('action').slice(7), SUBJECT = form.elements.subject.value;
 
@@ -29,31 +30,38 @@
   // The rows: turning its head, reading along a line, bending down over an edge, habits, one wing beat, and one steep wing beat for close to the box.
   var LOOK = 0, READ = 8, BEND = 16, COCK = 24, BLINK = 27, BLINK_READ = 28, FLUFF = 29, FLY = 32, STEEP = 40;
   var pic = new Image();
-  var me = { state: 'away', t: 0, side: 0, head: 0, want: 0, look: 0, lean: 0, line: 0, mode: 'look', since: 0, until: 0, blink: 2, dip: 0, dv: 0, beat: 0, x: 0, y: 0, tilt: 0 }, back = 0, job = false;
+  var me = { state: 'away', t: 0, side: 0, head: 0, want: 0, look: 0, lean: 0, line: 0, mode: 'look', since: 0, until: 0, blink: 2, dip: 0, dv: 0, beat: 0, x: 0, y: 0, tilt: 0, face: 1 }, back = 0, taken = 0, job = false;
   // The point of each row that x, y stands for: its feet, or where its feet would be under its body in the air.
   function anchor(cell) { return cell >= STEEP ? [0.381, 0.673] : cell >= FLY ? [0.335, 0.81] : [0.375, 0.619]; }
-  function pose(cell, x, y, size, tilt, squash, alpha) {
+  function pose(cell, x, y, size, tilt, squash) {
     var a = anchor(cell);
     me.x = x; me.y = y; me.tilt = tilt || 0; me.cell = cell; me.size = size;
     bird.style.setProperty('--at', cell % 8 / 7 * 100 + '% ' + Math.floor(cell / 8) * 20 + '%');
     bird.style.setProperty('--ground', cell < FLY ? 0.4 : 0);
-    bird.style.opacity = alpha === undefined ? 1 : alpha;
-    bird.style.transform = 'translate(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px) rotate(' + me.tilt.toFixed(2) + 'deg) scale(' + size.toFixed(4) + ',' + (size * (squash || 1)).toFixed(4) + ') translate(' + -a[0] * at.bird + 'px,' + -a[1] * at.bird + 'px)';
+    bird.style.transform = 'translate(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px) rotate(' + me.tilt.toFixed(2) + 'deg) scale(' + (size * me.face).toFixed(4) + ',' + (size * (squash || 1)).toFixed(4) + ') translate(' + -a[0] * at.bird + 'px,' + -a[1] * at.bird + 'px)';
   }
   // Where the tip of its beak is, in the air.
   function beak() {
-    var a = anchor(me.cell), wave = Math.sin(me.cell % 8 / 8 * 6.2832), steep = me.cell >= STEEP, s = at.bird * me.size, r = me.tilt * Math.PI / 180;
-    var x = ((steep ? 0.166 : 0.057) - a[0]) * s, y = ((steep ? 0.331 + 0.021 * wave : 0.561 + 0.034 * wave) - a[1]) * s;
+    var a = anchor(me.cell), wave = Math.sin(me.cell % 8 / 8 * 6.2832), s = at.bird * me.size, steep = me.cell >= STEEP, r = me.tilt * Math.PI / 180;
+    var x = ((steep ? 0.166 : 0.057) - a[0]) * s * me.face, y = ((steep ? 0.331 + 0.021 * wave : 0.561 + 0.034 * wave) - a[1]) * s;
     return { x: me.x + x * Math.cos(r) - y * Math.sin(r), y: me.y + x * Math.sin(r) + y * Math.cos(r) };
   }
   function wings(dt, row, perSecond) { me.beat = (me.beat + dt * perSecond) % 8; return row + Math.floor(me.beat); }
-  function turn(state) { me.state = state; me.t = 0; bird.hidden = state === 'away'; bird.classList.toggle('is-coming', state === 'in'); }
+  function turn(state) { me.state = state; me.t = 0; me.face = me.turning = 1; bird.hidden = state === 'away'; bird.classList.toggle('is-coming', ['in', 'hop', 'carry', 'flee'].indexOf(state) >= 0); }
+  // Its shadow on the wall is further away the further it is from the wall. far: from 0 to 1.
+  function shadow(far, alpha) {
+    ['--sx', '--sy', '--sb'].forEach(function (n, i) { bird.style.setProperty(n, [26, 38, 9][i] * far * at.k * (i || me.face > 0 ? 1 : -1) + 1 + 'px'); });
+    bird.style.setProperty('--sa', alpha);
+  }
+  // It turns round in the air, so its picture is narrow for a moment, but never gone.
+  function face(way, dt) { me.turning += clamp(way - me.turning, -dt * 14, dt * 14); me.face = Math.abs(me.turning) < 0.12 ? 0.12 * way : me.turning; }
   // On the home page the bird was at the window until now (trip.js), so that one goes. It comes from the right, as it is drawn facing left.
   function comeDown() {
     var r = stage.getBoundingClientRect();
-    if (window.BLR_TRIP) window.BLR_TRIP.leave();
-    me.fall = { x: Math.min(at.perch.x + 400 * at.k, document.documentElement.clientWidth - r.left - 30), y: Math.min(-r.top - at.bird * 0.6, at.perch.y - 340 * at.k) };
-    me.fall.long = clamp((at.perch.y - me.fall.y) / 430, 1.3, 2.1);
+    if (window.BLR_TRIP && window.BLR_TRIP.leave()) return; // It is close by, in the bush, and lands here by itself.
+    var g = me.goal = ground() || { x: at.perch.x, y: at.perch.y, size: 1 };
+    me.fall = { x: Math.min(g.x + 400 * at.k, document.documentElement.clientWidth - r.left - 30), y: Math.min(-r.top - at.bird * 0.6, g.y - 340 * at.k) };
+    me.fall.long = clamp((g.y - me.fall.y) / 430, 1.3, 2.1);
     me.tilt = -14; turn('in');
   }
   // The roof curves down on both sides.
@@ -107,16 +115,23 @@
     me.t += dt;
     if (me.state === 'in') {
       // Down from the top of the screen: a dive with its wings held out, then it brakes and lands.
+      var g = me.goal;
       p = me.fall; u = clamp(me.t / p.long, 0, 1); e = 1 - Math.pow(1 - u, 1.6); m = 1 - e; q = 1 - smooth((u - 0.4) / 0.6); me.side = 0;
-      x = m * m * m * p.x + 3 * m * m * e * (p.x - 30 * at.k) + 3 * m * e * e * (at.perch.x + 100 * at.k) + e * e * e * at.perch.x;
-      y = m * m * m * p.y + 3 * m * m * e * lerp(p.y, at.perch.y, 0.5) + 3 * m * e * e * (at.perch.y - 84 * at.k) + e * e * e * at.perch.y;
-      // Its shadow on the wall comes closer as it does.
-      ['--sx', '--sy', '--sb'].forEach(function (n, i) { bird.style.setProperty(n, [26, 38, 9][i] * q * at.k + 1 + 'px'); });
-      bird.style.setProperty('--sa', 0.3 * smooth(q * 6));
-      pose(u > 0.7 ? wings(dt, STEEP, 76) : u > 0.24 && u < 0.5 ? FLY + 2 : wings(dt, FLY, 64), x, y, 1 + 0.12 * q, lerp(me.tilt, u < 0.6 ? -20 : u < 0.86 ? 6 : 0, 1 - Math.exp(-dt * 7)));
-      if (u === 1) { turn('sit'); nudge(1.2); nod(2.6); me.want = me.head = 1; mind(job ? 'look' : 'fluff', 0.62); }
+      x = m * m * m * p.x + 3 * m * m * e * (p.x - 30 * at.k) + 3 * m * e * e * (g.x + 100 * at.k) + e * e * e * g.x;
+      y = m * m * m * p.y + 3 * m * m * e * lerp(p.y, g.y, 0.5) + 3 * m * e * e * (g.y - 84 * at.k) + e * e * e * g.y;
+      shadow(q, 0.3 * smooth(q * 6));
+      pose(u > 0.7 ? wings(dt, STEEP, 76) : u > 0.24 && u < 0.5 ? FLY + 2 : wings(dt, FLY, 64), x, y, lerp(g.size, 1.12, q), lerp(me.tilt, u < 0.6 ? -20 : u < 0.86 ? 6 : 0, 1 - Math.exp(-dt * 7)));
+      if (u === 1) { if (g.floor) onFloor(); else landed(); }
+    } else if (me.state === 'floor') forage(t, dt);
+    else if (me.state === 'hop') cross(t, dt);
+    else if (me.state === 'flee') {
+      u = clamp(me.t / 0.95, 0, 1); e = Math.pow(u, 1.35); q = me.from;
+      pose(wings(dt, u < 0.3 ? STEEP : FLY, 96), q.x - 250 * at.k * e, lerp(q.y, q.top, e), 1 + 0.15 * e, lerp(me.tilt, 15, 1 - Math.exp(-dt * 9)));
+      if (u === 1) { dropIt(); turn('away'); back = t + 4; }
     } else if (me.state === 'sit') {
       if (job && me.t > 0.12) { job = false; me.path = null; turn('peek'); nod(2.4); }
+      // The cats have come into the picture, and it has not been down there yet.
+      else if (me.t > 1.6 && !done && ground()) hop(ground());
       else sit(t, dt);
     } else if (me.state === 'peek') {
       // The thud makes it jump. Then it leans over the edge of the roof to see what came.
@@ -141,19 +156,105 @@
       p = grabPoint(m * at.k);
       pose(wings(dt, STEEP, 96), p.x, p.y, 1, m * 0.5 + (u > 0.12 && u < 0.5 ? Math.sin(u * 95) * 0.8 : 0));
       if (note) note.out = OUT * at.k + m * at.k;
-      if (u >= 0.63) { me.tugs = 0; nudge(2.2); sound('paper'); if (note) free(); me.from = { x: me.x, y: me.y, tilt: me.tilt }; turn('carry'); }
-    } else if (me.state === 'carry') {
-      // It falls back a little when the letter lets go, feels the weight, and flies off over the top left of the page, coming nearer as it goes.
-      u = clamp(me.t / 1.75, 0, 1); e = lerp(u, u * u, 0.35); m = 1 - e; q = me.from;
-      var c1 = { x: q.x + 90 * at.k, y: q.y + 74 * at.k }, c2 = { x: at.left - 190, y: q.y + 60 }, end = { x: -stage.getBoundingClientRect().left - at.bird * 1.7, y: at.perch.y - 330 };
-      var ox = me.x, oy = me.y;
-      x = m * m * m * q.x + 3 * m * m * e * c1.x + 3 * m * e * e * c2.x + e * e * e * end.x; y = m * m * m * q.y + 3 * m * m * e * c1.y + 3 * m * e * e * c2.y + e * e * e * end.y;
-      // Nose up while it climbs. The first beats are steep, to stop the fall.
-      p = clamp((oy - y) / Math.max(1, Math.hypot(x - ox, y - oy)) * 16, -9, 16);
-      pose(e < 0.2 ? wings(dt, STEEP, 88) : wings(dt, FLY, 64), x, y, lerp(1, 1.25, e), lerp(me.tilt, e < 0.2 ? 5 : p, 1 - Math.exp(-dt * 9)));
-      if (u === 1) { if (note) note.root.remove(); note = null; turn('away'); back = t + 5; }
-    }
+      if (u >= 0.63) {
+        me.tugs = 0; nudge(2.2); sound('paper'); if (note) free();
+        lift();
+        if (held && taken++ % 2 === 0) sound('chatter');
+      }
+    } else if (me.state === 'carry') climb(dt);
   }
+  function landed() { me.side = 0; turn('sit'); nudge(1.2); nod(2.6); me.want = me.head = 1; mind(job ? 'look' : 'fluff', 0.62); }
+  function dropIt() { if (held) held.root.remove(); held = null; }
+
+  // ---------- Up to the window with the letter. It was pulling backwards, so it tumbles back a little when the letter lets go, and feels the weight.
+  // Then it works its way up beside the box, leans into a wide turn over the roof, and is gone over the top of the screen, nearer all the time.
+  function lift() {
+    var r = stage.getBoundingClientRect(), k = at.k, q = { x: me.x, y: me.y }, top = -r.top - at.bird * 1.2 - 130 * k, high = q.y - top;
+    var room = clamp(document.documentElement.clientWidth - r.left - at.bird * 0.62 - q.x, 24 * k, 118 * k), mid = { x: q.x + room, y: q.y - high * 0.3 }, end = { x: q.x - Math.min(460 * k, high * 0.62), y: top };
+    // Two curves that run into each other where it is furthest to the right.
+    me.up = [[q, { x: q.x + room * 0.55, y: q.y + 78 * k }, { x: mid.x, y: mid.y + high * 0.2 }, mid], [mid, { x: mid.x, y: mid.y - high * 0.3 }, { x: lerp(mid.x, end.x, 0.5), y: end.y + high * 0.26 }, end]];
+    me.long = clamp(high / 320, 1.9, 2.8); me.path = null; me.was = q;
+    turn('carry');
+  }
+  function climb(dt) {
+    var u = clamp(me.t / me.long, 0, 1), e = lerp(u, u * u, 0.4), half = e < 0.42 ? 0 : 1, p = me.up[half], v = half ? (e - 0.42) / 0.58 : e / 0.42, m = 1 - v, x, y, nose;
+    x = m * m * m * p[0].x + 3 * m * m * v * p[1].x + 3 * m * v * v * p[2].x + v * v * v * p[3].x; y = m * m * m * p[0].y + 3 * m * m * v * p[1].y + 3 * m * v * v * p[2].y + v * v * v * p[3].y;
+    // Every beat lifts it a little, and between two beats the letter pulls it down again.
+    y += Math.sin(me.beat / 8 * 6.2832) * 3.4 * at.k * smooth(me.t * 4);
+    // Beside the box it nearly stands on its tail and beats hard. In the turn its nose follows the way it goes.
+    nose = half ? clamp(Math.atan2(me.was.y - y, Math.max(1, me.was.x - x) + 5) * 57.3 * 0.42, 0, 26) : 6; me.was = { x: x, y: y };
+    shadow(smooth(e * 2.4), 0.3 * smooth(e * 8) * (1 - 0.5 * e));
+    pose(half && v > 0.16 ? wings(dt, FLY, 78) : wings(dt, STEEP, 92), x, y, lerp(1, 1.3, smooth(e)), lerp(me.tilt, nose, 1 - Math.exp(-dt * 6)));
+    if (u === 1) { dropIt(); turn('away'); back = performance.now() / 1000 + 5; }
+  }
+
+  // ---------- On the floor, near the cats. It pecks about there and goes on doing so until one of them jumps. Then it is off, a moment before the paws are there.
+  var SMALL = 0.66, been = false;
+  // Where on the floor it could land, if the cats are here and nobody is busy with a letter. Only once in a visit.
+  function ground() {
+    var c = window.BLR_CATS, r, p;
+    if (!c || been || job || hand || note || typing || document.activeElement === text || !c.ready()) return null;
+    p = c.spot(); r = stage.getBoundingClientRect();
+    return { x: p.x - r.left, y: p.y - r.top, size: SMALL * p.size, floor: true };
+  }
+  function onFloor() {
+    var first = !been;
+    been = true; me.goal.mid = me.goal.x; me.path = null; me.side = 0; me.lean = 0; me.want = me.head = 1; turn('floor'); me.face = me.way = me.goal.face || 1; nod(1.6); mind('look', 0.7);
+    if (first) window.BLR_CATS.landed(visitor);
+  }
+  function forage(t, dt) {
+    var g = me.goal, w = me.path, u, cell, up = 0, tilt = 0.5 * Math.sin(t * 0.9);
+    // Somebody writes, or holds the letter: it goes up to see.
+    if (job || hand || typing || document.activeElement === text || g.moved) { rise(); return; }
+    me.since += dt; me.until -= dt; me.blink -= dt;
+    me.dv += (-250 * me.dip - 16 * me.dv) * dt; me.dip += me.dv * dt;
+    if (w) {
+      w.t += dt; u = Math.min(w.hops, w.t / 0.13);
+      g.x = lerp(w.from, w.to, Math.min(1, (Math.floor(u) + smooth(u % 1)) / w.hops)); up = Math.abs(Math.sin(u * Math.PI)) * 6 * at.k;
+      if (u >= w.hops) me.path = null;
+    }
+    if (me.until < 0) {
+      u = Math.random();
+      if (me.mode === 'look' && u < 0.72) {
+        // One or two small hops the way it looks, and then it pecks two or three times.
+        if (Math.random() < 0.5) { w = 1 + Math.round(Math.random()); me.path = { from: g.x, to: clamp(g.x - me.way * w * 9 * at.k, g.mid - 30 * at.k, g.mid + 30 * at.k), t: 0, hops: w }; }
+        mind('peck', 0.3 * (2 + Math.floor(Math.random() * 2)));
+      } else { mind('look', 0.5 + Math.random() * 1.1); me.want = Math.random() < 0.5 ? 2 + Math.random() * 4 : Math.random() * 2; }
+    }
+    if (me.mode === 'peck') { u = Math.sin(Math.min(1, (me.since % 0.3) / 0.27) * Math.PI); cell = BEND + Math.round(3.4 * Math.pow(u, 0.7)); }
+    else { me.head += clamp(me.want - me.head, -dt * 26, dt * 26); cell = LOOK + clamp(Math.round(me.head), 0, 7); if (me.blink < 0) { if (cell < 2) cell = BLINK; if (me.blink < -0.11) me.blink = 1.8 + Math.random() * 3.4; } }
+    shadow(0, 0.3);
+    pose(cell, g.x, g.y - up, g.size, me.way * (tilt - me.dip * 50), 1 + 0.008 * Math.sin(t * 5.2) - me.dip * 0.3);
+  }
+  // In the air between the floor and the box, or from one end of the floor to the other. It comes to the box from the right, as it looks left there.
+  function hop(to) {
+    var a = { x: me.x, y: me.y, size: me.size || 1 }, far = Math.hypot(to.x - a.x, to.y - a.y), way = to.x < a.x ? 1 : -1, end = to.floor ? way : 1, was = me.face, k = at.k;
+    to.face = way; me.goal = to; me.path = null; turn('hop'); me.face = me.turning = was; me.way = way; me.tilt = 0;
+    me.air = { from: a, long: clamp(far / 640, 0.85, 1.5), end: end, line: [a, { x: a.x - way * Math.min(150, far * 0.3) * k, y: a.y - (to.floor ? 190 : 120) * k }, { x: to.x + end * 96 * k, y: to.y - (to.floor ? 120 : 90) * k }, to] };
+    sound('wings');
+  }
+  function cross(t, dt) {
+    var g = me.goal, a = me.air, p = a.line, u = clamp(me.t / a.long, 0, 1), e = 1 - Math.pow(1 - u, 1.6), m = 1 - e, want = u > 0.62 ? a.end : me.way, x, y, high = smooth(u * 4) * (1 - smooth((u - 0.45) / 0.55)), climb;
+    x = m * m * m * p[0].x + 3 * m * m * e * p[1].x + 3 * m * e * e * p[2].x + e * e * e * p[3].x; y = m * m * m * p[0].y + 3 * m * m * e * p[1].y + 3 * m * e * e * p[2].y + e * e * e * p[3].y;
+    face(want, dt);
+    climb = clamp((me.y - y) / Math.max(1, Math.hypot(x - me.x, y - me.y)) * 22, -18, 20);
+    shadow(high, 0.3 * smooth(high * 3 + 0.2));
+    pose(u < 0.3 || u > 0.68 ? wings(dt, STEEP, u < 0.3 ? 96 : 78) : wings(dt, FLY, 72), x, y, lerp(a.from.size, g.size, smooth(u)) * (1 + 0.1 * high), lerp(me.tilt, u > 0.7 ? 0 : climb * (me.face < 0 ? -1 : 1), 1 - Math.exp(-dt * 8)));
+    if (u === 1) { if (g.floor) onFloor(); else landed(); }
+  }
+  // Up to its letter box, and the cats can look.
+  function rise(chased) {
+    hop({ x: at.perch.x, y: at.perch.y, size: 1 });
+    if (!chased && window.BLR_CATS) window.BLR_CATS.gone();
+  }
+  // What the cats know about it. x is where it is, or where it is about to land, on the screen.
+  var visitor = {
+    down: function () { return me.state === 'floor'; },
+    air: function () { return me.state === 'hop' && !!me.goal.floor; },
+    x: function () { return stage.getBoundingClientRect().left + (me.goal && me.goal.floor ? me.goal.x : at.perch.x); },
+    hop: function (x) { if (me.state !== 'floor') return; sound('squawk'); hop({ x: x - stage.getBoundingClientRect().left, y: me.goal.y, size: me.goal.size, floor: true }); run(); },
+    up: function () { if (me.state !== 'floor') return; sound('squawk'); rise(true); run(); }
+  };
 
   // Looking at the mouse, but only when it has moved far enough to be worth a turn of the head.
   document.addEventListener('pointermove', function (e) {
@@ -168,25 +269,47 @@
   function tick(ms) {
     var t = ms / 1000, dt = Math.min(0.05, t - last);
     last = t;
-    if (!seen && !hand && !note) { running = false; return; }
+    if (!seen && !hand && !note && !held && me.state !== 'hop') { running = false; return; }
     requestAnimationFrame(tick);
     if (back && t > back && atBox && me.state === 'away') { back = 0; comeDown(); }
     if (me.state !== 'away') fly(t, dt);
     if (hand) carry(dt);
-    if (note) hang(dt);
+    if (note) wait(dt);
+    if (held) hang(dt);
   }
   function run() { if (!running && !reduce) { running = true; last = performance.now() / 1000; requestAnimationFrame(tick); } }
 
+  // Nobody gets to touch it. On the home page it flies to the bush (trip.js), from the floor up to its box, anywhere else up and away. It comes back when it dares.
+  document.addEventListener('pointerdown', function (e) {
+    if ((me.state !== 'sit' && me.state !== 'floor') || reduce || hand || note || job || typing) return;
+    var r = stage.getBoundingClientRect(), x = r.left + me.x, y = r.top + me.y;
+    if (Math.hypot(e.clientX - x - 6 * at.k, e.clientY - y + 42 * at.k * me.size) > 54 * at.k * me.size) return;
+    if (me.state === 'floor') { sound('squawk'); rise(); return; }
+    sound('wings'); sound('squawk'); nudge(0.8);
+    if (window.BLR_TRIP && window.BLR_TRIP.flee({ x: x, y: y, size: at.bird })) { turn('away'); back = 0; }
+    else { me.from = { x: me.x, y: me.y, top: -r.top - at.bird }; turn('flee'); }
+  }, { passive: true });
+
   // ---------- For trip.js, which has the same bird at the window on the home page
   window.BLR_POST = {
+    // Where its feet go, on the screen.
+    perch: function () { var r = stage.getBoundingClientRect(); return { x: r.left + at.perch.x, y: r.top + at.perch.y, size: at.bird }; },
+    // It has landed on the roof.
+    take: function () {
+      back = 0; me.side = 0; me.path = null; me.head = me.want = 1; me.lean = me.dip = me.dv = 0;
+      turn('sit'); nudge(1.2); nod(2.6); mind(job ? 'look' : 'fluff', 0.62); pose(LOOK + 1, at.perch.x, roof(0), 1); run();
+    },
     size: function () { return at.bird; },
     busy: function () { return me.state !== 'away'; },
     // You are back at the window: the bird goes too, unless it is busy with a letter. It comes down again the next time.
     leave: function () {
-      if (hand || note || job || typing || (me.state !== 'sit' && me.state !== 'in' && me.state !== 'away')) return false;
+      if (hand || note || held || job || typing || ['sit', 'in', 'floor', 'hop', 'away'].indexOf(me.state) < 0) return false;
+      been = false; if (window.BLR_CATS) window.BLR_CATS.gone();
       turn('away'); back = 0.001; atBox = false; // The browser only tells us a moment later that the box is out of sight.
       return true;
-    }
+    },
+    // It has fled out of sight, and dares to come back in a moment.
+    come: function () { back = performance.now() / 1000 + 2; run(); }
   };
 
   // ---------- The flap and the box itself
@@ -199,8 +322,8 @@
 
   // ---------- The letter in the hand. An Indian inland letter is one sheet that folds in three and becomes its own envelope.
   // So the sheet is copied into three panels: the bottom one folds up, then the top one folds down and shows the address on its back.
-  // hand is the letter you hold or that is on its way to the box, note is the one that is in the box or in the beak.
-  var hand = null, note = null, OUT = 13;
+  // hand is the letter you hold or that is on its way to the box, note is the one that is in the box, and held is the one in the beak.
+  var hand = null, note = null, held = null, OUT = 13;
   function copyOfSheet() {
     var c = sheet.cloneNode(true), words = document.createElement('div'), t = c.querySelector('.post__text');
     words.className = 'post__text post__text--copy'; words.textContent = text.value || text.placeholder;
@@ -313,26 +436,31 @@
   }
   function free() {
     var b = beak(), h = note, s = h.size;
-    h.free = true; layer.classList.remove('is-in'); openFlap(0);
+    // From here on it goes with the bird, and the box is free for the next one.
+    dropIt(); held = h; note = null; air.insertBefore(h.root, bird);
+    layer.classList.remove('is-in'); openFlap(0);
     h.long = Math.hypot(GRIP * h.w, h.h / 2) * s;
     h.weight = { x: b.x - GRIP * h.w * s, y: b.y - h.h / 2 * s, vx: 0, vy: 0 };
     h.hold = b; h.grown = 1; h.lift = 0.5;
   }
+  function wait(dt) {
+    // In the box: it bounces back out a little after the thud, and comes further when it is pulled.
+    var h = note;
+    if (me.state !== 'tug') spring(h, 'out', 'ov', h.in ? -60 * at.k : OUT * at.k, h.in ? 60 : 420, h.in ? 14 : 17, dt);
+    h.lean = lerp(52, 22, smooth((h.out - OUT * at.k) / (44 * at.k)));
+    h.x = at.mouth.x + Math.max(0, h.out - OUT * at.k) * 0.35; h.y = slotted(h, h.out);
+    if (h.in && h.out < -40 * at.k) { h.root.remove(); note = null; layer.classList.remove('is-in'); openFlap(0); return; }
+    draw(h);
+  }
   function hang(dt) {
-    var h = note, b, n, i, d, w = h.weight, rest;
-    if (!h.free) {
-      // In the box: it bounces back out a little after the thud, and comes further when it is pulled.
-      if (me.state !== 'tug') spring(h, 'out', 'ov', h.in ? -60 * at.k : OUT * at.k, h.in ? 60 : 420, h.in ? 14 : 17, dt);
-      h.lean = lerp(52, 22, smooth((h.out - OUT * at.k) / (44 * at.k)));
-      h.x = at.mouth.x + Math.max(0, h.out - OUT * at.k) * 0.35; h.y = slotted(h, h.out);
-      if (h.in && h.out < -40 * at.k) { h.root.remove(); note = null; layer.classList.remove('is-in'); openFlap(0); return; }
-      draw(h); return;
-    }
     // In the beak: it hangs from the corner and swings with everything the bird does, like any weight on a string.
-    b = beak(); n = 1 - Math.exp(-dt * 26); h.hold = { x: lerp(h.hold.x, b.x, n), y: lerp(h.hold.y, b.y, n) };
-    if (me.state === 'carry') h.grown = me.size;
+    var h = held, b = beak(), n = 1 - Math.exp(-dt * 26), i, d, w = h.weight, rest;
+    b = { x: lerp(h.hold.x, b.x, n), y: lerp(h.hold.y, b.y, n) };
+    // The air under its wings goes along with it a good part of the way, or the letter would fly behind it like a flag.
+    var ax = dt ? (b.x - h.hold.x) / dt * 0.72 : 0, ay = dt ? (b.y - h.hold.y) / dt * 0.72 : 0;
+    h.hold = b; h.grown = me.size;
     for (i = 0; i < 4; i++) {
-      d = dt / 4; w.vy += 2500 * at.k * d; w.vx *= 1 - 5 * d; w.vy *= 1 - 5 * d;
+      d = dt / 4; w.vy += 7400 * at.k * d; w.vx += (ax - w.vx) * 12 * d; w.vy += (ay - w.vy) * 12 * d;
       var px = w.x, py = w.y; w.x += w.vx * d; w.y += w.vy * d;
       var dx = w.x - h.hold.x, dy = w.y - h.hold.y, l = Math.hypot(dx, dy) || 1; w.x = h.hold.x + dx / l * h.long * h.grown; w.y = h.hold.y + dy / l * h.long * h.grown;
       if (d > 0) { w.vx = (w.x - px) / d; w.vy = (w.y - py) / d; }
@@ -496,7 +624,7 @@
 
   // ---------- The bird comes when the box is on screen, and its pictures a little before that
   measure();
-  addEventListener('resize', measure);
+  addEventListener('resize', function () { measure(); if (me.goal) me.goal.moved = true; });
   if (window.ResizeObserver) new ResizeObserver(measure).observe(stage);
   var came = false;
   function fetchBird() { if (!pic.src) pic.src = '/assets/letter/bird.webp'; return pic.decode ? pic.decode().catch(function () {}) : Promise.resolve(); }

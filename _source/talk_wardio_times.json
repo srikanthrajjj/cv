@@ -1,0 +1,150 @@
+{
+ "about": "Made by art/talk.py. Don't edit it. To move a caption, fill in its start in talk_wardio.json.",
+ "standin": false,
+ "voice": "his",
+ "ai": true,
+ "photo": "his",
+ "crop": [0.519, 0.342, 0.655],
+ "length": 74.22,
+ "levels": "000000000000000000nzzupkb30003flyxjvuqj9ltune1000000ehzzzynbemjywhxysqnvxxqnpigc40000000eyzrunzsmdsxrvyng5uq5copvvuswsa2jxzysretoc0dflnlnpssj6000jjlxytgftsrsrf3fkkd75000000eruusi6000tzuna000003rrgxxxvvk90dtvvyiywh9vvvwwtl6000000000000ywzwkzwuuvtje1000ixl8xsvuqig5uxxqisog59gd58840000000vtzvttlj1xvtxi9hniif700000000ozzyxwwzxuqdvleaotlqrkh2buyquvoqpcoslrrmg7ad6000008ruzzzzwqhvmktsngprgjjhgwvtk4vupjd0000000rjbvymsg8nkdb10000009uxtnrhmuuog20000000bpyzti400rwhedwsfvxifzzte400000000000xyxzzzwulb7ckhgcbc500003mopwgf0mpe60000000hqwyzzzvsyyyrwxk9uuf7rrssjb4amnobkjo65guurhe80000000000mxzyywsixtg5ryo67uutyri20uuqd90000000h277lvnhdcd22300000000arvuqhxyke7ytfkwvmbdmsf2bmemsoic0000008rqsd85xywrmusl960ajrqqrqnaerusltwtlf600000000gnxzzzwvttmptvdbyhwmfuume9ure400000mmkvwqf4txoh7vyth500004ledhwj4pruyzwryzyuo8bnqkrunrf0brxqff48ed000qxzvhgtupakjd20000006zwovvqwtwyvjivyuse930gywnadvzvgqoegh7qzxfjqqrke5000000svvttwkko5amrogjpmiptsohf600000000pyuzzriwl8wushclmb2000000tvo9fzzokuxf7aqrqi5jsj6000000000qzqhozvkbewzxryxxujb9408l7tvstqsrppglpdwwra300000000zxuzspzzzxxqiomzvijusrqqrrccfsvnf80000000uzq700vzwxzttxzpryyyxwr9outwa9op6766uyuiswvmuxwvvqepniec7vyukepusqfhhhjuhdseferrrod00000008wlwzysuifnsuoh3000qpbfiib0lqqqleb500000005huzztmaptbwta1gwtgd9ld5000005brvsmhg500001hjkozyosvti51kqojda561000000ltwzzwutsqlskksgc9psrspoqffjfrtsf9b87700000000nrjkxzxxxluvyqzwqxt85qrlf60002cjxgvvwl610uzp8auskmmkgca20000000tvujxukvvkfqxwe2000000ozo7syhpyoikhyzvrwurmsrplc3000xuoyuitxwvyxj6pnfri69nplmpg500aa700000",
+ "say": [
+  {
+   "text": "Hey, Srikanth here.",
+   "start": 0.9,
+   "end": 2.26,
+   "words": [0.9, 1.46, 1.9]
+  },
+  {
+   "text": "So this is Wardio.",
+   "start": 2.59,
+   "end": 4.02,
+   "words": [2.59, 3.06, 3.28, 3.42]
+  },
+  {
+   "text": "Medical students get to run their own hospital ward, right on their phone.",
+   "start": 4.4,
+   "end": 8.27,
+   "words": [4.4, 4.76, 5.21, 5.41, 5.51, 5.72, 5.95, 6.22, 6.73, 7.16, 7.6, 7.74, 7.93]
+  },
+  {
+   "text": "And yeah, designed and built by me.",
+   "start": 8.59,
+   "end": 11.07,
+   "words": [8.59, 9.01, 9.47, 10.16, 10.43, 10.64, 10.78]
+  },
+  {
+   "text": "Funny thing is, it didn't start like this. It was a study planner.",
+   "start": 11.68,
+   "end": 15.31,
+   "words": [11.68, 11.86, 12.06, 12.48, 12.68, 12.98, 13.35, 13.55, 14.22, 14.35, 14.5, 14.57, 14.93]
+  },
+  {
+   "text": "Nine medical students told me what they wanted,",
+   "start": 15.74,
+   "end": 17.99,
+   "words": [15.74, 16.04, 16.4, 16.87, 17.14, 17.23, 17.41, 17.5]
+  },
+  {
+   "text": "and most of them said the same thing. A study plan.",
+   "start": 18.26,
+   "end": 20.95,
+   "words": [18.26, 18.38, 18.72, 18.84, 19.01, 19.22, 19.3, 19.59, 20.21, 20.32, 20.62]
+  },
+  {
+   "text": "Easy, right? So that's what got built.",
+   "start": 21.3,
+   "end": 23.59,
+   "words": [21.3, 21.6, 22.13, 22.68, 22.92, 23.09, 23.29]
+  },
+  {
+   "text": "Then night comes, and guess what. Nobody opens the app to look at a plan.",
+   "start": 24.13,
+   "end": 28.48,
+   "words": [24.13, 24.28, 24.61, 25.23, 25.4, 25.63, 26.19, 26.86, 27.23, 27.38, 27.59, 27.72, 27.9, 27.96, 28.03]
+  },
+  {
+   "text": "You know what they did come back for? A patient.",
+   "start": 28.99,
+   "end": 31.5,
+   "words": [28.99, 29.06, 29.18, 29.34, 29.49, 29.75, 29.93, 30.15, 30.77, 30.93]
+  },
+  {
+   "text": "So the big feature had to go, and the whole app turned into a ward.",
+   "start": 31.95,
+   "end": 35.72,
+   "words": [31.95, 32.05, 32.14, 32.4, 32.79, 33.13, 33.23, 33.78, 33.94, 34.01, 34.39, 34.69, 34.99, 35.26, 35.31]
+  },
+  {
+   "text": "So now you pick a patient.",
+   "start": 36.13,
+   "end": 37.64,
+   "words": [36.13, 36.25, 36.68, 36.85, 37.03, 37.1]
+  },
+  {
+   "text": "You ask them stuff, you check them over, you order tests, and you treat them.",
+   "start": 37.87,
+   "end": 41.85,
+   "words": [37.87, 38.02, 38.26, 38.4, 38.97, 39.13, 39.36, 39.49, 40.01, 40.19, 40.5, 41.12, 41.27, 41.39, 41.65]
+  },
+  {
+   "text": "Do something unsafe, and it tells you straight away. And it tells you why.",
+   "start": 42.21,
+   "end": 46.22,
+   "words": [42.21, 42.31, 42.65, 43.26, 43.37, 43.5, 43.77, 43.86, 44.28, 44.87, 45.25, 45.41, 45.69, 45.8]
+  },
+  {
+   "text": "And here's the fun part. That patient comes back.",
+   "start": 46.63,
+   "end": 49.03,
+   "words": [46.63, 46.7, 46.94, 47.04, 47.29, 47.76, 48.07, 48.49, 48.78]
+  },
+  {
+   "text": "Better or worse, depending on what you did.",
+   "start": 49.51,
+   "end": 51.65,
+   "words": [49.51, 49.91, 50.12, 50.59, 51.02, 51.11, 51.27, 51.37]
+  },
+  {
+   "text": "There's an AI tutor in there too.",
+   "start": 52.07,
+   "end": 53.77,
+   "words": [52.07, 52.21, 52.34, 52.61, 53.1, 53.22, 53.4]
+  },
+  {
+   "text": "But you know how AI can be completely wrong and still sound super sure?",
+   "start": 54.15,
+   "end": 58.28,
+   "words": [54.15, 54.37, 54.51, 54.64, 54.9, 55.24, 55.41, 55.54, 56.24, 56.6, 56.77, 57.14, 57.45, 57.9]
+  },
+  {
+   "text": "With medicine, that's scary.",
+   "start": 58.66,
+   "end": 60.35,
+   "words": [58.66, 58.78, 59.51, 59.8]
+  },
+  {
+   "text": "So it got tested, hard, to see how it fails. And now it has to name its sources.",
+   "start": 60.75,
+   "end": 66.19,
+   "words": [60.75, 61.07, 61.22, 61.46, 62.16, 62.77, 62.95, 63.16, 63.34, 63.46, 64.21, 64.4, 64.81, 64.9, 65.1, 65.22, 65.49, 65.66]
+  },
+  {
+   "text": "It's live on Google Play, sitting at 4.9.",
+   "start": 66.59,
+   "end": 69.34,
+   "words": [66.59, 66.73, 67.07, 67.22, 67.51, 67.98, 68.39, 68.5]
+  },
+  {
+   "text": "And the big lesson?",
+   "start": 69.72,
+   "end": 70.51,
+   "words": [69.72, 69.79, 69.88, 70.05]
+  },
+  {
+   "text": "What people say they want isn't always what they come back for.",
+   "start": 70.85,
+   "end": 73.96,
+   "words": [70.85, 71.01, 71.3, 71.63, 71.78, 72.26, 72.57, 72.98, 73.14, 73.25, 73.48, 73.75]
+  }
+ ]
+}

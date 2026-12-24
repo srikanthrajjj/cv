@@ -1,0 +1,114 @@
+{
+ "about": "Made by art/talk.py. Don't edit it. To move a caption, fill in its start in talk_illuminaite.json.",
+ "standin": false,
+ "voice": "his",
+ "ai": true,
+ "photo": "his",
+ "crop": [0.519, 0.342, 0.655],
+ "length": 86.4,
+ "levels": "0000000000000000008izzzvqla30ozzusxzvjzzsvyqnxsh3eb1vvj933smfdb8b85000000000irzshbwywxwl8pyzzyyvecsxuf7kuq7dnxuug9pf3hkedsxpqj9jsuuuuu549lg8000000000000pxozmjiifvxxvypsxzwvrso90000pzsivqhbfwvskc1000000000002mutxyzzxpotupc3prrpi9000000000syxnxyxshqwfswzrxwsfaqwxwwtgce800021qqplijda92agbc8164000000007myzvi10000cknuyymimtrhe81d400000000urwwrhkll1uzxjtztulboxxwq76konakwurnlljd8600000000b58xxthnwo907000lgqhpyxwwldvj93uurc3102rryzv9sws9szvduckwuk510000nyxwxsipodansoorrohekd001000000000000006zrzyqzyosuzzpprjfbqpjmpqpqrqojfa50000000pzvxxutlknzwlpcmj3hmmi8a586690000003jm6akyzsgttsla300dk89aqyytj7c6002use7szxfoxq6ptosusd000000svuusfmroennibe90000000007tuwyzwwvzwvxwvgcvyti50msnqcjqk8ipi951kolf467000000000000000tzzxjtzzwzzmovvnhefga0009rvvwmfyxg8pwyyvqptrkb6psqn81040000000006ogvre0a1vqqi61000000000ssuxwlh7ce556yzvkjxyoc2swcc5mqqi82000fxwwsh90pzzvbhuviaa3svsppnkyyuhfc000000kyzwxzqgqzzsmvrtusgbmribdbkttuphlk99fe600000000000tzvvqjnd0jrsnhief5uwwr72sj206b600000lttqriarpjrtskusqf7000000000ousrqjhpcivun790hjknpprqk11ig95000000000000cr4yztfxnpqimtyse200000jzzzqtvuk6twxyrhrys8gm92ezwrf9bueb0m830rvtk6qtqnb7roda7c710005puxwyzsusqkof5foia70oopoa370lnjb37300000000iuutwovtewrgctwtttdbpeszxw89rrl21izvog4500000mpquiad5jpnlbdnh5068200000000000000iyprzvq7uednuyvg8nltxwvp8bkd4937200000000bsuv6xma5gmxuprxuvpgovqamtqrqpkca60000000000qcid6yreass8utf0rroa00blff8moh5aijlhc93000000000qn4xtcffbzxo5miacwzzgvvxoa5pq4e70yzyvib25000iomgwwrrnemjmepcoklosri913200000000000szzzlgjuzzzuulvggstsusrhqqog910000000pulyzwuuxfiv55yzzuisrkb20008jmf032rrhaellijc9lkkf90460000000000000oguvrcwzwsvusj35jf00000000000gzxocyzsguqbvvwwyi7kj400000indcllxzzzu9sum9qwupje58800067vseblyphclmkiutut7rlerore0a78400000000qyi3jrusstwvqmqvpk30500000000qul7zwuplcpwwtk50000",
+ "say": [
+  {
+   "text": "So, our VP had this big question.",
+   "start": 0.9,
+   "end": 3.32,
+   "words": [0.9, 1.4, 1.84, 1.99, 2.2, 2.39, 2.76]
+  },
+  {
+   "text": "What would an AI-first alternative to ServiceNow look like? You just say what you need, and it gets done.",
+   "start": 3.77,
+   "end": 9.71,
+   "words": [3.77, 4.0, 4.21, 4.44, 5.14, 5.81, 5.92, 6.56, 6.77, 7.56, 7.76, 7.97, 8.17, 8.37, 8.57, 8.97, 9.12, 9.27, 9.44]
+  },
+  {
+   "text": "And you know how it goes. Ideas that live in slides die in slides.",
+   "start": 10.3,
+   "end": 14.54,
+   "words": [10.3, 10.48, 10.58, 10.75, 10.9, 11.02, 11.75, 12.28, 12.42, 12.62, 12.77, 13.47, 13.84, 14.01]
+  },
+  {
+   "text": "So, no slides. It went straight into code from day one.",
+   "start": 14.92,
+   "end": 18.81,
+   "words": [14.92, 15.45, 15.77, 16.58, 16.8, 16.99, 17.44, 17.65, 17.99, 18.24, 18.46]
+  },
+  {
+   "text": "The concept, the design system, a working prototype, all in under a week.",
+   "start": 19.22,
+   "end": 23.59,
+   "words": [19.22, 19.28, 19.96, 20.08, 20.5, 21.11, 21.22, 21.61, 22.48, 22.76, 22.98, 23.26, 23.32]
+  },
+  {
+   "text": "This is what Ravi sees in the morning. He runs service operations.",
+   "start": 24.46,
+   "end": 27.94,
+   "words": [24.46, 24.58, 24.7, 24.92, 25.25, 25.54, 25.65, 25.71, 26.37, 26.58, 26.87, 27.24]
+  },
+  {
+   "text": "What's urgent, what's late, what's waiting for him, all in order. And one bar on top where he can just ask.",
+   "start": 28.27,
+   "end": 34.68,
+   "words": [28.27, 28.51, 29.12, 29.32, 29.86, 30.08, 30.47, 30.67, 31.24, 31.41, 31.62, 32.36, 32.59, 32.8, 33.05, 33.18, 33.55, 33.67, 33.8, 33.95, 34.49]
+  },
+  {
+   "text": "Now say you're Aisha, and your VPN won't connect. You just tell it.",
+   "start": 35.43,
+   "end": 39.37,
+   "words": [35.43, 35.58, 35.8, 35.99, 36.62, 36.74, 37.27, 37.45, 37.7, 38.6, 38.75, 38.98, 39.19]
+  },
+  {
+   "text": "It asks three short questions, runs four checks while you watch, and even tells you what it's not sure about yet.",
+   "start": 39.84,
+   "end": 45.58,
+   "words": [39.84, 39.95, 40.36, 40.63, 40.92, 41.63, 41.97, 42.28, 42.64, 42.8, 42.96, 43.52, 43.72, 43.95, 44.26, 44.35, 44.48, 44.62, 44.81, 45.12, 45.41]
+  },
+  {
+   "text": "Then it finds a small fix, one you can undo. And it waits for your okay.",
+   "start": 46.13,
+   "end": 50.86,
+   "words": [46.13, 46.36, 46.53, 46.8, 46.87, 47.23, 47.9, 48.09, 48.21, 48.37, 49.27, 49.6, 49.76, 50.06, 50.18, 50.45]
+  },
+  {
+   "text": "If that doesn't work, Rahul from network support gets the whole conversation, so nobody has to explain it twice.",
+   "start": 51.51,
+   "end": 57.46,
+   "words": [51.51, 51.6, 51.8, 52.05, 52.61, 53.06, 53.23, 53.61, 54.11, 54.32, 54.41, 54.75, 55.62, 55.78, 56.22, 56.4, 56.49, 56.89, 56.99]
+  },
+  {
+   "text": "And he can see what's a verified fact, and what's still a guess.",
+   "start": 57.88,
+   "end": 61.15,
+   "words": [57.88, 58.14, 58.27, 58.41, 58.63, 58.86, 58.93, 59.45, 60.04, 60.22, 60.44, 60.66, 60.73]
+  },
+  {
+   "text": "But what if it's not one person? What if it's 189?",
+   "start": 61.9,
+   "end": 65.61,
+   "words": [61.9, 61.98, 62.15, 62.26, 62.44, 62.71, 63.05, 63.91, 64.08, 64.17, 65.21]
+  },
+  {
+   "text": "It spots the pattern, and says why. The fix goes to 20 laptops first, and then to everybody else.",
+   "start": 66.12,
+   "end": 72.05,
+   "words": [66.12, 66.23, 66.56, 66.7, 67.21, 67.36, 67.65, 68.42, 68.6, 68.91, 69.14, 69.26, 69.62, 70.08, 70.64, 70.89, 71.15, 71.3, 71.72]
+  },
+  {
+   "text": "And that's really the whole idea. The AI proposes, and a person decides.",
+   "start": 72.63,
+   "end": 77.13,
+   "words": [72.63, 72.7, 72.98, 73.27, 73.36, 73.65, 74.38, 74.63, 74.92, 75.79, 75.95, 76.04, 76.5]
+  },
+  {
+   "text": "The VP liked it. And it's not just a mockup, it's real components, tested and ready for production.",
+   "start": 77.77,
+   "end": 83.56,
+   "words": [77.77, 78.03, 78.21, 78.57, 79.17, 79.34, 79.46, 79.64, 79.84, 79.88, 80.52, 80.79, 81.11, 81.94, 82.48, 82.65, 82.92, 83.05]
+  },
+  {
+   "text": "In under a week. Not bad, right?",
+   "start": 83.97,
+   "end": 86.22,
+   "words": [83.97, 84.16, 84.5, 84.57, 85.4, 85.58, 85.91]
+  }
+ ]
+}

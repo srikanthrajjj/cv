@@ -1,0 +1,71 @@
+{
+  "about": [
+    "The Illuminaite talk: what is said, and what the screen does while it is said. Edit this file by hand.",
+    "parts: head is the headline in the panel, in two tones. A caption can bring its own head.",
+    "say: the captions, one after the other, in the exact words of the recording.",
+    "cues: what happens at a caption. at is a word in it (tests, or the#2 for the second the). Without at it happens when the caption starts.",
+    "  show = the picture to scroll to, point = the spot his pointer goes to (none hides it), lit = the piece of the picture that lights up.",
+    "  Pictures, spots and pieces are named in talk_illuminaite.py.",
+    "start: null, or the second in the finished sound file (assets/talk) where the caption really starts. Fill it in when talk.py got one wrong, and run talk.py again.",
+    "The times it found are in talk_illuminaite_times.json. That file is made by art/talk.py, so don't edit it."
+  ],
+  "parts": [
+    {
+      "head": ["What if you could just ask,", "and IT got it done?"],
+      "say": [
+        { "text": "So, our VP had this big question.", "start": null, "cues": [{"show": "open", "point": "none"}] },
+        { "text": "What would an AI-first alternative to ServiceNow look like? You just say what you need, and it gets done.", "start": null, "cues": [{"at": "look", "point": "open.today"}, {"at": "say", "point": "open.bar", "lit": "ask"}, {"at": "gets", "point": "open.send"}] }
+      ]
+    },
+    {
+      "head": ["Ideas that live in slides", "die in slides."],
+      "say": [
+        { "text": "And you know how it goes. Ideas that live in slides die in slides.", "start": null, "cues": [{"show": "slides", "point": "none"}, {"at": "die", "lit": "die"}] },
+        { "text": "So, no slides. It went straight into code from day one.", "start": null, "cues": [{"at": "straight", "lit": "book"}, {"at": "code", "point": "slides.green", "lit": "code"}] },
+        { "text": "The concept, the design system, a working prototype, all in under a week.", "start": null, "cues": [{"show": "week", "point": "none", "lit": "concept"}, {"at": "design", "lit": "system"}, {"at": "working", "lit": "proto"}, {"at": "under", "lit": "days"}] }
+      ]
+    },
+    {
+      "head": ["What needs you now,", "in order."],
+      "say": [
+        { "text": "This is what Ravi sees in the morning. He runs service operations.", "start": null, "cues": [{"show": "ravi", "point": "none"}, {"at": "sees", "point": "ravi.list"}, {"at": "service", "point": "ravi.ops"}] },
+        { "text": "What's urgent, what's late, what's waiting for him, all in order. And one bar on top where he can just ask.", "start": null, "cues": [{"at": "urgent", "point": "ravi.urgent", "lit": "urgent"}, {"at": "late", "point": "ravi.late", "lit": "late"}, {"at": "waiting", "point": "ravi.waiting", "lit": "waiting"}, {"at": "one", "point": "ravi.bar", "lit": "bar"}] }
+      ]
+    },
+    {
+      "head": ["It asks, it checks,", "then it waits for your okay."],
+      "say": [
+        { "text": "Now say you're Aisha, and your VPN won't connect. You just tell it.", "start": null, "cues": [{"show": "talk", "point": "none"}, {"at": "and", "point": "talk.said", "lit": "said"}, {"at": "tell", "lit": "reply"}] },
+        { "text": "It asks three short questions, runs four checks while you watch, and even tells you what it's not sure about yet.", "start": null, "cues": [{"point": "talk.asks", "lit": "asks"}, {"at": "runs", "show": "checks", "point": "none", "lit": "run"}, {"at": "checks", "point": "checks.run"}, {"at": "watch", "lit": "done"}, {"at": "even", "lit": "found"}, {"at": "what", "point": "checks.unsure", "lit": "unsure"}] },
+        { "text": "Then it finds a small fix, one you can undo. And it waits for your okay.", "start": null, "cues": [{"show": "fix", "point": "none"}, {"at": "small", "point": "fix.small", "lit": "small"}, {"at": "undo", "point": "fix.undo", "lit": "undo"}, {"at": "waits", "point": "fix.okay", "lit": "okay"}] }
+      ]
+    },
+    {
+      "head": ["What's a fact,", "and what's still a guess."],
+      "say": [
+        { "text": "If that doesn't work, Rahul from network support gets the whole conversation, so nobody has to explain it twice.", "start": null, "cues": [{"show": "handoff", "point": "none"}, {"at": "doesn't", "lit": "still"}, {"at": "Rahul", "lit": "rahul"}, {"at": "whole", "point": "hand.whole", "lit": "whole"}, {"at": "explain", "point": "hand.twice", "lit": "twice"}] },
+        { "text": "And he can see what's a verified fact, and what's still a guess.", "start": null, "cues": [{"show": "facts", "point": "none"}, {"at": "verified", "point": "facts.fact", "lit": "fact"}, {"at": "still", "point": "facts.guess", "lit": "guess"}] }
+      ]
+    },
+    {
+      "head": ["Not one person.", "189 of them."],
+      "say": [
+        { "text": "But what if it's not one person? What if it's 189?", "start": null, "cues": [{"show": "many", "point": "none"}, {"at": "one", "point": "many.her"}, {"at": "189", "point": "none", "lit": "all"}] },
+        { "text": "It spots the pattern, and says why. The fix goes to 20 laptops first, and then to everybody else.", "start": null, "cues": [{"at": "spots", "point": "many.why", "lit": "why"}, {"at": "the#2", "show": "pilot", "point": "none"}, {"at": "20", "point": "pilot.first", "lit": "pilot"}, {"at": "everybody", "point": "pilot.go", "lit": "all"}] }
+      ]
+    },
+    {
+      "head": ["The AI proposes.", "A person decides."],
+      "say": [
+        { "text": "And that's really the whole idea. The AI proposes, and a person decides.", "start": null, "cues": [{"show": "decide", "point": "none"}, {"at": "proposes", "point": "decide.fix", "lit": "propose"}, {"at": "person", "point": "decide.okay", "lit": "decide"}] }
+      ]
+    },
+    {
+      "head": ["From a question to something real,", "in under a week."],
+      "say": [
+        { "text": "The VP liked it. And it's not just a mockup, it's real components, tested and ready for production.", "start": null, "cues": [{"show": "real", "point": "none", "lit": "vp"}, {"at": "real", "point": "real.parts", "lit": "real"}, {"at": "tested", "point": "real.pass", "lit": "tested"}, {"at": "ready", "lit": "ready"}] },
+        { "text": "In under a week. Not bad, right?", "start": null, "cues": [{"show": "end", "point": "none"}, {"at": "under", "lit": "days"}] }
+      ]
+    }
+  ]
+}

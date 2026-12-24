@@ -1,64 +1,94 @@
-// Download my CV: the page slides out of its pocket, folds into a paper plane and flies off.
-// The link is a plain download, so the file starts at once and the plane is only there for joy.
+// Download my CV: one pull and the page is out of its pocket, drops straight down as fast as a real one would, and goes into a brass letter
+// slot at the bottom of the screen, as if it was posted into your computer. The file is saved when the page is in. Without this script, or
+// with reduced motion, the link is a plain download and the file starts at once.
 (function () {
   var links = document.querySelectorAll('.cv');
   if (!links.length) return;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  // One outline with nine points goes from a page, to folded corners, to a dart seen from above.
-  function shape(p) { return 'polygon(' + p.map(function (v) { return v[0] + '% ' + v[1] + '%'; }).join(',') + ')'; }
-  var PAGE = shape([[50, 0], [100, 0], [100, 0], [100, 100], [50, 100], [50, 100], [50, 100], [0, 100], [0, 0]]);
-  var HOUSE = shape([[50, 0], [75, 18], [100, 36], [100, 100], [50, 100], [50, 100], [50, 100], [0, 100], [0, 36]]);
-  var DART = shape([[50, 0], [66, 42], [82, 84], [90, 100], [56, 88], [50, 100], [44, 88], [10, 100], [18, 84]]);
-
-  function bezier(p, k) {
-    var m = 1 - k;
-    return [0, 1].map(function (i) { return m * m * m * p[0][i] + 3 * m * m * k * p[1][i] + 3 * m * k * k * p[2][i] + k * k * k * p[3][i]; });
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  if (!reduce.matches) new Image().src = '/assets/cv/page-fast.webp'; // So it is there when the page falls.
+  function sound(name) {
+    var ctx = window.BLR_ROOM && window.BLR_ROOM.speaker && window.BLR_ROOM.speaker();
+    if (ctx && window.BLR_SOUND) window.BLR_SOUND[name](ctx);
   }
-  function fly(link) {
-    var sheet = link.querySelector('.cv__sheet'), r = sheet.getBoundingClientRect(), w = sheet.offsetWidth, h = sheet.offsetHeight;
-    var plane = document.createElement('div');
-    plane.className = 'cv-plane';
-    plane.setAttribute('aria-hidden', 'true');
-    plane.innerHTML = '<div class="cv-plane__skin"></div><div class="cv-plane__fold"></div>';
-    plane.style.cssText = 'width:' + w + 'px;height:' + h + 'px;left:' + (r.left + r.width / 2 - w / 2) + 'px;top:' + (r.top + r.height / 2 - h / 2) + 'px';
-    document.body.appendChild(plane);
-    link.classList.add('is-sent');
+  function part(name, inside) {
+    var e = document.createElement('div');
+    e.className = name; e.setAttribute('aria-hidden', 'true');
+    if (inside) e.innerHTML = inside;
+    document.body.appendChild(e);
+    return e;
+  }
 
-    var skin = plane.firstChild, fold = plane.lastChild, up = -h * 0.55;
-    // 1. Out of the pocket and into folds.
-    plane.animate([{ transform: 'rotate(-3deg)' }, { transform: 'translateY(' + up + 'px) rotate(0deg)' }], { duration: 320, easing: 'cubic-bezier(0.3, 0.9, 0.4, 1)', fill: 'forwards' });
-    [skin, fold].forEach(function (e) {
-      e.animate([{ clipPath: PAGE }, { clipPath: HOUSE, offset: 0.5, easing: 'ease-in-out' }, { clipPath: DART }], { duration: 620, delay: 260, easing: 'ease-in-out', fill: 'both' });
-    });
-    fold.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, delay: 300, fill: 'both' });
+  // How fast things fall, in pixels. The page is 28 cm high in real life, so this is the real thing, at the size it is drawn.
+  function gravity(h) { return 9.81 * h / 0.28; }
 
-    // 2. A dip, then a long climb out of the top right corner, always nose first.
-    var x1 = innerWidth - r.left + 160, y1 = -r.top - 260, x0 = 0, y0 = up;
-    var path = [[x0, y0], [-120, y0 + 190], [Math.min(420, x1 * 0.55), y0 + 170], [x1, y1]], steps = [];
-    for (var i = 0; i <= 28; i++) {
-      var k = i / 28, a = bezier(path, k), b = bezier(path, Math.min(1, k + 0.01)), c = bezier(path, Math.max(0, k - 0.01));
-      var turn = Math.atan2(b[1] - c[1], b[0] - c[0]) * 57.2958 + 90, s = 1 - 0.55 * Math.min(1, k * 2.2);
-      if (turn > 180) turn -= 360;
-      turn *= Math.min(1, k * 5); // It noses round from pointing straight up.
-      steps.push({ transform: 'translate(' + a[0].toFixed(1) + 'px,' + a[1].toFixed(1) + 'px) rotate(' + turn.toFixed(1) + 'deg) scale(' + s.toFixed(3) + ')' });
+  // Gives back how many milliseconds it takes until the page has gone into the slot.
+  function post(link) {
+    var sheet = link.querySelector('.cv__sheet'), front = link.querySelector('.cv__pocket'), at = link.getBoundingClientRect(), m = new DOMMatrix(getComputedStyle(sheet).transform), w = sheet.offsetWidth, h = sheet.offsetHeight, BIG = 1.06;
+    // x is the middle of the page, foot is its lower edge. It starts exactly where the page in the pocket is.
+    var x = at.left + sheet.offsetLeft + w / 2 + m.e, foot = at.top + sheet.offsetTop + h + m.f, lean = Math.atan2(m.b, m.a) * 57.3, pocket = at.bottom - 80;
+    var root = document.documentElement, slot = part('cv-slot', '<i></i><b>Downloads</b>'), slit = innerHeight - 43;
+    x = clamp(x, slot.offsetWidth / 2 + 6, root.clientWidth - slot.offsetWidth / 2 - 6);
+    slot.style.left = x - slot.offsetWidth / 2 + 'px';
+    var page = part('cv-page', '<div class="cv-page__cut"><div class="cv-page__skin"></div><div class="cv-page__blur"></div></div>'), cut = page.firstChild, skin = cut.firstChild, blur = cut.lastChild;
+    page.style.width = w + 'px'; page.style.height = h + 'px';
+    link.classList.add('is-sent'); root.classList.add('cv-posting');
+
+    // One quick pull and it is out of the pocket. From then on there is only gravity: up, over, and straight down into the slot. All in seconds.
+    var g = gravity(h), rise = Math.max(24, foot - pocket + 8), v0 = Math.sqrt(2 * g * rise), top = v0 / g, enter = top + Math.sqrt(2 * Math.max(40, slit - foot + rise) / g), v = g * (enter - top);
+    var IN = Math.max(0.07, h * BIG / v), all = enter + IN, N = Math.ceil(all * 120), move = [], clip = [], sharp = [], fast = [];
+    for (var i = 0; i <= N; i++) {
+      var t = i / N * all, y, below = 0, haste, size = 1 + (BIG - 1) * clamp(t / top, 0, 1);
+      if (t < enter) { y = foot - v0 * t + g * t * t / 2; if (t < top) below = clamp((y - pocket) / size, 0, h); haste = Math.abs(g * t - v0); }
+      else { y = slit + h * BIG * (t - enter) / IN; below = clamp((y - slit) / size, 0, h); haste = v; }
+      haste = clamp((haste - 800) / 1300, 0, 0.92);
+      move.push({ transform: 'translate(' + (x - w / 2).toFixed(1) + 'px,' + (y - h).toFixed(1) + 'px) rotate(' + (lean * clamp(1 - t / (enter * 0.8), 0, 1)).toFixed(2) + 'deg) scale(' + size.toFixed(3) + ')' });
+      clip.push({ clipPath: 'inset(0 -40px ' + (below ? below + 22 : 0).toFixed(1) + 'px)' });
+      sharp.push({ opacity: 1 - haste * haste }); fast.push({ opacity: haste });
     }
-    plane.animate(steps, { duration: 1500, delay: 900, easing: 'cubic-bezier(0.45, 0.05, 0.75, 0.6)', fill: 'forwards' }).onfinish = function () { plane.remove(); };
+    var time = { duration: all * 1000, fill: 'both' };
+    page.animate(move, time); cut.animate(clip, time); skin.animate(sharp, time); blur.animate(fast, time);
+    front.animate([{ transform: 'none' }, { transform: 'translateY(-4px) rotate(-0.8deg)', offset: 0.22 }, { transform: 'translateY(1px) rotate(0.3deg)', offset: 0.55 }, { transform: 'none' }], { duration: 420, easing: 'ease-out' });
+    sound('paper');
+    // It falls through the branch: the leaves it touches are pushed aside, one or two come off, and the bird jumps.
+    if (window.BLR_TRIP) window.BLR_TRIP.draught(x, w * BIG / 2, function (y) { return y > foot - rise && y < slit ? (top + Math.sqrt(2 * (y - foot + rise) / g)) * 1000 : -1; });
+
+    // The slot is up before the page is there. It takes the knock when the page goes in, and sinks away again.
+    var off = 'translateY(110%)';
+    slot.animate([{ transform: off }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(0.2, 1.1, 0.4, 1)', fill: 'both' });
+    setTimeout(function () {
+      sound('drop');
+      slot.animate([{ transform: 'none' }, { transform: 'translateY(7px)', offset: 0.18 }, { transform: 'translateY(-2px)', offset: 0.45 }, { transform: 'translateY(1px)', offset: 0.7 }, { transform: 'none' }], { duration: 340, easing: 'ease-out' });
+    }, enter * 1000);
+    setTimeout(function () {
+      page.remove();
+      slot.animate([{ transform: 'none' }, { transform: off }], { duration: 320, delay: 900, easing: 'cubic-bezier(0.6, 0, 0.9, 0.5)', fill: 'forwards' }).onfinish = function () { slot.remove(); root.classList.remove('cv-posting'); };
+    }, all * 1000);
+    return all * 1000;
   }
 
   Array.prototype.forEach.call(links, function (link) {
-    var name = link.querySelector('.cv__name'), said = link.parentNode.querySelector('.cv__said'), label = name.textContent, timer = 0;
-    link.addEventListener('click', function () {
-      if (timer) return; // Still in the air. The file downloads again all the same.
+    var name = link.querySelector('.cv__name'), said = link.parentNode.querySelector('.cv__said'), label = name.textContent, busy = false;
+    // Starting the sound takes a moment, so that happens on the press, before anything moves.
+    link.addEventListener('pointerdown', function () { if (!reduce.matches && window.BLR_ROOM && window.BLR_ROOM.speaker) window.BLR_ROOM.speaker(); });
+    // The click that saves the file is this one, made when the page is in the slot.
+    function save() {
+      var a = document.createElement('a');
+      a.href = link.href; a.download = link.getAttribute('download');
+      document.body.appendChild(a); a.click(); a.remove();
+    }
+    link.addEventListener('click', function (e) {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      if (busy) { e.preventDefault(); return; } // Still on its way.
+      busy = true;
       name.textContent = 'On its way';
-      said.textContent = 'Your download is on its way.';
-      if (!reduce.matches && link.animate) fly(link);
-      timer = setTimeout(function () {
-        timer = 0;
-        name.textContent = label;
-        said.textContent = '';
-        link.classList.remove('is-sent'); // A fresh copy slides up.
-      }, 3200);
+      said.textContent = 'Your CV is on its way.';
+      var falls = !reduce.matches && link.animate, ms = falls ? post(link) : 300;
+      if (falls) e.preventDefault();
+      setTimeout(function () { if (falls) save(); name.textContent = 'Saving now'; said.textContent = 'Your CV is being saved.'; }, ms);
+      setTimeout(function () { link.classList.remove('is-sent'); }, ms + 700); // A fresh copy slides up.
+      setTimeout(function () { busy = false; name.textContent = label; said.textContent = ''; }, ms + 2600);
     });
   });
 })();
