@@ -403,13 +403,29 @@ IALT = {
  "il-ai-agents": "The AI agents page in Ravi's admin side: 31 new incidents routed by rule to VPN self-heal, Triage agent or Service desk, and agents that work alongside, each with runs, completion rate and autonomy level.",
  "il-guardrails": "Agent guardrails: safety rules such as checking caller text for instructions and handing off P1s, privacy rules such as masking personal data, and limits on steps per run and daily spend, each with how often it stepped in this week.",
  "il-flow-designer": "The flow designer canvas for a high-priority incident response: a start trigger, find affected CMDB items, check for a pending change, ask the change owner, notify the on-call team and add a work note, with a prompt to change the flow in plain words and Test and Turn off buttons.",
+ "rv-chat": "Incident INC-3094 open in the middle, with the Illuminaite chat docked on the right. It suggests the next step, lists two similar incidents and has drafted an update for the caller.",
+ "rv-chain": "The CMDB service map with the gateway vpn-lon-1 selected. Everything it touches stays bright and is joined by lines, the rest is faded.",
+ "rv-test": "The flow designer after a test: a bar says the test on INC001024 passed with 4 steps, and nothing was changed or sent. Turn on is at the top right.",
+ "rv-forms": "Form configuration: record actions in a table with their conditions, roles and placement, and the settings of one action, renamed to Mark as fixed, on the right.",
+ "rv-levels": "Guardrails page, scrolled to the table What each autonomy level allows: reading, changing records and contacting people, for suggest only, ask first and act on its own.",
+ "rv-connect": "Client onboarding, step 1, Connect: what will be read from the client's ServiceNow, and how to make a login that can only read.",
+ "rv-asks": "Client onboarding, step 3, Understand: incidents, fields, groups, articles and rules flow from ServiceNow to Illuminaite, and a panel says 9 things only you can answer.",
+ "rv-prove": "Client onboarding, step 4, Prove: the last 30 days replayed as a bar chart, agreement with people at 87 percent, and a yellow note that agents got 56 of these wrong.",
+ "rv-golive": "Client onboarding, step 5, Go live: Device Support suggested as the first team, and three stages, alongside, both ways and switched over.",
+ "rv-type": "The ticket list after typing unassigned p2. The words have turned into two filters, and four incidents are left.",
+ "rv-long": "The ticket list with a very long title that breaks into two lines, and a long description and name that are cut with dots.",
+ "rv-empty": "The ticket list with no rows: the headings stay, and a line says No incidents match.",
+ "rv-play": "The ticket list sorted by SLA. Four incidents are late, in red, with how long ago.",
+ "rv-bulk": "The ticket list with three rows ticked and a bar at the bottom: Triage, Assign to, State, Priority, Cancel incidents, Clear.",
+ "rv-dark": "The same ticket list in dark mode.",
  "il-cmdb3d": "The CMDB service map in 3D: Intranet (SharePoint) selected, with health lamps, incident counts, service health at 50 percent, and Map, Flow, Layers, Impact and 3D view buttons.",
 }
 
 
 def ishot(name, lazy=True):
     ld = ' loading="lazy"' if lazy else ''
-    return f'<img class="wshot" src="/assets/illuminaite/{name}.webp" alt="{IALT[name]}" width="1600" height="1000"{ld} decoding="async">'
+    alt = IALT.get(name) or next(a for key, _, _, a in ILL_FLOW if key == name)
+    return f'<img class="wshot" src="/assets/illuminaite/{name}.webp" alt="{alt}" width="1600" height="1000"{ld} decoding="async">'
 
 
 def ifig(names, cap):
@@ -417,6 +433,10 @@ def ifig(names, cap):
     cls = "mfig mfig--pair" if len(names) > 1 else "mfig"
     return f'<figure class="{cls}"><div class="mfig__imgs">{imgs}</div><figcaption>{cap}</figcaption></figure>'
 
+
+SN_FLOW = "https://www.servicenow.com/docs/r/washingtondc/build-workflows/create-flow.html"
+SN_FIELD = "https://www.servicenow.com/community/developer-articles/why-your-mandatory-fields-aren-t-really-mandatory-and-how-to-fix/ta-p/3492162"
+ILL_BOOK = "https://illuminaite-new.vercel.app/storybook"
 
 # A major incident in Illuminaite, end to end, as numbered steps (real screens from the live demo)
 ILL_FLOW = [
@@ -435,18 +455,75 @@ ILL_FLOW = [
 ]
 
 
-def ill_flow():
+def ill_walk(key, label, steps, cls="", cap=""):
+    """Screens that go by themselves (feat--auto, feat.js). A step is (picture, name, words, the part to move in on: x, y, w, h on a screen of 1600 by 1000).
+    Words are one text, or two: the problem and what was designed instead, which stand side by side."""
     tabs, panels = [], []
-    for k, (key, name, text, alt) in enumerate(ILL_FLOW):
-        on = k == 0
-        tabs.append(f'<button type="button" role="tab" id="ft-{key}" aria-controls="fp-{key}" aria-selected="{"true" if on else "false"}" tabindex="{0 if on else -1}"><span class="feat__n">{k + 1}</span><b>{name}</b></button>')
-        panels.append(f'<div class="feat__panel{" is-on" if on else ""}" role="tabpanel" id="fp-{key}" aria-labelledby="ft-{key}"{"" if on else " hidden"}>'
-                      f'<a class="feat__img" href="/assets/illuminaite/{key}.webp"><img src="/assets/illuminaite/{key}.webp" alt="{alt}" width="1600" height="1000" loading="lazy" decoding="async"></a>'
-                      f'<p><b>{k + 1}. {name}.</b> {text}</p></div>')
-    return f'''<figure class="feat feat--flow">
- <div class="feat__tabs" role="tablist" aria-label="A major incident, step by step">{''.join(tabs)}</div>
- <div class="feat__stage">{''.join(panels)}</div>
+    for k, (pic, name, words, (x, y, w, h)) in enumerate(steps):
+        on, i = k == 0, f"{key}-{k + 1}"
+        z = max(1.04, min(1600 / w, 1000 / h, 2.1) * 0.97)
+        fx, fy = (min(1, max(0, (c * z - 0.5) / (z - 1))) * 100 for c in ((x + w / 2) / 1600, (y + h / 2) / 1000))
+        tabs.append(f'<button type="button" role="tab" id="ft-{i}" aria-controls="fp-{i}" aria-selected="{"true" if on else "false"}" tabindex="{0 if on else -1}"><span class="feat__n">{k + 1}</span><b>{name}</b></button>')
+        said = f"<p><b>{name}.</b> {words}</p>" if isinstance(words, str) else f'<div class="feat__two"><p><b>The problem</b>{words[0]}</p><p><b>The design</b>{words[1]}</p></div>'
+        panels.append(f'<div class="feat__panel{" is-on" if on else ""}" role="tabpanel" id="fp-{i}" aria-labelledby="ft-{i}"{"" if on else " hidden"}>'
+                      f'<a class="feat__img" href="/assets/illuminaite/{pic}.webp" style="--x:{fx:.1f}%;--y:{fy:.1f}%;--z:{z:.2f}">{ishot(pic).replace("wshot", "feat__shot")}</a>{said}</div>')
+    note = f"<figcaption>{cap}</figcaption>" if cap else ""
+    return f'''<figure class="feat feat--flow feat--auto {cls}">
+ <div class="feat__tabs" role="tablist" aria-label="{label}">{''.join(tabs)}</div>
+ <div class="feat__stage">{''.join(panels)}</div>{note}
  <script src="/assets/feat.js" defer></script>
+</figure>'''
+
+
+# Ravi's six problems, each with what was designed instead. The same order as the talk.
+ILL_FIX = [
+ ("il-ai-agents", "Sorting new tickets", ("Somebody has to read every new ticket and pick a category, a priority and a team. Then the next one, all morning.",
+  "Each incident goes to the first agent whose rule fits, and it's sorted in seconds. The critical ones still go straight to a person."), (300, 290, 1280, 355)),
+ ("rv-chat", "Working on one", ("The answer is rarely in the ticket. It's in another tab, in an old case, or in a colleague's head.",
+  "The chat on the right already knows which ticket is open. Ravi asks what to do next, finds similar ones and gets the update for the caller written, all in one place."), (1010, 330, 590, 640)),
+ ("rv-chain", "What else breaks", ("The CMDB lists everything IT runs. But a list can't show what goes down with it when one gateway fails.",
+  "So it's a map. Click one gateway and its whole chain lights up: 7 items depend on it, including 3 services. It turns in 3D too."), (320, 420, 1260, 490)),
+ ("rv-test", "Automation", ("One small flow, built by hand, takes 23 steps in ServiceNow's own guide.",
+  "Ravi types what should happen. The steps get built and tried on a real ticket, and nothing goes out until he turns it on."), (420, 60, 1180, 560)),
+ ("rv-forms", "Forms", ("Every team wants its own form, and a rule for one field can sit in four different places.",
+  "One place for all of it. Rename a button, set who sees it and when, and it changes on the ticket straight away."), (320, 150, 1260, 420)),
+ ("rv-levels", "How far AI may go", ("Would you let AI loose on all this? Ravi wouldn't either.",
+  "Every agent has a level: suggest only, ask first, or act on its own. It never contacts a person without a yes. Above them sit guardrails that mask personal data and cap what a run may do and cost."), (320, 735, 990, 250)),
+]
+
+# Bringing a client over from ServiceNow. Meridale Logistics is the demo's sample client.
+ILL_MOVE = [
+ ("rv-connect", "Only read", "It starts with a login that can only read. The client's own admin makes it, so nobody shares a password, and nothing in their ServiceNow can change.", (1060, 180, 540, 590)),
+ ("rv-asks", "Ask little", "Most of it is worked out from their data. What's left are nine questions only the client can answer, each with a suggestion next to it.", (310, 190, 1270, 480)),
+ ("rv-prove", "Replay their month", "The last 30 days run again, each incident as it arrived, before anyone had touched it. 676 had a fix ready, 1,348 were sorted and sent on, 82 went straight to a person.", (310, 190, 880, 290)),
+ ("rv-prove", "Show the mistakes", "87% went to the team their own people chose. 56 went wrong, and that is on the same screen, with the reason and a button that says Teach it, and replay.", (1000, 180, 580, 420)),
+ ("rv-golive", "One team first", "It suggests a team with enough work to notice and results that are already good. It runs next to ServiceNow, only suggests, and can be turned off in one click.", (310, 190, 1270, 560)),
+]
+
+# The ticket list in the states a drawn prototype would not have had. Live examples from Storybook.
+ILL_LIST = [
+ ("rv-type", "Whatever you type", "Plain words turn into filters while you type, so you can see what it understood.", (60, 60, 1160, 620)),
+ ("rv-long", "A long name", "A title can wrap. A row can't, so it's cut with dots and the columns stay where they are.", (60, 30, 1180, 640)),
+ ("rv-empty", "An empty list", "The headings stay and one line says why it's empty, so it doesn't look broken.", (60, 40, 1480, 640)),
+ ("rv-play", "Already late", "Late tickets come first, in red, and say how late they are.", (780, 60, 780, 560)),
+ ("rv-bulk", "Three at once", "Tick a few and the actions come to you, with triage first.", (60, 440, 1340, 560)),
+ ("rv-dark", "In the dark", "The same part with other tokens. Nothing is drawn twice.", (60, 40, 1480, 920)),
+]
+
+
+def ill_flow():
+    return ill_walk("mi", "A major incident, step by step", [(key, name, text, spot) for (key, name, text, alt), spot in zip(ILL_FLOW, (
+        (290, 60, 1270, 400), (270, 370, 910, 460), (270, 160, 910, 400), (440, 270, 720, 460), (270, 380, 910, 420), (270, 260, 910, 400)))])
+
+
+def ill_count():
+    """23 steps in ServiceNow's guide, 5 here."""
+    many = "".join(f'<li style="--i:{i}"></li>' for i in range(23))
+    few = "".join(f'<li style="--i:{i}"><b>{i + 1}</b>{t}</li>' for i, t in enumerate(("AI", "Flow designer", "New flow", "Type it", "Build it")))
+    return f'''<figure class="il-count">
+ <div><p><b>23</b><span>steps in ServiceNow's guide</span></p><ol class="il-count__many" aria-hidden="true">{many}</ol></div>
+ <div><p><b>5</b><span>steps here</span></p><ol class="il-count__few">{few}</ol></div>
+ <figcaption>One small flow, from the menu to a saved draft. Counted from <a href="{SN_FLOW}">Create a flow</a> in ServiceNow's documentation, and in the live demo.</figcaption>
 </figure>'''
 
 
@@ -520,44 +597,49 @@ ILL_CASE = dict(slug="illuminaite", q="What if you could just ask, and IT got it
          "The VP liked it. The components live in Storybook, tested for accessibility, and are ready to go to production."],
   decisions=[
    ("Start in code, not slides.", "An idea that lives in slides dies in slides. I built the system in code from the first day, so every screen would be real and every part reusable."),
+   ("Start with the person, not the menu.", "Ravi's home opens with what needs him now, in order. For anything else, he asks."),
    ("Show the work, not the magic.", "The agent shows what it will do, what it touched and where facts came from."),
-   ("People approve, the system enforces.", "Sensitive actions arrive as previews with a clear approve step."),
+   ("People approve, the system enforces.", "Sensitive actions arrive as previews with a clear approve step. Every agent has a level, and it can't go past it."),
+   ("Move one team, not the whole company.", "A client's last 30 days are replayed first, mistakes included. Then one team starts, next to ServiceNow."),
    ("Quiet by default, bright on purpose.", "Green appears only where something is actionable, live or AI, so it always means something."),
   ],
-  after_short=process_nav("How the week went", [
-    ("Foundations", "Tokens, theme, Storybook and AI components"),
-    ("The main persona", "Ravi: home, AI agents, flows and the 3D map"),
-    ("The other roles", "Aisha asks, Rahul fixes, Daniel sets the rules"),
-    ("Review", "Four roles, one set of components"),
+  after_short=process_nav("What's inside", [
+    ("The problem", "A tool that can do almost everything"),
+    ("Ravi's day", "Six problems, and what was designed instead"),
+    ("Moving a client over", "The scary part, one team at a time"),
+    ("No Figma file", "Designed in code, kept in Storybook"),
+    ("Everyone else", "Aisha asks, Rahul fixes, the VP decides"),
   ]),
-  staged=True, stage_word="Day",
+  staged=True, stage_word="Part",
   talk=[
-   ("STAGE", "Foundations"),
+   ("STAGE", "The problem"),
    ("What was the brief?", "<p>Short and open. The reference was Otto, ServiceNow's new AI agent. Instead of hunting through menus and forms, you tell it what you need, and it routes the work and gets it done. I had one week to make the idea real enough to judge.</p>"),
-   ("Why start with a design system?", "<p>So a state is tested once and works everywhere. Every component is built once and shared across all four role views, and light and dark come from the same parts. Every branch publishes its own Storybook link, so reviews happen on real components, not screenshots.</p>"),
+   ("What makes ServiceNow hard?", f"<p>It can do almost everything, and that's kind of the problem. The menu is so long that it has its own search box. Making one field mandatory can be done in <a href=\"{SN_FIELD}\">at least four places</a>. And one small flow, built by hand, is a guide of 23 steps.</p>"),
+   ("FIG", ill_count()),
+   ("STAGE", "Ravi's day"),
+   ("Who is it for?", "<p><strong>Ravi is the main persona.</strong> He runs service operations and the admin side, so he gets all of it: a major incident, SLAs at risk, a queue to keep moving, and AI agents that act only with his OK. Most of the decisions were made for him.</p>"),
+   ("What does Ravi's home show?", "<p>It opens with a question: <strong>What can I help with today?</strong> Under it, what needs him now, in order. Pick a part to see what it does.</p>"),
+   ("FIG", ill_tour()),
+   ("And the rest of his day?", "<p>Six things take most of his time. Here is each problem, and what was designed instead.</p>"),
+   ("FIG", ill_walk("fix", "Six problems in Ravi's day, and the design for each", ILL_FIX, "feat--two")),
+   ("STAGE", "Moving a client over"),
+   ("What's the scariest part of leaving ServiceNow?", "<p>The move. All the tickets, rules and habits live in there, and nobody wants to find out on a Monday that the new system sends work to the wrong team.</p><p>So the client doesn't have to believe a promise. They see their own last month, done again.</p>"),
+   ("FIG", ill_walk("move", "Bringing a client over from ServiceNow, step by step", ILL_MOVE, cap="Meridale Logistics is a made-up client, and its numbers are sample data.")),
+   ("Why show what it got wrong?", "<p>Because the client will find it anyway, and then it looks hidden. On the same screen as the good result, a mistake is something you can fix together before anyone depends on it.</p>"),
+   ("STAGE", "No Figma file"),
+   ("Where's the Figma file?", "<p>There isn't one. A Figma prototype only does what you drew, and this had to deal with whatever people type: a long name, an empty list, a ticket that's already late. Drawing it first would have meant building it twice.</p><p>So it was designed right where it works. This is one part, the ticket list, in six of its states.</p>"),
+   ("FIG", ill_walk("list", "The ticket list in six states", ILL_LIST)),
+   ("So is Figma no good?", "<p>It's great when you want to compare ten looks side by side, or sketch with a team before anything exists. Here the look was settled early, and the hard questions were about behaviour. Those are quicker to answer in the real thing.</p>"),
+   ("What keeps it consistent, then?", "<p>Storybook. Every part is built once and shared across all four role views, and light and dark come from the same parts. There are 155 live examples, and the ticket list alone has eleven. Fix it once, and it's fixed everywhere. Every example is checked for accessibility by itself.</p><p>And for feedback you don't send a picture. You send a link, and people click the real thing.</p>"),
    ("FIG", afig(ishot("il-sb"), [
        (9.0, 80.3, "Every state in one place", "Docs, Playground, Variants, Edge cases and Dark sit side by side on one page."),
        (60.0, 14.0, "The real component", "The preview runs the shipping component, not a picture of it."),
        (21.3, 72.1, "Controls", "Change any prop and the preview updates at once. No code, no mock file."),
        (46.6, 72.1, "Accessibility", "Every story runs an automated check, so a broken state fails before review."),
-     ], "Storybook, open on the Data grid component.")),
-   ("STAGE", "The main persona"),
-   ("Who is it for?", "<p><strong>Ravi is the main persona.</strong> He runs service operations and the admin side. The day is his: a major incident, SLAs at risk, a queue to keep moving, and AI agents that act only with his OK. The other three roles see the same record and the same components from another side.</p>"),
-   ("FIG", ill_cast()),
-   ("What does Ravi's home show?", "<p>It opens with a question: <strong>What can I help with today?</strong> Under it, what needs him now, in order. Pick a part to see what it does.</p>"),
-   ("FIG", ill_tour()),
-   ("How do you keep AI agents in line?", "<p>Every agent shows its runs, its success rate, and how much it may do alone: <strong>suggest only</strong>, <strong>ask first</strong>, or <strong>act on its own</strong>.</p><p>Guardrails sit above every agent. They mask personal data before the model sees it, keep HR and legal records out of reach, and cap steps per run and daily spend.</p>"),
-   ("FIG", ifig(["il-ai-agents", "il-guardrails"], "Left: AI agents, each with one clear job and its own autonomy level. Right: guardrails that apply to every agent.")),
-   ("What else is on the admin side?", "<p>Flow designer lets an admin describe a flow in plain words, and test it on a real record before turning it on. The CMDB map shows everything IT runs, how it connects, and what is broken now, so Ravi can see what breaks if one gateway fails.</p>"),
-   ("FIG", ifig(["il-flow-designer", "il-cmdb3d"], "Left: a high-priority incident response built from blocks. Right: the service map in 3D, with health lamps and incident counts.")),
-   ("STAGE", "The other roles"),
-   ("What happens when Aisha asks?", "<p>It behaves like a good colleague, not a form. Aisha says the VPN won't connect. It asks three short questions, runs four checks while she watches, and says what it has not confirmed yet. Then it offers a small, reversible fix and waits for her OK.</p><p>If the fix doesn't work, Network support gets the whole conversation, so Aisha never has to explain it twice.</p>"),
-   ("FIG", ifig(["il-ask", "il-propose"], "Left: three short questions, with the checks running in the Activity panel. Right: findings in plain words, and a fix that waits for her approval.")),
-   ("How does Rahul trust what the AI found?", "<p>Every piece of evidence is labelled: a verified fact, a hypothesis with its confidence, or an action the agent took. The next step waits for his approval, with impact, risk, evidence and time shown before he clicks.</p>"),
-   ("FIG", ifig(["il-case"], "Aisha's VPN case, as Rahul in network support sees it: the likely cause at 82%, and a fix that waits for approval.")),
-   ("What if it's not one person, but hundreds?", "<p>Then it becomes a major incident, and the same rules hold at scale. Here's the whole flow, step by step, from the live demo.</p>"),
+     ], f'Storybook, open on the Data grid component. <a href="{ILL_BOOK}">Open it yourself</a>')),
+   ("STAGE", "Everyone else"),
+   ("What about the other three?", "<p>They get the same idea: the AI proposes, a person decides. Aisha just wants her VPN back, so she gets three short questions and a small fix she can undo. Daniel sets the rules. And Rahul in network support gets the hard ones, like the morning when 189 people have Aisha's problem.</p>"),
    ("FIG", ill_flow()),
-   ("STAGE", "Review"),
    ("How did it land?", "<p>The VP liked it. The prototype runs as a live demo, with four roles to view. Under a week, from a question to something real enough to decide on.</p>"),
   ])
 
@@ -1556,6 +1638,10 @@ def decisions_block(items):
 # What the last button of a talk leads to, beside "Read the full story".
 TALK_LAST = {"wardio": (PLAY, "See it on Google Play"), "illuminaite": ("project", "Open the live demo"), "mitra": ("project", "View prototype")}
 
+# The quiet music under every talk: "Serendipity" by Purrple Cat, from Pixabay (README, assets/talk.js).
+TUNE = "/assets/talk/serendipity.m4a"
+
+
 def screen_piece(name, x, y, w, h, r, cls="", alt="", inner=""):
     """A piece of a real screen, cut out along the edges of one of its own cards (r is how round its corners are) and shown bigger. Measured on the screen at 480 by 1046."""
     return (f'<div class="tk-cut {cls}" style="aspect-ratio:{w}/{h};border-radius:{100 * r / w:.2f}%/{100 * r / h:.2f}%"><img src="/assets/wardio/{name}.webp" alt="{alt}" width="720" height="1569" loading="lazy" decoding="async" '
@@ -1701,7 +1787,7 @@ def talk_view(c):
     facts = "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in c["facts"])
     name = c["dek"].split(",")[0]
     return f"""
-<template id="talk" data-voice="/assets/talk/{c["slug"]}.m4a" data-length="{t["length"]}" data-standin="{str(t["standin"]).lower()}" data-levels="{t["levels"]}" data-cues="{cues}">
+<template id="talk" data-voice="/assets/talk/{c["slug"]}.m4a" data-tune="{TUNE}" data-length="{t["length"]}" data-standin="{str(t["standin"]).lower()}" data-levels="{t["levels"]}" data-cues="{cues}">
 <dialog class="tk" role="dialog" aria-modal="true" aria-label="Srikanth walks you through {name}">
  <div class="tk__wall"></div>
  <div class="tk__stage" tabindex="0" role="region" aria-label="Pictures of {name}"><div class="tk__col">{column}</div></div>
@@ -1800,14 +1886,14 @@ def praise():
     </div>"""
 
 
-def pinned(pic, title, text, foot, href="", link=None, soon="", cls="", extra=""):
+def pinned(pic, title, text, foot, href="", link=None, soon="", cls="", extra="", tag=""):
     """One case study as a postcard pinned to the board. The title's link covers the whole card."""
     go = f'<span class="pinned__read">Read the case study</span>' if href else f'<span class="pinned__soon">{soon}</span>'
     if link:
         go += f'<a class="pinned__out" href="{link[1]}">{link[0]}{EXT}<span class="sr"> (opens in a new tab)</span></a>'
     return f"""
    <article class="pinned {cls}"><i class="pinned__pin" aria-hidden="true"></i>
-    {f'<div class="pinned__pic">{pic}</div>' if pic else ''}
+    {f'<div class="pinned__pic">{pic}</div>' if pic else ''}{f'<span class="pinned__tag">{tag}</span>' if tag else ''}
     <div class="pinned__body"><h3>{f'<a href="{href}">{title}</a>' if href else title}</h3><p>{text}</p></div>
     {extra}
     <p class="pinned__go">{go}</p>
@@ -1831,7 +1917,8 @@ def un_section():
 </div></section>"""
 
 
-FEATURED = ["wardio", "mitra", "illuminaite", "homesense"]
+FEATURED = ["wardio", "illuminaite", "mitra", "homesense"]
+NEW = ["illuminaite"]  # these cards carry the small "New" tag
 UN_WORK = ["experts-roster", "travel", "team-roster"]  # the standalone UNICEF and UN section
 STORY_ORDER = FEATURED + UN_WORK
 
@@ -1914,7 +2001,7 @@ def home():
         name, _, rest = c["dek"].partition(",")
         work.append(pinned(c["mock"], c["q"], f"<b>{name}</b>,{rest}.", c["meta"], href=f"/work/{s}",
                            link=(c.get("project_label", "View project"), c["project"]) if c.get("project") else None,
-                           cls=f"pinned--{s}", extra=praise() if s == "wardio" else ""))
+                           cls=f"pinned--{s}", extra=praise() if s == "wardio" else "", tag="New" if s in NEW else ""))
     small = [
         (by["travel"]["q"], "Travel requests for UN agencies on ServiceNow. The form was asking the wrong person first.", "/work/travel", "Read the story"),
         (by["field-it"]["q"], "An IT operations portal for field offices. A map, an action queue, and the right reading order.", "/work/field-it", "Read the story"),

@@ -1,71 +1,131 @@
 {
   "about": [
-    "The Illuminaite talk: what is said, and what the screen does while it is said. Edit this file by hand.",
-    "parts: head is the headline in the panel, in two tones. A caption can bring its own head.",
-    "say: the captions, one after the other, in the exact words of the recording.",
-    "cues: what happens at a caption. at is a word in it (tests, or the#2 for the second the). Without at it happens when the caption starts.",
-    "  show = the picture to scroll to, point = the spot his pointer goes to (none hides it), lit = the piece of the picture that lights up.",
-    "  Pictures, spots and pieces are named in talk_illuminaite.py.",
-    "start: null, or the second in the finished sound file (assets/talk) where the caption really starts. Fill it in when talk.py got one wrong, and run talk.py again.",
-    "The times it found are in talk_illuminaite_times.json. That file is made by art/talk.py, so don't edit it."
+      "The Illuminaite talk: what is said, and what the screen does while it is said. Edit this file by hand.",
+      "parts: head is the headline in the panel, in two tones. A caption can bring its own head.",
+      "say: the captions, one after the other, in the exact words of the recording.",
+      "cues: what happens at a caption. at is a word in it (tests, or the#2 for the second the). Without at it happens when the caption starts.",
+      "  show = the picture to scroll to, point = the spot his pointer goes to (none hides it), lit = the piece of the picture that lights up.",
+      "  Pictures, spots and pieces are named in talk_illuminaite.py.",
+      "start: null, or the second in the finished sound file (assets/talk) where the caption really starts. Fill it in when talk.py got one wrong, and run talk.py again.",
+      "The times it found are in talk_illuminaite_times.json. That file is made by art/talk.py, so don't edit it."
   ],
   "parts": [
-    {
-      "head": ["What if you could just ask,", "and IT got it done?"],
+    { "head": ["What if you could just ask,", "and IT got it done?"],
       "say": [
-        { "text": "So, our VP had this big question.", "start": null, "cues": [{"show": "open", "point": "none"}] },
-        { "text": "What would an AI-first alternative to ServiceNow look like? You just say what you need, and it gets done.", "start": null, "cues": [{"at": "look", "point": "open.today"}, {"at": "say", "point": "open.bar", "lit": "ask"}, {"at": "gets", "point": "open.send"}] }
-      ]
-    },
-    {
-      "head": ["Ideas that live in slides", "die in slides."],
+        { "text": "So, our VP had this big question.",
+          "cues": [{"show": "open", "point": "none"}] },
+        { "text": "What would an AI-first alternative to ServiceNow look like?",
+          "cues": [{"at": "alternative", "point": "open.today"}, {"at": "look", "point": "open.bar", "lit": "ask"}, {"at": "like", "point": "open.send"}] }
+      ] },
+    { "head": ["It can do almost everything.", "That's kind of the problem."],
       "say": [
-        { "text": "And you know how it goes. Ideas that live in slides die in slides.", "start": null, "cues": [{"show": "slides", "point": "none"}, {"at": "die", "lit": "die"}] },
-        { "text": "So, no slides. It went straight into code from day one.", "start": null, "cues": [{"at": "straight", "lit": "book"}, {"at": "code", "point": "slides.green", "lit": "code"}] },
-        { "text": "The concept, the design system, a working prototype, all in under a week.", "start": null, "cues": [{"show": "week", "point": "none", "lit": "concept"}, {"at": "design", "lit": "system"}, {"at": "working", "lit": "proto"}, {"at": "under", "lit": "days"}] }
-      ]
-    },
-    {
-      "head": ["What needs you now,", "in order."],
+        { "text": "If you've used ServiceNow, you know. It can do almost everything, and that's kind of the problem.",
+          "cues": [{"show": "menu", "point": "none"}, {"at": "almost", "lit": "all"}] },
+        { "text": "The menu is so long, it has its own search box.",
+          "cues": [{"at": "long", "point": "sn.search"}, {"at": "it", "lit": "search"}] },
+        { "text": "Want to make one field mandatory? There are at least four different places to do that.",
+          "cues": [{"show": "four", "point": "none"}, {"at": "field", "point": "sn.field", "lit": "must"}, {"at": "four", "point": "none", "lit": "four"}] },
+        { "text": "And one small flow, built by hand? Twenty-three steps, in their own guide.",
+          "cues": [{"at": "small", "show": "hand", "point": "none"}, {"at": "twenty-three", "lit": "count"}] }
+      ] },
+    { "head": ["What needs him now,", "in order."],
       "say": [
-        { "text": "This is what Ravi sees in the morning. He runs service operations.", "start": null, "cues": [{"show": "ravi", "point": "none"}, {"at": "sees", "point": "ravi.list"}, {"at": "service", "point": "ravi.ops"}] },
-        { "text": "What's urgent, what's late, what's waiting for him, all in order. And one bar on top where he can just ask.", "start": null, "cues": [{"at": "urgent", "point": "ravi.urgent", "lit": "urgent"}, {"at": "late", "point": "ravi.late", "lit": "late"}, {"at": "waiting", "point": "ravi.waiting", "lit": "waiting"}, {"at": "one", "point": "ravi.bar", "lit": "bar"}] }
-      ]
-    },
-    {
-      "head": ["It asks, it checks,", "then it waits for your okay."],
+        { "text": "So let's not start with the menu. Let's start with Ravi.",
+          "cues": [{"at": "let's#2", "show": "ravi", "point": "none"}] },
+        { "text": "He runs service operations, and mornings are the hard part. What's urgent, what's late, who's waiting?",
+          "cues": [{"point": "ravi.ops"}, {"at": "urgent", "point": "ravi.urgent", "lit": "urgent"}, {"at": "late", "point": "ravi.late", "lit": "late"}, {"at": "waiting", "point": "ravi.waiting", "lit": "waiting"}] },
+        { "text": "His home just tells him, in order. For anything else, he asks.",
+          "cues": [{"point": "ravi.list"}, {"at": "anything", "point": "ravi.bar", "lit": "bar"}] }
+      ] },
+    { "head": ["A new ticket,", "sorted in seconds."],
       "say": [
-        { "text": "Now say you're Aisha, and your VPN won't connect. You just tell it.", "start": null, "cues": [{"show": "talk", "point": "none"}, {"at": "and", "point": "talk.said", "lit": "said"}, {"at": "tell", "lit": "reply"}] },
-        { "text": "It asks three short questions, runs four checks while you watch, and even tells you what it's not sure about yet.", "start": null, "cues": [{"point": "talk.asks", "lit": "asks"}, {"at": "runs", "show": "checks", "point": "none", "lit": "run"}, {"at": "checks", "point": "checks.run"}, {"at": "watch", "lit": "done"}, {"at": "even", "lit": "found"}, {"at": "what", "point": "checks.unsure", "lit": "unsure"}] },
-        { "text": "Then it finds a small fix, one you can undo. And it waits for your okay.", "start": null, "cues": [{"show": "fix", "point": "none"}, {"at": "small", "point": "fix.small", "lit": "small"}, {"at": "undo", "point": "fix.undo", "lit": "undo"}, {"at": "waits", "point": "fix.okay", "lit": "okay"}] }
-      ]
-    },
-    {
-      "head": ["What's a fact,", "and what's still a guess."],
+        { "text": "Now a new ticket comes in. Somebody has to read it, pick a category, a priority, a team.",
+          "cues": [{"at": "ticket", "show": "ticket", "point": "none"}, {"at": "read", "point": "ticket.title"}, {"at": "category", "point": "ticket.cat", "lit": "cat"}, {"at": "priority", "point": "ticket.prio", "lit": "prio"}, {"at": "team", "point": "ticket.team", "lit": "team"}] },
+        { "text": "Here an agent does that in seconds. And the critical ones? Those still go straight to a person.",
+          "cues": [{"at": "agent", "show": "sorted", "point": "none"}, {"at": "does", "point": "sorted.sent", "lit": "sent"}, {"at": "critical", "point": "sorted.person", "lit": "person"}] }
+      ] },
+    { "head": ["It already knows", "which ticket you're on."],
       "say": [
-        { "text": "If that doesn't work, Rahul from network support gets the whole conversation, so nobody has to explain it twice.", "start": null, "cues": [{"show": "handoff", "point": "none"}, {"at": "doesn't", "lit": "still"}, {"at": "Rahul", "lit": "rahul"}, {"at": "whole", "point": "hand.whole", "lit": "whole"}, {"at": "explain", "point": "hand.twice", "lit": "twice"}] },
-        { "text": "And he can see what's a verified fact, and what's still a guess.", "start": null, "cues": [{"show": "facts", "point": "none"}, {"at": "verified", "point": "facts.fact", "lit": "fact"}, {"at": "still", "point": "facts.guess", "lit": "guess"}] }
-      ]
-    },
-    {
-      "head": ["Not one person.", "189 of them."],
+        { "text": "Open a ticket, and the chat on the right already knows which one you're looking at.",
+          "cues": [{"show": "chat", "point": "none"}, {"at": "chat", "point": "chat.panel"}] },
+        { "text": "What should I do next? Any similar ones? Write an update for the caller. No jumping between tabs.",
+          "cues": [{"point": "chat.next", "lit": "next"}, {"at": "similar", "point": "chat.similar", "lit": "similar"}, {"at": "write", "point": "chat.draft", "lit": "draft"}, {"at": "no", "point": "none"}] }
+      ] },
+    { "head": ["What else", "goes down with it?"],
       "say": [
-        { "text": "But what if it's not one person? What if it's 189?", "start": null, "cues": [{"show": "many", "point": "none"}, {"at": "one", "point": "many.her"}, {"at": "189", "point": "none", "lit": "all"}] },
-        { "text": "It spots the pattern, and says why. The fix goes to 20 laptops first, and then to everybody else.", "start": null, "cues": [{"at": "spots", "point": "many.why", "lit": "why"}, {"at": "the#2", "show": "pilot", "point": "none"}, {"at": "20", "point": "pilot.first", "lit": "pilot"}, {"at": "everybody", "point": "pilot.go", "lit": "all"}] }
-      ]
-    },
-    {
-      "head": ["The AI proposes.", "A person decides."],
+        { "text": "And when something breaks, what else goes down with it?",
+          "cues": [{"show": "list", "point": "none"}] },
+        { "text": "That answer lives in the CMDB, the list of everything IT runs. But nobody can see it in a list. So it's a map.",
+          "cues": [{"at": "everything", "point": "list.name"}, {"at": "nobody", "point": "none"}, {"at": "it's", "show": "map"}] },
+        { "text": "Click one gateway, and its whole chain lights up. You can even turn it in 3D.",
+          "cues": [{"point": "map.gate"}, {"at": "gateway", "lit": "chain"}, {"at": "whole", "point": "map.fails"}, {"at": "even", "show": "turn", "point": "none"}] }
+      ] },
+    { "head": ["23 steps by hand.", "Here it's five."],
       "say": [
-        { "text": "And that's really the whole idea. The AI proposes, and a person decides.", "start": null, "cues": [{"show": "decide", "point": "none"}, {"at": "proposes", "point": "decide.fix", "lit": "propose"}, {"at": "person", "point": "decide.okay", "lit": "decide"}] }
-      ]
-    },
-    {
-      "head": ["From a question to something real,", "in under a week."],
+        { "text": "Same idea with flows. Ravi just types it.",
+          "cues": [{"at": "flows", "show": "typed", "point": "none"}] },
+        { "text": "When a high priority ticket comes in, find what's affected, hold any pending change, and page the on-call team.",
+          "cues": [{"lit": "when"}, {"at": "find", "lit": "find"}, {"at": "hold", "lit": "hold"}, {"at": "page", "lit": "page"}] },
+        { "text": "It builds the steps, tries them on a real ticket, and nothing goes out until he turns it on.",
+          "cues": [{"point": "typed.go", "lit": "go"}, {"at": "steps", "show": "built", "point": "built.steps", "lit": "steps"}, {"at": "tries", "point": "built.test", "lit": "test"}, {"at": "nothing", "point": "built.nothing", "lit": "nothing"}, {"at": "turns", "point": "built.on", "lit": "on"}] },
+        { "text": "Remember those twenty-three steps? Here it's five.",
+          "cues": [{"at": "twenty-three", "show": "five", "point": "none"}, {"at": "here", "lit": "five"}] }
+      ] },
+    { "head": ["Every team wants", "its own form."],
       "say": [
-        { "text": "The VP liked it. And it's not just a mockup, it's real components, tested and ready for production.", "start": null, "cues": [{"show": "real", "point": "none", "lit": "vp"}, {"at": "real", "point": "real.parts", "lit": "real"}, {"at": "tested", "point": "real.pass", "lit": "tested"}, {"at": "ready", "lit": "ready"}] },
-        { "text": "In under a week. Not bad, right?", "start": null, "cues": [{"show": "end", "point": "none"}, {"at": "under", "lit": "days"}] }
-      ]
-    }
+        { "text": "And every team wants its own form, right?",
+          "cues": [{"at": "own", "show": "form", "point": "none"}] },
+        { "text": "Buttons, sections, lists, styles, all in one place. Change it, and see it straight away.",
+          "cues": [{"point": "form.menu", "lit": "buttons"}, {"at": "sections", "lit": "sections"}, {"at": "lists", "lit": "lists"}, {"at": "styles", "lit": "styles"}, {"at": "change", "point": "form.label", "lit": "change"}, {"at": "see", "point": "form.see", "lit": "see"}] }
+      ] },
+    { "head": ["How much may AI do", "on its own?"],
+      "say": [
+        { "text": "But would you let AI loose on all this? Ravi wouldn't either.",
+          "cues": [{"at": "let", "show": "level", "point": "none"}] },
+        { "text": "So every agent has a level. Only suggest, ask first, or act on its own. And before it contacts anyone, it always asks.",
+          "cues": [{"at": "suggest", "point": "none", "lit": "only"}, {"at": "ask", "lit": "ask"}, {"at": "act", "point": "level.act", "lit": "act"}, {"at": "contacts", "point": "level.people"}, {"at": "always", "point": "level.okay", "lit": "people"}] }
+      ] },
+    { "head": ["Moving over,", "one team at a time."],
+      "say": [
+        { "text": "Then the scary part. Moving.",
+          "cues": [{"show": "connect", "point": "none"}] },
+        { "text": "It connects with a login that can only read, and asks just the few things only the client can answer.",
+          "cues": [{"at": "login", "point": "move.login"}, {"at": "few", "point": "move.nine", "lit": "nine"}] },
+        { "text": "Then it replays their last thirty days, and shows what it got right, and what it got wrong.",
+          "cues": [{"show": "replay", "point": "none"}, {"at": "thirty", "point": "replay.bars", "lit": "days"}, {"at": "what", "point": "replay.right", "lit": "right"}, {"at": "what#2", "point": "replay.wrong", "lit": "wrong"}] },
+        { "text": "And you start with one team, not the whole company.",
+          "cues": [{"at": "start", "show": "team", "point": "none"}, {"at": "one", "point": "team.one"}, {"at": "not", "point": "team.slow", "lit": "slow"}] }
+      ] },
+    { "head": ["Where's the Figma file?", "There isn't one."],
+      "say": [
+        { "text": "Now, if you're a designer, you're probably asking, where's the Figma file? There isn't one.",
+          "cues": [{"at": "you're", "show": "blank", "point": "none"}] },
+        { "text": "Nothing against Figma, it's great when you want to compare ten looks side by side.",
+          "cues": [{"at": "great", "lit": "ten"}] },
+        { "text": "But a Figma prototype only does what you drew.",
+          "cues": [{"show": "proto", "point": "none"}, {"at": "drew", "point": "proto.dead", "lit": "only"}] },
+        { "text": "This had to deal with whatever you type, a long name, an empty list, a ticket that's already late.",
+          "cues": [{"show": "lists", "point": "none"}, {"at": "whatever", "point": "list.type", "lit": "type"}, {"at": "a", "point": "list.long", "lit": "long"}, {"at": "an", "point": "list.none", "lit": "none"}, {"at": "a#2", "point": "list.late", "lit": "late"}] },
+        { "text": "So why draw it first, and then build it all over again? It got designed right where it works.",
+          "cues": [{"at": "why", "show": "again", "point": "none"}, {"at": "draw", "lit": "draw"}, {"at": "build", "lit": "build"}, {"at": "designed", "lit": "works"}] }
+      ] },
+    { "head": ["Not a picture.", "The real thing."],
+      "say": [
+        { "text": "And the design system? That lives in Storybook. Every real part, in one place.",
+          "cues": [{"show": "book", "point": "none"}, {"at": "storybook", "point": "book.name"}, {"at": "part", "point": "book.parts", "lit": "parts"}] },
+        { "text": "Take the ticket list. That one part has eleven examples, sorting, bulk actions, edge cases, dark mode.",
+          "cues": [{"show": "eleven", "point": "none"}, {"at": "eleven", "point": "eleven.name"}, {"at": "sorting", "point": "none", "lit": "sort"}, {"at": "bulk", "lit": "bulk"}, {"at": "edge", "lit": "edge"}, {"at": "dark", "lit": "night"}] },
+        { "text": "Fix it once, and it's fixed everywhere. Every example gets checked for accessibility, automatically.",
+          "cues": [{"at": "once", "show": "once", "point": "none"}, {"at": "and", "point": "once.one"}, {"at": "it's", "point": "none", "lit": "all"}, {"at": "gets", "show": "checked"}, {"at": "accessibility", "point": "check.zero", "lit": "checked"}, {"at": "automatically", "point": "check.none"}] },
+        { "text": "And when you want feedback, you don't send a picture. You send a link, and people click the real thing.",
+          "cues": [{"show": "link", "point": "none"}, {"at": "link", "point": "link.row", "lit": "link"}, {"at": "click", "point": "link.click", "lit": "click"}] }
+      ] },
+    { "head": ["The AI proposes.", "A person decides."],
+      "say": [
+        { "text": "Aisha, who just wants her VPN back, and Rahul, who fixes it, get the same idea. The AI proposes, a person decides.",
+          "cues": [{"show": "decide", "point": "none"}, {"at": "aisha", "lit": "aisha"}, {"at": "rahul", "lit": "rahul"}, {"at": "proposes", "point": "decide.fix", "lit": "propose"}, {"at": "person", "point": "decide.okay", "lit": "decide"}] },
+        { "text": "The VP liked it. And the first version took under a week. Not bad, right?",
+          "cues": [{"at": "liked", "show": "end", "point": "none"}, {"at": "under", "lit": "days"}] }
+      ] }
   ]
 }

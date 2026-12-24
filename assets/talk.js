@@ -9,7 +9,7 @@
   go.hidden = false;
 
   var page = document.documentElement, calm = window.matchMedia('(prefers-reduced-motion: reduce)'), narrow = window.matchMedia('(max-width: 900px)'), phone = window.matchMedia('(max-width: 640px)'), low = window.matchMedia('(max-height: 480px) and (orientation: landscape)');
-  var length = parseFloat(tpl.dataset.length), levels = tpl.dataset.levels, voice = null, view = null, timer = 0;
+  var length = parseFloat(tpl.dataset.length), levels = tpl.dataset.levels, voice = null, tune = null, view = null, timer = 0;
   var cues = tpl.dataset.cues.split(';').map(function (c) { var p = c.split(','); return { at: +p[0], show: p[1], point: p[2], lit: p[3] }; });
 
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
@@ -33,6 +33,7 @@
       voice = new Audio();
       voice.preload = 'auto';
       voice.src = tpl.dataset.voice;
+      if (tpl.dataset.tune && !(navigator.connection || {}).saveData) { tune = new Audio(); tune.preload = 'none'; tune.loop = true; tune.src = tpl.dataset.tune; }
     }
     setTimeout(function () { if (!view) { view = build(); view.warm(); } }, 60);
   }
@@ -52,7 +53,7 @@
     var head = $('.tk__head'), tones = all('.tk__head span'), caps = all('.tk__cap'), play = $('.tk__play'), clock = $('.tk__time b'), parts = all('.tk__parts button');
     var say = all('.tk__script li').map(function (l) { return { at: +l.dataset.at, part: +l.dataset.part, head: l.dataset.head ? l.dataset.head.split('|') : null, text: l.textContent }; });
     say.forEach(function (s, i) { if (!s.head) s.head = say[i - 1].head; });
-    var pics = {}, order = all('.tk-pic').map(function (e) { return pics[e.dataset.pic] = { el: e, inner: e.firstElementChild, spots: {}, late: 0 }; });
+    var pics = {}, order = all('.tk-pic').map(function (e) { return pics[e.dataset.pic] = { el: e, inner: e.firstElementChild, film: e.querySelector('video'), spots: {}, late: 0 }; });
     var isOpen = false, led = true, frame = 0, last = 0;
 
     // ---------- Where everything is. Read from the layout, not from the screen, so nothing that is moving gets in the way.
@@ -275,6 +276,45 @@
       pen.globalAlpha = 1;
     }
 
+    // ---------- The music, very quiet, the same in every talk
+    // It starts with the same press as his voice, or a browser would not let it play. The file itself is quiet already, because an iPhone doesn't let a page change the volume.
+    // It comes in softly, steps back a little while he speaks, and fades when he pauses, ends or is closed.
+    var level = 0, hush = 0;
+    function sing(over) {
+      if (!tune) return;
+      clearTimeout(hush);
+      tune.volume = level * level;
+      if (over && tune.currentTime) tune.currentTime = 0;
+      var p = tune.play();
+      if (p) p.catch(function () {});
+    }
+    function music(t, dt) {
+      if (!tune || tune.paused) return;
+      var on = isOpen && running(), says = false;
+      for (var k = Math.max(0, Math.floor((t - 0.9) * 20)), z = k + 24; k < z; k++) if (parseInt(levels[k], 36) > 3) says = true;
+      var goal = !on ? 0 : says ? 0.78 : 1, pace = on ? 0.8 : box.classList.contains('is-end') ? 0.2 : 1.6;
+      level += clamp(goal - level, -pace * dt, pace * dt);
+      tune.volume = level * level;
+      if (!on && level < 0.01) hushed();
+    }
+    function hushed() { clearTimeout(hush); if (tune) { level = 0; tune.pause(); } }
+    // A tab nobody looks at has no frames to fade in, so there it stops a moment later.
+    function rest(after) {
+      clearTimeout(hush);
+      hush = setTimeout(function () { if (!isOpen || !running()) hushed(); }, after);
+    }
+
+    // ---------- A picture that moves by itself, like the map that turns. It moves while it can be seen and he is speaking.
+    function films() {
+      order.forEach(function (p) {
+        if (!p.film) return;
+        var top = stage.scrollTop, on = isOpen && !calm.matches && running() && p.top + p.high > top + view * 0.3 && p.top < top + view * 0.7;
+        if (on && p.film.paused && !p.film.ended) { p.film.playbackRate = 1.4; var q = p.film.play(); if (q) q.catch(function () {}); }
+        else if (!on && !p.film.paused) p.film.pause();
+        if (!on && p.film.ended) p.film.currentTime = 0;
+      });
+    }
+
     // ---------- Playing
     // Going to another moment. Some servers can't send a file from the middle on. Then the whole voice is fetched once, and it goes on from there.
     var goal = null, whole = false, stuck = 0, before = -1;
@@ -309,6 +349,7 @@
       if (!led) takeBack();
       if (again) { now.cue = -2; follow(0); leap(); }
       var p = voice.play();
+      sing(again);
       if (p) p.catch(function () { dress(); });
       dress();
     }
@@ -316,7 +357,7 @@
     function jump(part) {
       if (!isOpen || voice.error) return;
       var ended = box.classList.contains('is-end');
-      if (ended) { box.classList.remove('is-end'); voice.play().catch(function () {}); }
+      if (ended) { box.classList.remove('is-end'); voice.play().catch(function () {}); sing(); }
       least = opening(part).at;
       seek(Math.max(0, least - 0.5));
       if (!led) takeBack();
@@ -334,16 +375,19 @@
       last = t; before = at;
       if (box.classList.contains('is-playing') !== running()) dress();
       // The other pictures are fetched once he is speaking, so they don't get in the way of his voice.
-      if (later && at > 0.3 && voice.readyState > 3) { later = false; all('img[loading]').forEach(function (i) { i.loading = 'eager'; }); }
+      if (later && at > 0.3 && voice.readyState > 3) { later = false; all('img[loading]').forEach(function (i) { i.loading = 'eager'; }); if (!calm.matches) all('video').forEach(function (v) { v.preload = 'auto'; }); }
       follow(seen);
       speak(seen);
       if (led && !finger) glide(dt);
       depth();
       point(t, dt);
       draw(at, dt);
+      music(at, dt);
+      films();
     }
     ['play', 'playing', 'pause'].forEach(function (e) { voice.addEventListener(e, function () { if (isOpen) dress(); }); });
     voice.addEventListener('ended', function () { if (isOpen) finish(); });
+    voice.addEventListener('pause', function () { rest(voice.ended ? 6500 : 1500); });
     // While it closes, nothing in it works any more. Or a late press would start his voice with nothing left on the screen to stop it.
     play.addEventListener('click', function () { if (!isOpen) return; if (running()) voice.pause(); else start(); });
     parts.forEach(function (b, i) { b.addEventListener('click', function () { jump(i); }); });
@@ -410,6 +454,7 @@
       y = aim = target; speed = 0; set(y); depth();
       var p = voice.play();
       if (p) p.catch(function () { dress(); });
+      sing();
       dress();
       last = performance.now();
       cancelAnimationFrame(frame);
@@ -449,6 +494,8 @@
       hand.classList.remove('is-on'); shown = false;
       function done() {
         voice.pause();
+        hushed();
+        films();
         cancelAnimationFrame(frame);
         go.querySelector('.talk-go__face').style.visibility = '';
         box.classList.remove('is-out');
@@ -460,7 +507,7 @@
     }
     // While it opens the page behind could still be scrolled past the panel by a finger.
     box.addEventListener('cancel', function (e) { e.preventDefault(); close(); });
-    box.addEventListener('close', function () { if (isOpen) { isOpen = false; voice.pause(); cancelAnimationFrame(frame); page.classList.remove('talk-on'); box.classList.remove('is-in', 'is-here', 'is-playing', 'is-away'); go.querySelector('.talk-go__face').style.visibility = ''; go.focus({ preventScroll: true }); } });
+    box.addEventListener('close', function () { if (isOpen) { isOpen = false; voice.pause(); hushed(); films(); cancelAnimationFrame(frame); page.classList.remove('talk-on'); box.classList.remove('is-in', 'is-here', 'is-playing', 'is-away'); go.querySelector('.talk-go__face').style.visibility = ''; go.focus({ preventScroll: true }); } });
     $('.tk__close').addEventListener('click', close);
     $('.tk__read').addEventListener('click', close);
     window.addEventListener('resize', function () {

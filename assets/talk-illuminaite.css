@@ -11,7 +11,7 @@
   width: calc(98 * var(--il));
   height: calc(68 * var(--il));
 }
-.tk .il-set :is(p, figure, ol) {
+.tk .il-set :is(p, figure, ol, ul) {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -26,12 +26,12 @@
 .tk.is-led .tk-pic.is-on ~ .tk-pic .tk-pic__in {
   opacity: 0.13;
 }
-/* The first picture and the one of the fix are lower on some screens. More of the next one shows there, right where the captions stand. */
-.tk.is-led .tk-pic:is(.tk-pic--open, .tk-pic--fix).is-on + .tk-pic .tk-pic__in {
+/* The first picture is lower on some screens. More of the next one shows there, right where the captions stand. */
+.tk.is-led .tk-pic--open.is-on + .tk-pic .tk-pic__in {
   opacity: 0;
 }
 
-/* A deep green, for the one picture that is only dots. */
+/* A deep green, for what is about trust. */
 .tk .tk-pic--pine {
   color: #f6f3e6;
 }
@@ -51,6 +51,10 @@
   --cy: var(--y);
   --cw: var(--w);
   --ch: var(--hh);
+  --fx: 0;
+  --fy: 0;
+  --fw: 1600;
+  --fh: 1000;
   position: relative;
   aspect-ratio: var(--cw) / var(--ch);
   border-radius: calc(var(--r) / var(--cw) * 100%) / calc(var(--r) / var(--ch) * 100%);
@@ -59,9 +63,9 @@
 }
 .tk .il-cut > img {
   position: absolute;
-  left: calc(var(--cx) / var(--cw) * -100%);
-  top: calc(var(--cy) / var(--ch) * -100%);
-  width: calc(160000% / var(--cw));
+  left: calc((var(--cx) - var(--fx)) / var(--cw) * -100%);
+  top: calc((var(--cy) - var(--fy)) / var(--ch) * -100%);
+  width: calc(var(--fw) / var(--cw) * 100%);
   max-width: none;
   height: auto;
 }
@@ -74,7 +78,7 @@
 }
 
 .tk .il-set > *,
-.tk :is(.il-pair, .il-talk) > * {
+.tk .il-pair > * {
   position: absolute;
   left: calc(var(--L, 0) * var(--il));
   top: calc(var(--T, 0) * var(--il));
@@ -109,7 +113,7 @@
 .tk .il-mark {
   z-index: 1;
   border-radius: 3px;
-  background: #ffdf9b var(--pic) calc(var(--x) / (1600 - var(--w)) * 100%) calc(var(--y) / (1000 - var(--hh)) * 100%) / calc(160000% / var(--w)) auto no-repeat;
+  background: #ffdf9b var(--pic) calc((var(--x) - var(--fx)) / (var(--fw) - var(--w)) * 100%) calc((var(--y) - var(--fy)) / (var(--fh) - var(--hh)) * 100%) / calc(var(--fw) / var(--w) * 100%) auto no-repeat;
   background-blend-mode: multiply;
   clip-path: inset(0 0 0 0);
   transition: clip-path 0.75s cubic-bezier(0.5, 0, 0.15, 1);
@@ -146,7 +150,7 @@
 }
 
 /* 1 */
-.tk :is(.il-pair, .il-talk) {
+.tk .il-pair {
   left: 0;
   top: 0;
   width: 100%;
@@ -158,219 +162,23 @@
   scale: 1.05;
 }
 
-/* 2. The slide is as big as the screen that takes its place. When the idea dies, its light goes out. */
-.tk .il-slide {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  box-sizing: border-box;
-  aspect-ratio: 1.6;
-  border-radius: calc(0.7 * var(--il));
-  background: #fffaf0;
-  color: #1b1815;
-  font-size: calc(8.6 * var(--il));
-  font-weight: 600;
-  line-height: 1.06;
-  letter-spacing: -0.045em;
-  box-shadow: 1.6cqw 2.5cqw 4cqw -1cqw rgba(0, 0, 0, 0.7);
-  transition: background-color 1.1s ease, color 1.1s ease, opacity 0.6s ease 0.25s;
-}
-.tk .il-set .il-slide {
-  padding: 0 calc(7 * var(--il)) calc(1 * var(--il));
-}
-.tk .il-slide span {
-  transition: opacity 0.8s ease;
-}
-.tk .il-slide:not(.is-lit--die) span:last-child {
-  opacity: 0.13;
-}
-.tk .il-slide.is-lit--die {
-  background: #2a2521;
-  color: #f3e9d6;
-}
-.tk .il-slide.is-lit--die span:not(:last-child) {
-  opacity: 0.22;
-}
-.tk .il-slide.is-lit--book,
-.tk:not(.is-led) .il-slide {
-  opacity: 0;
-}
-
-/* 3 */
-.tk .il-made {
-  top: calc(8.4 * var(--il));
-  left: calc(2.4 * var(--il));
-  width: calc(93.2 * var(--il));
+/* A screen that takes the place of the one before it, in the same frame. Whoever scrolls by hand sees the last one. */
+.tk .il-frame {
   display: grid;
-  grid-template-columns: 19fr 35fr 35fr;
-  gap: calc(2.1 * var(--il));
+  align-items: start;
+  overflow: hidden;
+  border-radius: calc(1.1 * var(--il));
 }
-.tk .il-logo {
-  display: grid;
-  place-items: center;
-  height: calc(21.9 * var(--il));
-  border-radius: calc(0.6 * var(--il));
-  background: #fefefe;
+.tk .il-frame > .il-cut {
+  grid-area: 1 / 1;
+  width: 100%;
+  border-radius: 0;
 }
-.tk .il-logo .il-cut {
-  width: 80%;
+.tk .il-layer {
+  transition: opacity 0.65s ease;
 }
-.tk .il-made figcaption {
-  max-width: 9.6em;
-  margin-top: calc(2 * var(--il));
-  font-size: calc(3 * var(--il));
-  font-weight: 500;
-  line-height: 1.18;
-  letter-spacing: -0.03em;
-  text-wrap: balance;
-}
-.tk .il-set > .il-took {
-  top: calc(46.4 * var(--il));
-  left: calc(2.4 * var(--il));
-  width: calc(93.2 * var(--il));
-  padding-top: calc(2.6 * var(--il));
-  font-size: calc(9.4 * var(--il));
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.045em;
-  transition: opacity 0.7s ease;
-}
-.tk .il-took::before,
-.tk .il-took::after {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 2px;
-  background: currentColor;
-  opacity: 0.2;
-}
-.tk .il-took::after {
-  opacity: 1;
-  transform-origin: 0 50%;
-  transition: transform 1.1s cubic-bezier(0.5, 0, 0.15, 1);
-}
-.tk.is-led .il-took:not(.is-lit) {
-  opacity: 0.28;
-}
-.tk.is-led .il-took:not(.is-lit)::after {
-  transform: scaleX(0);
-}
-
-/* 4. The rows come out of the screen, and the screen steps back. */
-.tk .il-far {
-  opacity: 0.34;
-  scale: 0.985;
-  transition: opacity 0.8s ease, scale 1.1s var(--glide);
-}
-.tk.is-led .tk-pic--ravi:not(:has(.il-wait.is-lit)) .il-far {
-  opacity: 1;
-  scale: 1;
-}
-
-/* 5. The conversation starts with one message in the middle, and grows while it asks. */
-.tk .il-grow {
-  height: calc(var(--W) * var(--il) * 436 / 800);
-  border-radius: calc(1.6 * var(--il));
-  transition: height 1s var(--glide), opacity 0.6s ease;
-}
-.tk.is-led .il-grow:not(.is-lit--asks) {
-  height: calc(var(--W) * var(--il) * 111 / 800);
-}
-.tk.is-led .il-grow:not(.is-lit) {
+.tk.is-led .il-layer:not(.is-lit) {
   opacity: 0;
-}
-.tk.is-led .tk-pic--talk:not(:has(.il-grow.is-lit--asks)) .il-talk {
-  translate: 0 calc(19.4 * var(--il));
-}
-
-/* 7. One card is enough here, so the picture is not as high as the others. */
-.tk .tk-pic--fix {
-  height: calc(50 * var(--il));
-}
-.tk .tk-pic--fix .il-set {
-  height: calc(50 * var(--il));
-}
-
-/* 10. Every dot is one request, the warm one is Aisha's. */
-.tk .il-dots {
-  display: grid;
-  grid-template-columns: repeat(21, 1fr);
-  left: calc(5.2 * var(--il));
-  top: calc(25.4 * var(--il));
-  width: calc(88 * var(--il));
-}
-.tk .il-dots i {
-  justify-self: center;
-  width: calc(2.3 * var(--il));
-  height: calc(2.3 * var(--il));
-  margin: calc(0.92 * var(--il)) 0;
-  border-radius: 50%;
-  background: #e9e4d0;
-  transition: opacity 0.5s ease calc(var(--i) * 45ms), scale 0.8s var(--glide) calc(var(--i) * 45ms);
-}
-.tk .il-dots .il-her {
-  background: #f59a3c;
-}
-.tk.is-led .il-dots:not(.is-lit) i:not(.il-her) {
-  opacity: 0;
-  scale: 0.3;
-}
-.tk .il-count {
-  display: flex;
-  align-items: baseline;
-  gap: calc(2.4 * var(--il));
-  left: calc(5.6 * var(--il));
-  top: calc(5.4 * var(--il));
-}
-.tk .il-count b {
-  font-size: calc(18 * var(--il));
-  font-weight: 600;
-  line-height: 0.95;
-  letter-spacing: -0.06em;
-  font-variant-numeric: tabular-nums;
-}
-.tk .il-count span {
-  font-size: calc(3.7 * var(--il));
-  font-weight: 500;
-  letter-spacing: -0.03em;
-}
-.tk .il-row-her {
-  opacity: 0;
-  transition: opacity 0.4s ease;
-}
-.tk.is-led .il-row-her:not(.is-lit) {
-  opacity: 1;
-}
-/* When it says why, the others step back, and the reasons stand where a part of them was. */
-.tk .tk-pic--many:has(.il-why.is-lit) .il-dots i:not(.il-her),
-.tk:not(.is-led) .tk-pic--many .il-dots i:not(.il-her) {
-  opacity: 0.26;
-  transition-delay: 0s;
-}
-.tk .tk-pic--many:has(.il-why.is-lit) .il-dots .il-under.il-under,
-.tk:not(.is-led) .tk-pic--many .il-dots .il-under.il-under {
-  opacity: 0;
-}
-.tk .il-why {
-  left: calc(42.6 * var(--il));
-  top: calc(26 * var(--il));
-  width: calc(50 * var(--il));
-  display: grid;
-  gap: calc(1.5 * var(--il));
-}
-.tk .il-why__head {
-  width: 57.1%;
-}
-
-/* 11. The bar fills up in front of you, and the second one waits. */
-.tk .il-fill {
-  background: var(--c);
-  transform: scaleX(0);
-  transform-origin: 100% 50%;
-  transition: transform 1.3s cubic-bezier(0.4, 0, 0.3, 1);
-}
-.tk.is-led .il-fill:not(.is-lit) {
-  transform: none;
 }
 .tk .il-rest {
   background: var(--c);
@@ -380,59 +188,557 @@
 .tk.is-led .il-rest:not(.is-lit) {
   opacity: 0.66;
 }
-.tk .il-stages {
-  top: calc(41.8 * var(--il));
-  left: calc(2.5 * var(--il));
-  width: calc(93 * var(--il));
-  display: grid;
-  grid-template-columns: 38fr 52fr;
-  gap: calc(3 * var(--il));
+.tk .il-set .il-note {
+  font-size: calc(1.75 * var(--il));
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+  opacity: 0.62;
 }
-.tk .il-set .il-stage {
-  padding-top: calc(2 * var(--il));
-  border-top: 2px solid currentColor;
-  font-size: calc(4.1 * var(--il));
-  font-weight: 500;
-  line-height: 1.16;
-  letter-spacing: -0.035em;
-  text-wrap: balance;
-  transition: opacity 0.7s ease;
+/* A screen that steps back when its pieces come out of it. */
+.tk .il-far {
+  opacity: 0.34;
+  scale: 0.985;
+  transition: opacity 0.8s ease, scale 1.1s var(--glide);
 }
-.tk.is-led .il-stage:not(.is-lit) {
-  opacity: 0.25;
+.tk.is-led .tk-pic:not(:has(.il-wait.is-lit)) .il-far {
+  opacity: 1;
+  scale: 1;
 }
 
-/* 12 */
-.tk .il-dialog {
-  box-shadow: 2.4cqw 3.6cqw 6cqw -1cqw rgba(0, 0, 0, 0.75);
+/* 2. A long menu, folded into five columns. The first one is there, the others come with "everything". */
+.tk .il-menu {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: calc(0.9 * var(--il));
+  box-sizing: border-box;
+  height: calc(58.8 * var(--il));
+  padding: calc(1.8 * var(--il));
+  border-radius: calc(1.1 * var(--il));
+  background: #27323b;
+  color: #cdd6dc;
+  font-size: calc(1.68 * var(--il));
+  letter-spacing: -0.012em;
+}
+.tk .il-menu__col {
+  display: grid;
+  grid-auto-rows: calc(3.24 * var(--il));
+  align-items: center;
+  overflow: hidden;
+}
+.tk .il-menu__col.il-wait {
+  transition-delay: calc(var(--i) * 0.13s);
+}
+.tk .il-menu__col :is(b, span) {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.tk .il-menu__col b {
+  color: #fff;
+  font-weight: 600;
+}
+.tk .il-menu__col span {
+  padding-left: calc(1.3 * var(--il));
+}
+.tk .il-set .il-menu__find {
+  display: flex;
+  align-items: center;
+  gap: calc(0.7 * var(--il));
+  height: calc(2.9 * var(--il));
+  padding: 0 calc(0.9 * var(--il));
+  border-radius: calc(0.6 * var(--il));
+  background: #39474f;
+  color: #dfe6ea;
+  white-space: nowrap;
+  transition: background-color 0.5s ease, color 0.5s ease;
+}
+.tk .il-menu__find svg {
+  flex: none;
+  width: calc(1.9 * var(--il));
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+}
+.tk .il-menu__find.is-lit {
+  background: #ffdf9b;
+  color: #1b1815;
+}
+.tk .il-menu__col > :not(p) {
+  transition: opacity 0.6s ease;
+}
+.tk.is-led .il-menu.is-lit .il-menu__col > :not(p) {
+  opacity: 0.4;
+}
+
+/* 3. One field, and the four places that can make it mandatory. */
+.tk .il-field {
+  box-sizing: border-box;
+  border-radius: calc(1.1 * var(--il));
+  background: #fff;
+  color: #1b1815;
+}
+.tk .il-set .il-field {
+  padding: calc(2.4 * var(--il)) calc(2.8 * var(--il)) calc(2.8 * var(--il));
+}
+.tk .il-field p {
+  font-size: calc(2.9 * var(--il));
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+.tk .il-field i {
+  display: inline-block;
+  margin-left: 0.2em;
+  color: #c0271c;
+  font-style: normal;
+  font-weight: 700;
+  transition: opacity 0.3s ease, scale 0.6s var(--glide);
+}
+.tk.is-led .il-field i:not(.is-lit) {
+  opacity: 0;
+  scale: 2.4;
+}
+.tk .il-field > span {
+  display: block;
+  height: calc(4.8 * var(--il));
+  margin-top: calc(1.2 * var(--il));
+  border: 1.5px solid #c9c3ba;
+  border-radius: calc(0.7 * var(--il));
+}
+.tk .il-lines {
+  z-index: -1;
+  fill: none;
+  stroke: #1b1815;
+  stroke-width: 0.26;
+}
+.tk .il-lines path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  opacity: 0.5;
+  transition: stroke-dashoffset 0.8s ease calc(var(--i) * 0.16s);
+}
+.tk.is-led .il-lines:not(.is-lit) path {
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+.tk .il-places {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: calc(1.8 * var(--il));
+}
+.tk .il-places li {
+  display: grid;
+  align-content: space-between;
+  box-sizing: border-box;
+  height: calc(21 * var(--il));
+  padding: calc(1.9 * var(--il));
+  border-radius: calc(1.1 * var(--il));
+  background: #fff;
+  color: #1b1815;
+}
+.tk .il-places i {
+  font-style: normal;
+  font-size: calc(2.3 * var(--il));
+  font-weight: 600;
+  opacity: 0.45;
+}
+.tk .il-places b {
+  align-self: end;
+  font-size: calc(3.1 * var(--il));
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+.tk .il-places span {
+  margin-top: calc(0.8 * var(--il));
+  font-size: calc(1.95 * var(--il));
+  letter-spacing: -0.015em;
+  opacity: 0.66;
+}
+
+/* 4. Every step of one flow. They fill one after the other while he says the number. */
+.tk .il-steps {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: calc(1.2 * var(--il));
+}
+.tk .il-steps li {
+  position: relative;
+  display: grid;
+  align-content: space-between;
+  box-sizing: border-box;
+  height: calc(14.4 * var(--il));
+  padding: calc(1.3 * var(--il));
+  border-radius: calc(0.9 * var(--il));
+  background: #f7ecd8;
+  color: #1b1815;
+  transition: background-color 0.4s ease calc(var(--i) * 62ms), color 0.4s ease calc(var(--i) * 62ms);
+}
+.tk.is-led .il-steps:not(.is-lit) li {
+  background: rgba(251, 244, 230, 0.09);
+  color: rgba(251, 244, 230, 0.42);
+}
+.tk .il-steps i {
+  font-style: normal;
+  font-size: calc(3.3 * var(--il));
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.tk .il-steps b {
+  font-size: calc(1.95 * var(--il));
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.tk .il-steps span {
+  position: absolute;
+  top: calc(1.55 * var(--il));
+  right: calc(1.3 * var(--il));
+  font-size: calc(1.7 * var(--il));
+  opacity: 0.6;
+}
+.tk .il-steps .il-steps__src.il-steps__src {
+  align-content: end;
+  padding: 0 0 calc(0.4 * var(--il)) calc(0.6 * var(--il));
+  background: none;
+  color: inherit;
+  font-size: calc(1.62 * var(--il));
+  line-height: 1.25;
+  opacity: 0.66;
+}
+
+/* 11. The map in 3D, one slow turn. */
+.tk .il-film {
+  border-radius: calc(1.1 * var(--il));
+}
+.tk .il-film video {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* 12. The sentence, line by line. */
+.tk .il-typed {
+  box-sizing: border-box;
+  border-radius: calc(1.6 * var(--il));
+  background: #fff;
+}
+.tk .il-set .il-typed {
+  padding: calc(3.4 * var(--il)) calc(3.6 * var(--il)) calc(3.6 * var(--il));
+}
+.tk .il-typed__head {
+  width: calc(24 * var(--il));
+}
+.tk .il-typed__box {
+  display: grid;
+  gap: calc(0.5 * var(--il));
+  margin: calc(1.6 * var(--il)) 0 calc(2.6 * var(--il));
+  padding: calc(1.6 * var(--il)) calc(1.6 * var(--il));
+  border: 1.5px solid #cfd5dc;
+  border-radius: calc(1.2 * var(--il));
+}
+.tk .il-typed__line {
+  --k: 0.247;
+  width: calc(var(--w) * var(--k) * var(--il));
+  transition: clip-path 1s linear;
+}
+.tk.is-led .il-typed__line:not(.is-lit) {
+  clip-path: inset(0 100% 0 0);
+}
+.tk .il-typed__go {
+  width: calc(18.4 * var(--il));
+  margin-left: auto;
+}
+.tk.is-led .il-typed__go.is-now {
+  animation: il-press 0.5s ease 0.35s both;
+}
+@keyframes il-press {
+  40% {
+    scale: 0.93;
+  }
 }
 
 /* 13 */
-.tk .il-ready {
-  left: calc(41 * var(--il));
-  top: calc(8 * var(--il));
-  width: calc(52 * var(--il));
-  font-size: calc(4.4 * var(--il));
-  font-weight: 500;
-  line-height: 1.16;
-  letter-spacing: -0.035em;
-}
-.tk .il-ready p {
-  max-width: 11em;
-  text-wrap: balance;
-  transition: opacity 0.7s ease;
-}
-.tk .il-set .il-ready p + p {
-  margin-top: calc(1.9 * var(--il));
-}
-.tk.is-led .il-ready p:not(.is-lit) {
-  opacity: 0.25;
-}
-.tk .il-pass {
-  margin-top: calc(4 * var(--il));
+.tk .il-canvas > img {
+  background: #fafafb;
 }
 
-/* 14 */
+/* 14. The same flow, twice. */
+.tk .il-row23 {
+  display: grid;
+  grid-template-columns: repeat(23, 1fr);
+  gap: calc(0.55 * var(--il));
+}
+.tk .il-row23 li {
+  display: grid;
+  place-items: center;
+  height: calc(9 * var(--il));
+  border-radius: calc(0.5 * var(--il));
+  background: rgba(251, 244, 230, 0.13);
+  color: rgba(251, 244, 230, 0.62);
+  font-size: calc(1.72 * var(--il));
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.tk .il-row5 {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: calc(1.4 * var(--il));
+}
+.tk .il-row5 li {
+  display: grid;
+  align-content: space-between;
+  box-sizing: border-box;
+  height: calc(28 * var(--il));
+  padding: calc(1.9 * var(--il));
+  border-radius: calc(1.1 * var(--il));
+  background: #c6ef7c;
+  color: #17200f;
+}
+.tk .il-row5 i {
+  font-style: normal;
+  font-size: calc(9 * var(--il));
+  font-weight: 600;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+}
+.tk .il-row5 b {
+  font-size: calc(2.75 * var(--il));
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+
+/* 15. The top of the ticket, with the new name on its button. */
+.tk .il-live {
+  display: grid;
+  gap: calc(2.4 * var(--il));
+  box-sizing: border-box;
+  border-radius: calc(1.1 * var(--il));
+  background: #fff;
+}
+.tk .il-set .il-live {
+  padding: calc(2 * var(--il)) calc(1.4 * var(--il)) calc(2.6 * var(--il));
+}
+.tk .il-live > .il-cut:last-child {
+  width: calc(24 * var(--il));
+  margin-left: calc(1 * var(--il));
+}
+
+/* 16. A table without the empty middle: the names, and what each level allows. */
+.tk .il-join {
+  display: flex;
+  box-sizing: border-box;
+  border-radius: calc(1.1 * var(--il));
+  background: #fff;
+}
+.tk .il-set .il-join {
+  padding: calc(1 * var(--il)) calc(1.2 * var(--il));
+}
+.tk .il-join__names {
+  width: calc(150 / 710 * 100%);
+}
+.tk .il-join__allows {
+  width: calc(560 / 710 * 100%);
+}
+
+.tk .il-set > :is(.il-levels, .il-phone) {
+  display: none;
+}
+
+/* 20. An empty canvas. Then ten looks on it. */
+.tk .il-board {
+  box-sizing: border-box;
+  height: calc(57 * var(--il));
+  border: 1.5px solid #6a5bd6;
+  background: #fffdf8;
+}
+.tk .il-board > i {
+  position: absolute;
+  width: calc(1.3 * var(--il));
+  height: calc(1.3 * var(--il));
+  margin: calc(-0.75 * var(--il));
+  border: 1.5px solid #6a5bd6;
+  background: #fff;
+}
+.tk .il-board > i:nth-child(2) {
+  right: 0;
+}
+.tk .il-board > i:nth-child(3) {
+  bottom: 0;
+}
+.tk .il-board > i:nth-child(4) {
+  right: 0;
+  bottom: 0;
+}
+.tk .il-set .il-board > p {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #1b1815;
+  font-size: calc(8.6 * var(--il));
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.tk.is-led .il-set .il-board:not(.is-lit) > p {
+  opacity: 0.17;
+}
+.tk .il-looks {
+  position: absolute;
+  inset: calc(6 * var(--il)) calc(3 * var(--il));
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-content: space-evenly;
+  gap: calc(1.7 * var(--il));
+}
+.tk .il-look {
+  display: block;
+  width: 100%;
+  border-radius: calc(0.7 * var(--il));
+  box-shadow: 0 0 0 1px rgba(27, 24, 21, 0.16), 0 calc(0.7 * var(--il)) calc(1.4 * var(--il)) calc(-0.5 * var(--il)) rgba(48, 30, 10, 0.4);
+}
+
+/* 21. Two drawn screens. Only the arrow does something. */
+.tk .il-proto {
+  overflow: visible;
+}
+.tk .il-page {
+  fill: #fffdf8;
+  stroke: #1b1815;
+  stroke-width: 2;
+}
+.tk .il-dead {
+  fill: rgba(27, 24, 21, 0.13);
+  transition: fill 0.6s ease, stroke 0.6s ease;
+  stroke: transparent;
+  stroke-width: 1.6;
+  stroke-dasharray: 5 5;
+}
+.tk .il-proto.is-lit .il-dead,
+.tk:not(.is-led) .il-dead {
+  fill: rgba(27, 24, 21, 0.035);
+  stroke: rgba(27, 24, 21, 0.4);
+}
+.tk .il-hot {
+  fill: #6a5bd6;
+}
+.tk .il-wire {
+  fill: none;
+  stroke: #6a5bd6;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* 23. A drawing beside the real thing. */
+.tk .il-set figure :is(svg, .il-cut) {
+  display: block;
+  width: 100%;
+}
+.tk .il-sketch svg {
+  aspect-ratio: 1.6;
+  border-radius: calc(0.9 * var(--il));
+  background: #f2e8d5;
+  fill: none;
+  stroke: #5b5148;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+.tk :is(.il-sketch, .il-real) {
+  transition: opacity 0.8s ease, translate 1.1s var(--glide), scale 1.1s var(--glide);
+}
+.tk .il-set figcaption {
+  margin-top: calc(2.4 * var(--il));
+  font-size: calc(4.4 * var(--il));
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  transition: opacity 0.6s ease;
+}
+.tk.is-led .il-set figcaption:not(.is-lit) {
+  opacity: 0;
+}
+.tk.is-led .il-real:has(figcaption:not(.is-lit)):not(.is-lit) {
+  opacity: 0.12;
+}
+.tk .il-sketch.is-lit {
+  opacity: 0.16;
+}
+@media (min-width: 641px) {
+  .tk.is-led .il-real.is-lit {
+    translate: calc(-13 * var(--il)) calc(3 * var(--il));
+    scale: 1.42;
+  }
+  .tk.is-led .il-real.is-lit figcaption,
+  .tk.is-led .il-sketch.is-lit figcaption {
+    opacity: 0;
+  }
+}
+
+/* 26 */
+.tk .il-pill {
+  isolation: isolate;
+}
+
+/* 28. A browser with the real address in it. */
+.tk .il-browser {
+  overflow: hidden;
+  border-radius: calc(1.3 * var(--il));
+  background: #e9ebee;
+  color: #1b1815;
+}
+.tk .il-set .il-browser > p {
+  display: flex;
+  align-items: center;
+  gap: calc(1 * var(--il));
+  width: fit-content;
+  margin: calc(1.4 * var(--il)) auto;
+  padding: calc(1 * var(--il)) calc(2.6 * var(--il));
+  border-radius: calc(3 * var(--il));
+  background: #fff;
+  font-size: calc(2.7 * var(--il));
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.tk .il-browser svg {
+  width: calc(2.4 * var(--il));
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+}
+.tk .il-browser .il-frame {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* 29. Two people in one line. */
+@media (min-width: 641px) {
+  .tk .tk-pic--decide .il-who {
+    font-size: calc(2.35 * var(--il));
+    white-space: nowrap;
+  }
+  .tk .tk-pic--decide .il-who__face {
+    width: calc(3.6 * var(--il));
+  }
+}
+.tk .il-behind {
+  opacity: 0.5;
+}
+.tk .il-dialog {
+  box-shadow: 2.4cqw 3.6cqw 6cqw -1cqw rgba(0, 0, 0, 0.75);
+}
+.tk.is-led .il-dialog.il-wide {
+  opacity: 1;
+}
+
+/* 30 */
 .tk .il-end {
   left: calc(4 * var(--il));
   top: calc(9 * var(--il));
@@ -479,14 +785,17 @@
 }
 
 /* Night: the same pictures, with the lamp turned down. */
-.is-night .tk .il-slide {
-  background: #e6ddcb;
-}
-.is-night .tk .il-slide.is-lit--die {
-  background: #25211d;
-}
 .is-night .tk .tk-pic--pine::before {
   background: linear-gradient(165deg, #263027, #151a16 75%);
+}
+.is-night .tk .il-steps li {
+  background: #ddd0b9;
+}
+.is-night .tk .il-row5 li {
+  background: #a9cc69;
+}
+.is-night .tk :is(.il-look, .il-page, .il-sketch svg) {
+  filter: brightness(0.92);
 }
 
 /* A low laptop window. The view never gets higher than the window, and the facts of this project, which have long lines, get a little smaller so they still fit into the panel. */
@@ -515,16 +824,69 @@
 
 /* A tall tablet: the pictures don't get higher than what is in them. */
 @media (min-width: 641px) and (max-width: 900px) {
+  .tk .il-set .il-menu__find {
+    padding: 0 calc(0.6 * var(--il));
+    font-size: 0.88em;
+  }
   .tk .tk-pic {
     height: min(var(--h), calc(76 * var(--il)));
-  }
-  .tk .tk-pic--fix {
-    height: calc(54 * var(--il));
   }
 }
 
 /* A phone. Everything in a picture stands under each other, whole cards are folded, and the column goes from one piece to the next. */
 @media (max-width: 640px) and (orientation: portrait), (max-width: 640px) and (min-height: 481px) {
+  .tk .il-menu__find {
+    font-size: 0.84em;
+  }
+  .tk .il-set .il-menu__find {
+    gap: 0.8cqw;
+    padding: 0 0.9cqw;
+  }
+  .tk .il-set > .il-join {
+    display: none;
+  }
+  .tk .il-set > .il-phone {
+    display: block;
+    width: 30cqw;
+  }
+  .tk .il-set > .il-levels {
+    display: table;
+    table-layout: fixed;
+    box-sizing: border-box;
+    padding: 2cqw 3cqw;
+    border-radius: 3cqw;
+    background: #fff;
+    color: #5d626c;
+    font-size: 3.35cqw;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+  .tk .il-levels :is(th, td) {
+    padding: 2.6cqw 1cqw;
+    border-top: 1px solid #e6e8ec;
+    font-weight: 500;
+    text-align: left;
+  }
+  .tk .il-levels thead :is(th, td) {
+    border-top: 0;
+    font-weight: 600;
+  }
+  .tk .il-levels tbody th {
+    color: #1b1815;
+    font-weight: 600;
+  }
+  .tk .il-levels__yes {
+    color: #137c02;
+  }
+  .tk .il-levels__ask {
+    color: #1f5fe0;
+  }
+  .tk .il-levels [data-lit] {
+    transition: background-color 0.5s ease;
+  }
+  .tk .il-levels .is-lit {
+    background: #ffdf9b;
+  }
   .tk .tk-pic {
     --il: 1cqw;
     height: auto;
@@ -533,9 +895,7 @@
     position: relative;
     padding: 5.6cqw 3.4cqw;
   }
-  .tk .il-set,
-  .tk .tk-pic--fix .il-set,
-  .tk .il-talk {
+  .tk .il-set {
     display: flex;
     flex-direction: column;
     gap: 3.6cqw;
@@ -543,7 +903,7 @@
     height: auto;
   }
   .tk .il-set > *,
-  .tk :is(.il-pair, .il-talk) > * {
+  .tk .il-pair > * {
     position: relative;
     left: auto;
     top: auto;
@@ -551,6 +911,7 @@
   }
   .tk .il-wide,
   .tk .il-behind,
+  .tk .il-lines,
   .tk .il-set > .tk-spot {
     display: none;
   }
@@ -573,6 +934,9 @@
     --cy: var(--sy);
     --cw: var(--sw);
     --ch: var(--sh);
+  }
+  .tk .il-set .il-note {
+    font-size: 3.4cqw;
   }
   .tk .il-who {
     display: grid;
@@ -614,179 +978,224 @@
     scale: 1;
   }
 
-  .tk .tk-pic--slides .il-set {
-    display: grid;
+  /* Three of the five columns are more than enough here. */
+  .tk .il-menu {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2.6cqw;
+    height: auto;
+    padding: 3cqw;
+    font-size: 3.05cqw;
   }
-  .tk .tk-pic--slides .il-book {
-    grid-area: 1 / 1 / 2 / 3;
+  .tk .il-menu__col {
+    grid-auto-rows: 5.6cqw;
   }
-  .tk .il-slide {
-    grid-area: 1 / 1 / 3 / 3;
-    aspect-ratio: auto;
-    font-size: 11.6cqw;
+  .tk .il-menu__col:nth-child(n + 4) {
+    display: none;
   }
-  .tk .tk-pic--slides .il-token {
-    grid-area: 2 / 1;
+  .tk .il-menu__col span {
+    padding-left: 1.6cqw;
   }
-  .tk .tk-pic--slides .il-token + .il-token {
-    grid-area: 2 / 2;
+  .tk .il-set .il-menu__find {
+    height: 4.9cqw;
+    padding: 0 1.2cqw;
+    gap: 1cqw;
+  }
+  .tk .il-menu__find svg {
+    width: 3cqw;
   }
 
-  .tk .il-made {
-    grid-template-columns: 1fr;
-    gap: 4cqw;
+  .tk .il-set .il-field {
+    padding: 4cqw;
   }
-  .tk .il-made figure {
-    display: grid;
-    grid-template-columns: 44cqw 1fr;
-    gap: 4cqw;
-    align-items: center;
-  }
-  .tk .il-made .il-logo {
-    height: 27.5cqw;
-  }
-  .tk .il-made figcaption {
-    margin: 0;
+  .tk .il-field p {
     font-size: 5cqw;
   }
-  .tk .il-set > .il-took {
-    left: auto;
-    top: auto;
-    width: 100%;
+  .tk .il-field > span {
+    height: 9cqw;
     margin-top: 2cqw;
-    padding-top: 4cqw;
-    font-size: 12.4cqw;
+  }
+  .tk .il-places {
+    grid-template-columns: 1fr 1fr;
+    gap: 3cqw;
+  }
+  .tk .il-places li {
+    height: 34cqw;
+    padding: 3.4cqw;
+  }
+  .tk .il-places i {
+    font-size: 4cqw;
+  }
+  .tk .il-places b {
+    font-size: 5.6cqw;
+  }
+  .tk .il-places span {
+    margin-top: 1cqw;
+    font-size: 3.7cqw;
+  }
+
+  .tk .il-steps {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.8cqw;
+  }
+  .tk .il-steps li {
+    height: 19.6cqw;
+    padding: 2cqw;
+  }
+  .tk .il-steps i {
+    font-size: 5cqw;
+  }
+  .tk .il-steps b {
+    font-size: 3.1cqw;
+    letter-spacing: -0.03em;
+  }
+  .tk .il-steps span {
+    display: none;
+  }
+  .tk .il-steps .il-steps__src.il-steps__src {
+    grid-column: 1 / 5;
+    height: auto;
+    font-size: 3.4cqw;
   }
 
   .tk .tk-pic--ravi .il-far {
     opacity: 1;
     scale: 1;
   }
-
   /* What stands above the pieces that are still to come waits in the middle. */
-  .tk .tk-pic--ravi :is(.il-who, .il-far),
-  .tk .tk-pic--many :is(.il-count, .il-dots) {
+  .tk .tk-pic--ravi :is(.il-who, .il-far) {
     transition: translate 1s var(--glide), opacity 0.6s ease;
   }
   .tk.is-led .tk-pic--ravi:not(:has(.il-wait.is-lit)) :is(.il-who, .il-far) {
     translate: 0 26cqw;
   }
-  .tk.is-led .tk-pic--many:not(:has(.il-why.is-lit)) :is(.il-count, .il-dots, .il-row-her) {
-    translate: 0 22cqw;
+
+  .tk .il-typed__line {
+    --k: 0.29;
   }
-  .tk.is-led .tk-pic--talk:not(:has(.il-grow.is-lit--asks)) .il-talk {
-    translate: 0 24cqw;
+  .tk .il-set .il-typed {
+    padding: 4.6cqw 4cqw;
   }
-  .tk .il-chat {
-    clip-path: inset(-12cqw round 4cqw);
-    transition: clip-path 1s var(--glide), opacity 0.6s ease;
+  .tk .il-typed__head {
+    width: 37cqw;
   }
-  .tk.is-led .tk-pic--talk:not(:has(.il-grow.is-lit--asks)) .il-chat {
-    clip-path: inset(0 0 62% 0 round 4cqw);
+  .tk .il-typed__box {
+    gap: 1.4cqw;
+    margin: 2.6cqw 0 4cqw;
+    padding: 2.6cqw;
   }
-  .tk.is-led .tk-pic--talk:not(:has(.il-grow.is-lit)) .il-chat {
-    opacity: 0;
+  .tk .il-typed__go {
+    width: 30cqw;
   }
-  .tk .il-chat .il-me {
+
+  .tk .tk-pic--built .il-pill {
+    width: 38cqw;
     align-self: flex-end;
   }
-  .tk .il-said {
-    align-self: flex-end;
-    padding: 2.4cqw 3cqw;
+  .tk .tk-pic--built .il-cut[data-lit="nothing"] {
+    width: 66cqw;
+  }
+
+  .tk .il-row23 {
+    grid-template-columns: repeat(8, 1fr);
+    gap: 1.6cqw;
+  }
+  .tk .il-row23 li {
+    height: 9cqw;
+    border-radius: 1.4cqw;
+    font-size: 3.6cqw;
+  }
+  .tk .il-row5 {
+    grid-template-columns: 1fr;
+    gap: 2cqw;
+  }
+  .tk .il-row5 li {
+    display: flex;
+    align-items: center;
+    gap: 4cqw;
+    height: 14.4cqw;
+    padding: 0 4cqw;
     border-radius: 3cqw;
-    background: #eff5ec;
-    transition: opacity 0.6s ease;
   }
-  .tk.is-led .il-said:not(.is-lit),
-  .tk.is-led .il-chat .il-bit[data-lit]:not(.is-lit) {
-    opacity: 0;
+  .tk .il-row5 i {
+    width: 0.7em;
+    font-size: 9.4cqw;
   }
-  .tk .il-chat .il-bit {
-    transition: opacity 0.6s ease;
+  .tk .il-row5 b {
+    font-size: 5.6cqw;
   }
 
-  .tk .il-fix,
-  .tk .il-hand {
-    box-shadow: inset 0 0 0 1.5px #40942a, 1.6cqw 2.5cqw 4cqw -1cqw rgba(48, 30, 10, 0.42);
+  .tk .tk-pic--form .il-set > .il-cut:first-child {
+    width: 62cqw;
   }
-  /* There is no pointer on a phone. When it is up to a person, the two buttons stay and the rest steps back. */
-  .tk :is(.il-fix, .il-dialog) .il-bit {
-    transition: opacity 0.7s ease;
+  .tk .il-set .il-live {
+    gap: 4cqw;
+    padding: 4cqw;
   }
-  .tk.is-led :is(.il-fix, .il-dialog):has(.il-choice.is-now) .il-bit:not(.il-choice) {
-    opacity: 0.4;
-  }
-  .tk .il-line {
-    gap: 1cqw;
+  .tk .il-live > .il-cut:last-child {
+    width: 48cqw;
   }
 
-  .tk .il-facts {
-    gap: 1cqw;
+  .tk .il-board {
+    height: 84cqw;
   }
-  .tk .il-facts .il-bit {
-    transition: opacity 0.7s ease;
+  .tk .il-set .il-board > p {
+    font-size: 14cqw;
   }
-  .tk.is-led .il-facts:has(.is-now) .il-bit:not(.is-now) {
-    opacity: 0.34;
-  }
-  .tk .il-facts .il-sign + .il-tag {
-    margin-top: 2.6cqw;
-  }
-
-  .tk .tk-pic--many .il-set {
-    display: grid;
-  }
-  .tk .il-count {
-    flex-direction: column;
-    gap: 1cqw;
-    padding-left: 0.6cqw;
-  }
-  .tk .il-count b {
-    margin-left: -1.6cqw;
-    font-size: 32cqw;
-  }
-  .tk .il-count span {
-    font-size: 5.4cqw;
-  }
-  .tk .tk-pic--many :is(.il-row-her, .il-why) {
-    grid-area: 3 / 1;
-    align-self: start;
-  }
-  .tk .il-why {
+  .tk .il-looks {
+    grid-template-columns: repeat(3, 1fr);
+    inset: 4cqw;
     gap: 2.4cqw;
   }
-  .tk .tk-pic--many:has(.il-why.is-lit) .il-dots .il-under.il-under,
-  .tk:not(.is-led) .tk-pic--many .il-dots .il-under.il-under {
-    opacity: 0.26;
+  .tk .il-look:last-child {
+    grid-column: 2;
   }
 
-  .tk .il-stages {
-    grid-template-columns: 1fr;
-    gap: 4cqw;
-    margin-top: 1cqw;
+  .tk .tk-pic--again .il-sketch.is-lit {
+    opacity: 0.2;
   }
-  .tk .il-set .il-stage {
-    padding-top: 3cqw;
-    font-size: 5.8cqw;
+  .tk .il-set figcaption {
+    margin-top: 2.4cqw;
+    font-size: 6cqw;
   }
 
-  /* The words first, and the list of parts under them, in two columns. */
-  .tk .il-parts {
-    --bit: min(1.15px, calc(39cqw / 138));
+  .tk .il-names {
+    width: 60cqw;
+  }
+  .tk .il-frame {
+    border-radius: 3cqw;
+  }
+
+  .tk .tk-pic--once .il-set {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 1.4cqw 2cqw;
-    align-items: start;
-    order: 2;
+    gap: 3.4cqw;
+    align-items: center;
   }
-  .tk .il-parts .il-bit:first-child {
+  .tk .tk-pic--once .il-pill:is(:nth-child(1), :nth-child(3)) {
     grid-column: 1 / 3;
   }
-  .tk .il-ready {
-    font-size: 6.6cqw;
+  .tk .tk-pic--once .il-pill:nth-child(1) {
+    width: 80%;
+    margin: 0 auto;
   }
-  .tk .il-set .il-ready p + p {
-    margin-top: 3cqw;
+
+  .tk .il-set .il-browser > p {
+    gap: 1.4cqw;
+    margin: 3cqw auto;
+    padding: 2cqw 3.4cqw;
+    border-radius: 6cqw;
+    font-size: 3.7cqw;
+  }
+  .tk .il-browser svg {
+    width: 3.8cqw;
+  }
+
+  /* There is no pointer on a phone. When it is up to a person, the two buttons stay and the rest steps back. */
+  .tk .il-dialog .il-bit {
+    transition: opacity 0.7s ease;
+  }
+  .tk.is-led .il-dialog:has(.il-choice.is-now) .il-bit:not(.il-choice) {
+    opacity: 0.4;
   }
 
   .tk .il-end {
@@ -804,22 +1213,5 @@
   }
   .tk .il-days b {
     font-size: 5cqw;
-  }
-}
-
-/* A small phone: the two tallest pictures leave out a part of theirs, so nothing stands behind the captions. */
-@media (max-width: 640px) and (max-height: 700px) and (orientation: portrait) {
-  .tk .il-hand .il-bit:is(:nth-child(2), :nth-child(3)),
-  .tk .il-ready .il-pass {
-    display: none;
-  }
-  .tk .il-ready {
-    font-size: 5.2cqw;
-  }
-  .tk .il-set .il-ready p + p {
-    margin-top: 1.8cqw;
-  }
-  .tk .il-parts {
-    padding-block: 3cqw;
   }
 }
